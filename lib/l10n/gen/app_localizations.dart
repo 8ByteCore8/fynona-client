@@ -142,18 +142,6 @@ abstract class AppLocalizations {
   /// **'Усі профілі'**
   String get profileAll;
 
-  /// Placeholder profile name until profiles come from the API.
-  ///
-  /// In uk, this message translates to:
-  /// **'Особистий'**
-  String get profilePlaceholderPersonal;
-
-  /// Placeholder business profile name until profiles come from the API.
-  ///
-  /// In uk, this message translates to:
-  /// **'ФОП'**
-  String get profilePlaceholderBusiness;
-
   /// Screen-reader label of the profile switcher button.
   ///
   /// In uk, this message translates to:
@@ -1143,6 +1131,330 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Мій тариф'**
   String get planOfferSeePlans;
+
+  /// Action of a create dialog.
+  ///
+  /// In uk, this message translates to:
+  /// **'Створити'**
+  String get commonCreate;
+
+  /// Menu action: rename a profile or account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перейменувати'**
+  String get commonRename;
+
+  /// Menu action: archive a profile or account.
+  ///
+  /// In uk, this message translates to:
+  /// **'В архів'**
+  String get commonArchive;
+
+  /// Menu action: unarchive a profile or account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернути з архіву'**
+  String get commonUnarchive;
+
+  /// Badge of an archived profile or account.
+  ///
+  /// In uk, this message translates to:
+  /// **'В архіві'**
+  String get commonArchived;
+
+  /// Name field of a profile or account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Назва'**
+  String get commonName;
+
+  /// Validation: the name is empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть назву'**
+  String get commonNameRequired;
+
+  /// Tooltip and screen-reader label of the actions menu of a profile or account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дії: {name}'**
+  String commonActions(String name);
+
+  /// 412 precondition.failed on a profile or account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дані змінено в іншому місці. Показано нову версію — повторіть дію.'**
+  String get commonConflict;
+
+  /// 402 entitlement.exceeded inside a dialog.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ліміт вашого тарифу вичерпано'**
+  String get commonPlanLimit;
+
+  /// Profiles screen: no profiles.
+  ///
+  /// In uk, this message translates to:
+  /// **'Профілів ще немає'**
+  String get profilesEmpty;
+
+  /// Profiles screen, wide layout: detail pane with no profile chosen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть профіль зі списку'**
+  String get profilesSelectHint;
+
+  /// Profiles screen: create a profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новий профіль'**
+  String get profileCreate;
+
+  /// Create profile dialog: template field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Шаблон'**
+  String get profileTemplate;
+
+  /// Profile template personal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Особистий'**
+  String get templatePersonal;
+
+  /// Profile template fop (sole proprietor).
+  ///
+  /// In uk, this message translates to:
+  /// **'ФОП'**
+  String get templateFop;
+
+  /// Profile template tov (limited company).
+  ///
+  /// In uk, this message translates to:
+  /// **'ТОВ'**
+  String get templateTov;
+
+  /// Profile template investment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інвестиції'**
+  String get templateInvestment;
+
+  /// Profile subtitle: template and base currency.
+  ///
+  /// In uk, this message translates to:
+  /// **'{template} · {currency}'**
+  String profileSummary(String template, String currency);
+
+  /// Confirmation of a profile deletion.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити профіль «{name}» з усіма рахунками, операціями й режимами? Цю дію не можна скасувати.'**
+  String profileDeleteConfirm(String name);
+
+  /// Profile details: regime history section.
+  ///
+  /// In uk, this message translates to:
+  /// **'Податковий режим'**
+  String get regimesTitle;
+
+  /// Profile details: no regime yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим ще не задано'**
+  String get regimesEmpty;
+
+  /// Profile details: add a regime from a date.
+  ///
+  /// In uk, this message translates to:
+  /// **'Змінити режим з дати'**
+  String get regimeChange;
+
+  /// Regime dialog: regime field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим'**
+  String get regimeField;
+
+  /// Regime dialog: VAT payer switch.
+  ///
+  /// In uk, this message translates to:
+  /// **'Платник ПДВ'**
+  String get regimeVatPayer;
+
+  /// Regime dialog: start date field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Діє з (РРРР-ММ-ДД)'**
+  String get regimeFrom;
+
+  /// Regime dialog: open the calendar.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обрати дату'**
+  String get regimePickDate;
+
+  /// Validation: the start date is not a date.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дата у форматі РРРР-ММ-ДД'**
+  String get regimeDateInvalid;
+
+  /// A closed regime interval.
+  ///
+  /// In uk, this message translates to:
+  /// **'{from} — {to}'**
+  String regimeInterval(String from, String to);
+
+  /// The current, open regime interval.
+  ///
+  /// In uk, this message translates to:
+  /// **'з {from}'**
+  String regimeOpen(String from);
+
+  /// Regime row: VAT payer.
+  ///
+  /// In uk, this message translates to:
+  /// **'платник ПДВ'**
+  String get regimeVatYes;
+
+  /// Regime row: not a VAT payer.
+  ///
+  /// In uk, this message translates to:
+  /// **'без ПДВ'**
+  String get regimeVatNo;
+
+  /// Regime fop_g1.
+  ///
+  /// In uk, this message translates to:
+  /// **'ФОП, 1 група'**
+  String get regimeFopG1;
+
+  /// Regime fop_g2.
+  ///
+  /// In uk, this message translates to:
+  /// **'ФОП, 2 група'**
+  String get regimeFopG2;
+
+  /// Regime fop_g3.
+  ///
+  /// In uk, this message translates to:
+  /// **'ФОП, 3 група'**
+  String get regimeFopG3;
+
+  /// Regime fop_g4.
+  ///
+  /// In uk, this message translates to:
+  /// **'ФОП, 4 група'**
+  String get regimeFopG4;
+
+  /// Regime fop_general.
+  ///
+  /// In uk, this message translates to:
+  /// **'ФОП, загальна система'**
+  String get regimeFopGeneral;
+
+  /// Regime tov_g3.
+  ///
+  /// In uk, this message translates to:
+  /// **'ТОВ, 3 група'**
+  String get regimeTovG3;
+
+  /// Regime tov_general.
+  ///
+  /// In uk, this message translates to:
+  /// **'ТОВ, загальна система'**
+  String get regimeTovGeneral;
+
+  /// Profile details: money accounts section.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунки'**
+  String get accountsTitle;
+
+  /// Profile details: no accounts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунків ще немає'**
+  String get accountsEmpty;
+
+  /// Profile details: create a manual account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новий рахунок'**
+  String get moneyAccountCreate;
+
+  /// Create account dialog: kind field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип'**
+  String get moneyAccountKind;
+
+  /// Account kind bank.
+  ///
+  /// In uk, this message translates to:
+  /// **'Банківський рахунок'**
+  String get kindBank;
+
+  /// Account kind card.
+  ///
+  /// In uk, this message translates to:
+  /// **'Картка'**
+  String get kindCard;
+
+  /// Account kind cash.
+  ///
+  /// In uk, this message translates to:
+  /// **'Готівка'**
+  String get kindCash;
+
+  /// Account kind broker_cash.
+  ///
+  /// In uk, this message translates to:
+  /// **'Брокерський рахунок'**
+  String get kindBrokerCash;
+
+  /// Account kind wallet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гаманець'**
+  String get kindWallet;
+
+  /// Create account dialog: currency field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Валюта'**
+  String get moneyAccountCurrency;
+
+  /// Validation: the currency code.
+  ///
+  /// In uk, this message translates to:
+  /// **'Код валюти: 2–16 великих латинських літер або цифр'**
+  String get moneyAccountCurrencyInvalid;
+
+  /// Create account dialog: opening balance field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Початковий залишок (необов’язково)'**
+  String get moneyAccountOpening;
+
+  /// Validation: the opening balance is not a decimal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Число, наприклад 1250.50'**
+  String get moneyAccountOpeningInvalid;
+
+  /// Confirmation of an account deletion.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити рахунок «{name}» з усіма його операціями? Цю дію не можна скасувати.'**
+  String moneyAccountDeleteConfirm(String name);
+
+  /// Screen-reader label of an account balance.
+  ///
+  /// In uk, this message translates to:
+  /// **'Залишок: {balance}'**
+  String moneyAccountBalanceLabel(String balance);
 }
 
 class _AppLocalizationsDelegate

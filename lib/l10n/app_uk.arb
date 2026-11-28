@@ -28,14 +28,6 @@
   "@profileAll": {
     "description": "Profile context: the combined dashboard of every profile."
   },
-  "profilePlaceholderPersonal": "Особистий",
-  "@profilePlaceholderPersonal": {
-    "description": "Placeholder profile name until profiles come from the API."
-  },
-  "profilePlaceholderBusiness": "ФОП",
-  "@profilePlaceholderBusiness": {
-    "description": "Placeholder business profile name until profiles come from the API."
-  },
   "profileSwitcherLabel": "Профіль: {name}. Змінити профіль",
   "@profileSwitcherLabel": {
     "description": "Screen-reader label of the profile switcher button.",
@@ -778,5 +770,271 @@
   "planOfferSeePlans": "Мій тариф",
   "@planOfferSeePlans": {
     "description": "Account and security screens: planOfferSeePlans."
+  },
+  "commonCreate": "Створити",
+  "@commonCreate": {
+    "description": "Action of a create dialog."
+  },
+  "commonRename": "Перейменувати",
+  "@commonRename": {
+    "description": "Menu action: rename a profile or account."
+  },
+  "commonArchive": "В архів",
+  "@commonArchive": {
+    "description": "Menu action: archive a profile or account."
+  },
+  "commonUnarchive": "Повернути з архіву",
+  "@commonUnarchive": {
+    "description": "Menu action: unarchive a profile or account."
+  },
+  "commonArchived": "В архіві",
+  "@commonArchived": {
+    "description": "Badge of an archived profile or account."
+  },
+  "commonName": "Назва",
+  "@commonName": {
+    "description": "Name field of a profile or account."
+  },
+  "commonNameRequired": "Вкажіть назву",
+  "@commonNameRequired": {
+    "description": "Validation: the name is empty."
+  },
+  "commonActions": "Дії: {name}",
+  "@commonActions": {
+    "description": "Tooltip and screen-reader label of the actions menu of a profile or account.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Готівка"
+      }
+    }
+  },
+  "commonConflict": "Дані змінено в іншому місці. Показано нову версію — повторіть дію.",
+  "@commonConflict": {
+    "description": "412 precondition.failed on a profile or account."
+  },
+  "commonPlanLimit": "Ліміт вашого тарифу вичерпано",
+  "@commonPlanLimit": {
+    "description": "402 entitlement.exceeded inside a dialog."
+  },
+  "profilesEmpty": "Профілів ще немає",
+  "@profilesEmpty": {
+    "description": "Profiles screen: no profiles."
+  },
+  "profilesSelectHint": "Оберіть профіль зі списку",
+  "@profilesSelectHint": {
+    "description": "Profiles screen, wide layout: detail pane with no profile chosen."
+  },
+  "profileCreate": "Новий профіль",
+  "@profileCreate": {
+    "description": "Profiles screen: create a profile."
+  },
+  "profileTemplate": "Шаблон",
+  "@profileTemplate": {
+    "description": "Create profile dialog: template field."
+  },
+  "templatePersonal": "Особистий",
+  "@templatePersonal": {
+    "description": "Profile template personal."
+  },
+  "templateFop": "ФОП",
+  "@templateFop": {
+    "description": "Profile template fop (sole proprietor)."
+  },
+  "templateTov": "ТОВ",
+  "@templateTov": {
+    "description": "Profile template tov (limited company)."
+  },
+  "templateInvestment": "Інвестиції",
+  "@templateInvestment": {
+    "description": "Profile template investment."
+  },
+  "profileSummary": "{template} · {currency}",
+  "@profileSummary": {
+    "description": "Profile subtitle: template and base currency.",
+    "placeholders": {
+      "template": {
+        "type": "String",
+        "example": "ФОП"
+      },
+      "currency": {
+        "type": "String",
+        "example": "UAH"
+      }
+    }
+  },
+  "profileDeleteConfirm": "Видалити профіль «{name}» з усіма рахунками, операціями й режимами? Цю дію не можна скасувати.",
+  "@profileDeleteConfirm": {
+    "description": "Confirmation of a profile deletion.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "ФОП"
+      }
+    }
+  },
+  "regimesTitle": "Податковий режим",
+  "@regimesTitle": {
+    "description": "Profile details: regime history section."
+  },
+  "regimesEmpty": "Режим ще не задано",
+  "@regimesEmpty": {
+    "description": "Profile details: no regime yet."
+  },
+  "regimeChange": "Змінити режим з дати",
+  "@regimeChange": {
+    "description": "Profile details: add a regime from a date."
+  },
+  "regimeField": "Режим",
+  "@regimeField": {
+    "description": "Regime dialog: regime field."
+  },
+  "regimeVatPayer": "Платник ПДВ",
+  "@regimeVatPayer": {
+    "description": "Regime dialog: VAT payer switch."
+  },
+  "regimeFrom": "Діє з (РРРР-ММ-ДД)",
+  "@regimeFrom": {
+    "description": "Regime dialog: start date field."
+  },
+  "regimePickDate": "Обрати дату",
+  "@regimePickDate": {
+    "description": "Regime dialog: open the calendar."
+  },
+  "regimeDateInvalid": "Дата у форматі РРРР-ММ-ДД",
+  "@regimeDateInvalid": {
+    "description": "Validation: the start date is not a date."
+  },
+  "regimeInterval": "{from} — {to}",
+  "@regimeInterval": {
+    "description": "A closed regime interval.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "1 січ. 2026 р."
+      },
+      "to": {
+        "type": "String",
+        "example": "31 бер. 2026 р."
+      }
+    }
+  },
+  "regimeOpen": "з {from}",
+  "@regimeOpen": {
+    "description": "The current, open regime interval.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "1 квіт. 2026 р."
+      }
+    }
+  },
+  "regimeVatYes": "платник ПДВ",
+  "@regimeVatYes": {
+    "description": "Regime row: VAT payer."
+  },
+  "regimeVatNo": "без ПДВ",
+  "@regimeVatNo": {
+    "description": "Regime row: not a VAT payer."
+  },
+  "regimeFopG1": "ФОП, 1 група",
+  "@regimeFopG1": {
+    "description": "Regime fop_g1."
+  },
+  "regimeFopG2": "ФОП, 2 група",
+  "@regimeFopG2": {
+    "description": "Regime fop_g2."
+  },
+  "regimeFopG3": "ФОП, 3 група",
+  "@regimeFopG3": {
+    "description": "Regime fop_g3."
+  },
+  "regimeFopG4": "ФОП, 4 група",
+  "@regimeFopG4": {
+    "description": "Regime fop_g4."
+  },
+  "regimeFopGeneral": "ФОП, загальна система",
+  "@regimeFopGeneral": {
+    "description": "Regime fop_general."
+  },
+  "regimeTovG3": "ТОВ, 3 група",
+  "@regimeTovG3": {
+    "description": "Regime tov_g3."
+  },
+  "regimeTovGeneral": "ТОВ, загальна система",
+  "@regimeTovGeneral": {
+    "description": "Regime tov_general."
+  },
+  "accountsTitle": "Рахунки",
+  "@accountsTitle": {
+    "description": "Profile details: money accounts section."
+  },
+  "accountsEmpty": "Рахунків ще немає",
+  "@accountsEmpty": {
+    "description": "Profile details: no accounts."
+  },
+  "moneyAccountCreate": "Новий рахунок",
+  "@moneyAccountCreate": {
+    "description": "Profile details: create a manual account."
+  },
+  "moneyAccountKind": "Тип",
+  "@moneyAccountKind": {
+    "description": "Create account dialog: kind field."
+  },
+  "kindBank": "Банківський рахунок",
+  "@kindBank": {
+    "description": "Account kind bank."
+  },
+  "kindCard": "Картка",
+  "@kindCard": {
+    "description": "Account kind card."
+  },
+  "kindCash": "Готівка",
+  "@kindCash": {
+    "description": "Account kind cash."
+  },
+  "kindBrokerCash": "Брокерський рахунок",
+  "@kindBrokerCash": {
+    "description": "Account kind broker_cash."
+  },
+  "kindWallet": "Гаманець",
+  "@kindWallet": {
+    "description": "Account kind wallet."
+  },
+  "moneyAccountCurrency": "Валюта",
+  "@moneyAccountCurrency": {
+    "description": "Create account dialog: currency field."
+  },
+  "moneyAccountCurrencyInvalid": "Код валюти: 2–16 великих латинських літер або цифр",
+  "@moneyAccountCurrencyInvalid": {
+    "description": "Validation: the currency code."
+  },
+  "moneyAccountOpening": "Початковий залишок (необов’язково)",
+  "@moneyAccountOpening": {
+    "description": "Create account dialog: opening balance field."
+  },
+  "moneyAccountOpeningInvalid": "Число, наприклад 1250.50",
+  "@moneyAccountOpeningInvalid": {
+    "description": "Validation: the opening balance is not a decimal."
+  },
+  "moneyAccountDeleteConfirm": "Видалити рахунок «{name}» з усіма його операціями? Цю дію не можна скасувати.",
+  "@moneyAccountDeleteConfirm": {
+    "description": "Confirmation of an account deletion.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Готівка"
+      }
+    }
+  },
+  "moneyAccountBalanceLabel": "Залишок: {balance}",
+  "@moneyAccountBalanceLabel": {
+    "description": "Screen-reader label of an account balance.",
+    "placeholders": {
+      "balance": {
+        "type": "String",
+        "example": "1250.50 UAH"
+      }
+    }
   }
 }

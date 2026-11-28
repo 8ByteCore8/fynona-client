@@ -30,7 +30,7 @@ class MoreScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l.comingSoon)));
     final sections = <(IconData, String, String?)>[
-      (Icons.account_circle_outlined, l.moreProfiles, null),
+      (Icons.account_circle_outlined, l.moreProfiles, profilesPath),
       (Icons.account_balance_outlined, l.moreConnections, null),
       (Icons.category_outlined, l.moreCategories, null),
       (Icons.fact_check_outlined, l.moreReconciliation, null),

@@ -31,12 +31,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAll => 'All profiles';
 
   @override
-  String get profilePlaceholderPersonal => 'Personal';
-
-  @override
-  String get profilePlaceholderBusiness => 'Sole proprietor';
-
-  @override
   String profileSwitcherLabel(String name) {
     return 'Profile: $name. Change profile';
   }
@@ -573,4 +567,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planOfferSeePlans => 'My plan';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get commonRename => 'Rename';
+
+  @override
+  String get commonArchive => 'Archive';
+
+  @override
+  String get commonUnarchive => 'Unarchive';
+
+  @override
+  String get commonArchived => 'Archived';
+
+  @override
+  String get commonName => 'Name';
+
+  @override
+  String get commonNameRequired => 'Enter a name';
+
+  @override
+  String commonActions(String name) {
+    return 'Actions: $name';
+  }
+
+  @override
+  String get commonConflict =>
+      'This was changed elsewhere. The new version is shown — try again.';
+
+  @override
+  String get commonPlanLimit => 'Your plan\'s limit is reached';
+
+  @override
+  String get profilesEmpty => 'No profiles yet';
+
+  @override
+  String get profilesSelectHint => 'Choose a profile from the list';
+
+  @override
+  String get profileCreate => 'New profile';
+
+  @override
+  String get profileTemplate => 'Template';
+
+  @override
+  String get templatePersonal => 'Personal';
+
+  @override
+  String get templateFop => 'Sole proprietor';
+
+  @override
+  String get templateTov => 'Company';
+
+  @override
+  String get templateInvestment => 'Investments';
+
+  @override
+  String profileSummary(String template, String currency) {
+    return '$template · $currency';
+  }
+
+  @override
+  String profileDeleteConfirm(String name) {
+    return 'Delete the profile “$name” with all its accounts, operations and regimes? This cannot be undone.';
+  }
+
+  @override
+  String get regimesTitle => 'Tax regime';
+
+  @override
+  String get regimesEmpty => 'No regime set yet';
+
+  @override
+  String get regimeChange => 'Change the regime from a date';
+
+  @override
+  String get regimeField => 'Regime';
+
+  @override
+  String get regimeVatPayer => 'VAT payer';
+
+  @override
+  String get regimeFrom => 'Effective from (YYYY-MM-DD)';
+
+  @override
+  String get regimePickDate => 'Pick a date';
+
+  @override
+  String get regimeDateInvalid => 'A date as YYYY-MM-DD';
+
+  @override
+  String regimeInterval(String from, String to) {
+    return '$from — $to';
+  }
+
+  @override
+  String regimeOpen(String from) {
+    return 'since $from';
+  }
+
+  @override
+  String get regimeVatYes => 'VAT payer';
+
+  @override
+  String get regimeVatNo => 'no VAT';
+
+  @override
+  String get regimeFopG1 => 'Sole proprietor, group 1';
+
+  @override
+  String get regimeFopG2 => 'Sole proprietor, group 2';
+
+  @override
+  String get regimeFopG3 => 'Sole proprietor, group 3';
+
+  @override
+  String get regimeFopG4 => 'Sole proprietor, group 4';
+
+  @override
+  String get regimeFopGeneral => 'Sole proprietor, general system';
+
+  @override
+  String get regimeTovG3 => 'Company, group 3';
+
+  @override
+  String get regimeTovGeneral => 'Company, general system';
+
+  @override
+  String get accountsTitle => 'Accounts';
+
+  @override
+  String get accountsEmpty => 'No accounts yet';
+
+  @override
+  String get moneyAccountCreate => 'New account';
+
+  @override
+  String get moneyAccountKind => 'Kind';
+
+  @override
+  String get kindBank => 'Bank account';
+
+  @override
+  String get kindCard => 'Card';
+
+  @override
+  String get kindCash => 'Cash';
+
+  @override
+  String get kindBrokerCash => 'Brokerage account';
+
+  @override
+  String get kindWallet => 'Wallet';
+
+  @override
+  String get moneyAccountCurrency => 'Currency';
+
+  @override
+  String get moneyAccountCurrencyInvalid =>
+      'Currency code: 2–16 capital Latin letters or digits';
+
+  @override
+  String get moneyAccountOpening => 'Opening balance (optional)';
+
+  @override
+  String get moneyAccountOpeningInvalid => 'A number, e.g. 1250.50';
+
+  @override
+  String moneyAccountDeleteConfirm(String name) {
+    return 'Delete the account “$name” with all its operations? This cannot be undone.';
+  }
+
+  @override
+  String moneyAccountBalanceLabel(String balance) {
+    return 'Balance: $balance';
+  }
 }

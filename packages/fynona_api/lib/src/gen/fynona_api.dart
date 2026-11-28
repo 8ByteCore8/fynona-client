@@ -6,10 +6,17 @@ import 'exports.dart'
     as clients
     show
         AccountClient,
+        AccountsClient,
+        AnalyticsClient,
         AuthClient,
+        CategoriesClient,
         EntitlementsClient,
+        ImportsClient,
         MetaClient,
-        SessionsClient;
+        ProfilesClient,
+        RatesClient,
+        SessionsClient,
+        TransactionsClient;
 
 export 'exports.dart';
 
@@ -18,7 +25,7 @@ final class FynonaApi {
   static const String title = "Fynona public API";
 
   /// API version from info.version.
-  static const String apiVersion = "1.4.0";
+  static const String apiVersion = "1.8.0";
 
   /// Exact Swagger or OpenAPI version.
   static const String specVersion = "3.1.0";
@@ -27,9 +34,21 @@ final class FynonaApi {
   final transport.Dio _client;
 
   late final clients.AccountClient account = clients.AccountClient(_client);
+  late final clients.AccountsClient accounts = clients.AccountsClient(_client);
+  late final clients.AnalyticsClient analytics = clients.AnalyticsClient(
+    _client,
+  );
   late final clients.AuthClient auth = clients.AuthClient(_client);
+  late final clients.CategoriesClient categories = clients.CategoriesClient(
+    _client,
+  );
   late final clients.EntitlementsClient entitlements =
       clients.EntitlementsClient(_client);
+  late final clients.ImportsClient imports = clients.ImportsClient(_client);
   late final clients.MetaClient meta = clients.MetaClient(_client);
+  late final clients.ProfilesClient profiles = clients.ProfilesClient(_client);
+  late final clients.RatesClient rates = clients.RatesClient(_client);
   late final clients.SessionsClient sessions = clients.SessionsClient(_client);
+  late final clients.TransactionsClient transactions =
+      clients.TransactionsClient(_client);
 }

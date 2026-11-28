@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 
 import '../api/api.dart';
+import '../finance/finance.dart' show selectedProfileProvider;
 import 'passkey.dart';
 import 'token_store.dart';
 
@@ -79,6 +80,8 @@ class AuthController extends Notifier<AuthState> {
   void _clearLocalData() {
     ref.invalidate(pendingRegistrationProvider);
     ref.invalidate(mfaChallengeProvider);
+    // The remembered profile belongs to the account that signed out.
+    ref.read(selectedProfileProvider.notifier).select(null);
   }
 }
 

@@ -31,12 +31,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileAll => 'Все профили';
 
   @override
-  String get profilePlaceholderPersonal => 'Личный';
-
-  @override
-  String get profilePlaceholderBusiness => 'ФЛП';
-
-  @override
   String profileSwitcherLabel(String name) {
     return 'Профиль: $name. Сменить профиль';
   }
@@ -575,4 +569,182 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planOfferSeePlans => 'Мой тариф';
+
+  @override
+  String get commonCreate => 'Создать';
+
+  @override
+  String get commonRename => 'Переименовать';
+
+  @override
+  String get commonArchive => 'В архив';
+
+  @override
+  String get commonUnarchive => 'Вернуть из архива';
+
+  @override
+  String get commonArchived => 'В архиве';
+
+  @override
+  String get commonName => 'Название';
+
+  @override
+  String get commonNameRequired => 'Укажите название';
+
+  @override
+  String commonActions(String name) {
+    return 'Действия: $name';
+  }
+
+  @override
+  String get commonConflict =>
+      'Данные изменены в другом месте. Показана новая версия — повторите действие.';
+
+  @override
+  String get commonPlanLimit => 'Лимит вашего тарифа исчерпан';
+
+  @override
+  String get profilesEmpty => 'Профилей пока нет';
+
+  @override
+  String get profilesSelectHint => 'Выберите профиль в списке';
+
+  @override
+  String get profileCreate => 'Новый профиль';
+
+  @override
+  String get profileTemplate => 'Шаблон';
+
+  @override
+  String get templatePersonal => 'Личный';
+
+  @override
+  String get templateFop => 'ФЛП';
+
+  @override
+  String get templateTov => 'ООО';
+
+  @override
+  String get templateInvestment => 'Инвестиции';
+
+  @override
+  String profileSummary(String template, String currency) {
+    return '$template · $currency';
+  }
+
+  @override
+  String profileDeleteConfirm(String name) {
+    return 'Удалить профиль «$name» со всеми счетами, операциями и режимами? Это действие нельзя отменить.';
+  }
+
+  @override
+  String get regimesTitle => 'Налоговый режим';
+
+  @override
+  String get regimesEmpty => 'Режим ещё не задан';
+
+  @override
+  String get regimeChange => 'Сменить режим с даты';
+
+  @override
+  String get regimeField => 'Режим';
+
+  @override
+  String get regimeVatPayer => 'Плательщик НДС';
+
+  @override
+  String get regimeFrom => 'Действует с (ГГГГ-ММ-ДД)';
+
+  @override
+  String get regimePickDate => 'Выбрать дату';
+
+  @override
+  String get regimeDateInvalid => 'Дата в формате ГГГГ-ММ-ДД';
+
+  @override
+  String regimeInterval(String from, String to) {
+    return '$from — $to';
+  }
+
+  @override
+  String regimeOpen(String from) {
+    return 'с $from';
+  }
+
+  @override
+  String get regimeVatYes => 'плательщик НДС';
+
+  @override
+  String get regimeVatNo => 'без НДС';
+
+  @override
+  String get regimeFopG1 => 'ФЛП, 1 группа';
+
+  @override
+  String get regimeFopG2 => 'ФЛП, 2 группа';
+
+  @override
+  String get regimeFopG3 => 'ФЛП, 3 группа';
+
+  @override
+  String get regimeFopG4 => 'ФЛП, 4 группа';
+
+  @override
+  String get regimeFopGeneral => 'ФЛП, общая система';
+
+  @override
+  String get regimeTovG3 => 'ООО, 3 группа';
+
+  @override
+  String get regimeTovGeneral => 'ООО, общая система';
+
+  @override
+  String get accountsTitle => 'Счета';
+
+  @override
+  String get accountsEmpty => 'Счетов пока нет';
+
+  @override
+  String get moneyAccountCreate => 'Новый счёт';
+
+  @override
+  String get moneyAccountKind => 'Тип';
+
+  @override
+  String get kindBank => 'Банковский счёт';
+
+  @override
+  String get kindCard => 'Карта';
+
+  @override
+  String get kindCash => 'Наличные';
+
+  @override
+  String get kindBrokerCash => 'Брокерский счёт';
+
+  @override
+  String get kindWallet => 'Кошелёк';
+
+  @override
+  String get moneyAccountCurrency => 'Валюта';
+
+  @override
+  String get moneyAccountCurrencyInvalid =>
+      'Код валюты: 2–16 заглавных латинских букв или цифр';
+
+  @override
+  String get moneyAccountOpening => 'Начальный остаток (необязательно)';
+
+  @override
+  String get moneyAccountOpeningInvalid => 'Число, например 1250.50';
+
+  @override
+  String moneyAccountDeleteConfirm(String name) {
+    return 'Удалить счёт «$name» со всеми его операциями? Это действие нельзя отменить.';
+  }
+
+  @override
+  String moneyAccountBalanceLabel(String balance) {
+    return 'Остаток: $balance';
+  }
 }
