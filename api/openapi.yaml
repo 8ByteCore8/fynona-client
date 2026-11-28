@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.4.0
+  version: 1.8.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -52,6 +52,20 @@ tags:
     description: The caller's account, settings, data export and deletion (API-23, SEC-60).
   - name: entitlements
     description: Plans, the caller's subscription and entitlements, for display (MON-1...MON-5).
+  - name: profiles
+    description: Profiles from templates and the regime history of fop and tov profiles (DOM-1...DOM-6).
+  - name: accounts
+    description: Manual money accounts and their balances derived from the ledger (DOM-12, DOM-20, DOM-22).
+  - name: transactions
+    description: The user's view of operations and manual entry on manual accounts (DOM-12, DOM-15, DOM-16).
+  - name: imports
+    description: Bank statement files imported into manual accounts through a preview (DOM-16, DOM-31).
+  - name: categories
+    description: Category trees of the profiles and the user's category rules (DOM-30...DOM-32).
+  - name: rates
+    description: Exchange rates from the residency's rate provider (DOM-60...DOM-62, INT-1).
+  - name: analytics
+    description: Figures computed from the ledger; in this version the current capital (DOM-61, DOM-63).
 paths:
   /v1/auth/register:
     post:
@@ -890,6 +904,1016 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
+  /v1/profiles:
+    get:
+      operationId: listProfiles
+      tags: [profiles]
+      summary: The caller's profiles, archived ones included, oldest first (DOM-1).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The profiles.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FinanceProfileList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createProfile
+      tags: [profiles]
+      summary: Create a profile from a template with its service accounts (DOM-1, DOM-2, DOM-13).
+      description: |
+        The base currency follows the residency (`UA` → `UAH`). The template is
+        fixed for the life of the profile. A profile beyond the caller's
+        `profiles.max` is `402` `entitlement.exceeded` (MON-4).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FinanceProfileCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/FinanceProfileCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '402': {$ref: '#/components/responses/EntitlementExceeded'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/profiles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: One of the caller's profiles; `ETag` is its version for `If-Match` (API-23).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/FinanceProfile'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    patch:
+      operationId: updateProfile
+      tags: [profiles]
+      summary: Rename or archive a profile (DOM-6, API-23).
+      description: |
+        Absent fields stay as they are. The template and residency never
+        change (DOM-2): the body does not take them, and sending one is `400`.
+        An archived profile is hidden from the dashboard; its data stays.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FinanceProfileUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/FinanceProfile'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: deleteProfile
+      tags: [profiles]
+      summary: Delete a profile with its whole book (DOM-6).
+      description: Every account, operation and regime of the profile is deleted.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/profiles/{id}/regimes:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: listRegimes
+      tags: [profiles]
+      summary: The regime history of a `fop` or `tov` profile, oldest first (DOM-3).
+      description: Another template is `422` `request.unprocessable`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/RegimeList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: addRegime
+      tags: [profiles]
+      summary: Change the regime from a date (DOM-3).
+      description: |
+        The open interval ends the day before `effective_from` and the new one
+        stays open; past intervals never change, so intervals never overlap and
+        leave no gaps. `effective_from` must be after the start of the open
+        interval. A regime of another template (`fop_*` for `fop`, `tov_*` for
+        `tov`), a profile of another template or a start that would rewrite
+        the past is `422` `request.unprocessable`. Answers the whole history.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegimeCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/RegimeList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: The caller's money accounts, oldest first (DOM-20).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: false
+          description: Only the accounts of this profile (API-32).
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The accounts.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccountList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create a manual account in one of the caller's profiles (DOM-20, DOM-22).
+      description: |
+        Storage kinds (`broker_cash`, `wallet`) belong only to `investment`
+        profiles (DOM-4); elsewhere they are `422` `request.unprocessable`, as
+        are an unknown currency and an `opening_balance` with more decimals
+        than the currency has. A non-zero `opening_balance` is posted against
+        the profile's «Начальный остаток» service account (DOM-13). Another
+        user's or an unknown `profile_id` is `404`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/AccountCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/accounts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: One of the caller's money accounts; `ETag` is its version for `If-Match` (API-23).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/Account'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    patch:
+      operationId: updateAccount
+      tags: [accounts]
+      summary: Rename or archive a money account (API-23).
+      description: Absent fields stay as they are; the kind, currency, source and profile never change.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/Account'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: removeAccount
+      tags: [accounts]
+      summary: Delete a manual account with every operation that posts to it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/accounts/{id}/balances:
+    get:
+      operationId: getAccountBalances
+      tags: [accounts]
+      summary: The balance of a money account, derived from its postings (DOM-12).
+      description: |
+        One item per commodity the account holds; an account without postings
+        has its currency at zero (`"0.00"` in UAH). Amounts carry the
+        commodity's scale.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The balances.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BalanceList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: The caller's transactions, newest first, one page at a time (DOM-12, API-31, API-32).
+      description: |
+        Each item is the user's view of an operation: one money account with
+        the signed amount on it, the category and the texts, never the raw
+        postings. With `account_id` the item shows that account's leg;
+        otherwise the leg with the smallest amount (a transfer shows its
+        outflow). Order: `occurred_at` descending, then id. A cursor this
+        server did not issue is `400`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: false
+          description: Only this profile's transactions; all profiles when absent.
+          schema: {type: string, format: uuid}
+        - name: account_id
+          in: query
+          required: false
+          description: Only transactions that post to this money account.
+          schema: {type: string, format: uuid}
+        - name: category_id
+          in: query
+          required: false
+          description: Only transactions in this category (not its subcategories).
+          schema: {type: string, format: uuid}
+        - name: from
+          in: query
+          required: false
+          description: First local date, inclusive (DOM-12).
+          schema: {type: string, format: date}
+        - name: to
+          in: query
+          required: false
+          description: Last local date, inclusive.
+          schema: {type: string, format: date}
+        - name: kind
+          in: query
+          required: false
+          schema: {$ref: '#/components/schemas/OperationKind'}
+        - name: status
+          in: query
+          required: false
+          schema: {$ref: '#/components/schemas/OperationStatus'}
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: cursor
+          in: query
+          required: false
+          description: '`next_cursor` of the previous page.'
+          schema: {type: string, maxLength: 200}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: One page of transactions.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Book a manual income or expense on a manual account (DOM-15, DOM-16).
+      description: |
+        The server builds the balancing posting on the category. Without
+        `category_id` the operation is categorised by the user's rules, then
+        the MCC mapping, then «Неразобранное» (DOM-31). An account of a
+        connection, a non-positive amount, more decimals than the currency
+        has and a category of another profile or kind are `422`
+        `request.unprocessable`; another user's or an unknown account is
+        `404`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransactionCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/TransactionCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/transactions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: One of the caller's transactions; `ETag` is its version for `If-Match` (API-23).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/Transaction'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    patch:
+      operationId: updateTransaction
+      tags: [transactions]
+      summary: Edit a transaction (DOM-15, SEC-50).
+      description: |
+        Absent fields stay as they are. `category_id`, `note` and
+        `counterparty` change on any income or expense; `amount`, `kind`,
+        `occurred_at` and `description` only on manual operations — on an
+        operation of a connection they are `422` (its amounts are immutable).
+        A category chosen here is the user's choice, which rules never
+        overwrite. Every change is audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransactionUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/Transaction'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: deleteTransaction
+      tags: [transactions]
+      summary: Delete a manual operation; an operation of a connection is `422` (DOM-15).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: The category trees of the caller's profiles (DOM-30).
+      description: |
+        Each profile has the system tree of its template, named by
+        `Accept-Language` (uk, ru, en), plus the user's categories. Parents
+        come before their children.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: false
+          description: Only this profile's tree.
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The categories.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CategoryList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Add a user category to a profile's tree (DOM-30).
+      description: |
+        A subcategory takes its parent's kind; a top-level category needs
+        `kind`. A parent of another profile and «Неразобранное» as a parent
+        are `422`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/CategoryCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/categories/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getCategory
+      tags: [categories]
+      summary: One category; `ETag` is its version for `If-Match` (API-23).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/Category'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    patch:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Rename a user category; system categories are fixed (`422`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/Category'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete a user category (DOM-30).
+      description: |
+        Its operations move to its parent or, for a top-level category, to
+        «Неразобранное»; its subcategories move up to its parent; its rules
+        are deleted. System categories cannot be deleted (`422`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/category-rules:
+    get:
+      operationId: listCategoryRules
+      tags: [categories]
+      summary: The caller's category rules in the order they are tried (DOM-32).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: false
+          description: Only this profile's rules.
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The rules.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CategoryRuleList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createCategoryRule
+      tags: [categories]
+      summary: Add a category rule to a profile (DOM-31, DOM-32).
+      description: |
+        New operations of the profile get the category of the first matching
+        rule (lowest `priority`, then the oldest), before the MCC mapping and
+        «Неразобранное». A category of another profile, «Неразобранное» and
+        an account of another profile are `422`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryRuleCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/CategoryRuleCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/category-rules/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getCategoryRule
+      tags: [categories]
+      summary: One category rule; `ETag` is its version for `If-Match` (API-23).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/CategoryRule'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    patch:
+      operationId: updateCategoryRule
+      tags: [categories]
+      summary: Change a rule's category, criteria or priority (API-23).
+      description: Absent fields stay as they are; `match` replaces every criterion.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryRuleUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/CategoryRule'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: deleteCategoryRule
+      tags: [categories]
+      summary: Delete a category rule; the categories it gave stay.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/category-rules/{id}/apply:
+    post:
+      operationId: applyCategoryRule
+      tags: [categories]
+      summary: Apply a rule to the profile's past operations (DOM-32).
+      description: |
+        Recategorises the operations of the rule's profile that it matches
+        and that are still in «Неразобранное» or were categorised by a rule;
+        a category the user chose and one from the MCC mapping stay. Returns
+        how many operations changed.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: How many operations changed.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CategoryRuleApplied'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/imports:
+    post:
+      operationId: createImport
+      tags: [imports]
+      summary: Upload a statement file of a manual account and get its preview (DOM-16).
+      description: |
+        The server parses the file and keeps the preview for an hour
+        (`expires_at`); `GET /v1/imports/{id}` returns its rows. `csv` files
+        are read in UTF-8 or Windows-1251 with `,`, `;`, tab or `|` between
+        fields, decimal point or comma; every option left out is detected and
+        the column mapping is proposed from the header (`mapping` in the
+        answer); a field set here overrides it. `privat24_xlsx` is a Privat24
+        card statement and needs no mapping. Each row is `new`, `duplicate`
+        (already in the account, or repeated in the file) or `invalid` with
+        its reason; new rows get the category the user's rules propose, else
+        «Неразобранное» (DOM-31). A row is a duplicate when it has the bank's
+        operation id of an imported operation, else the same date, amount
+        and description. The answer holds no rows, so the replay store keeps
+        no file contents. A file over the size limit is `413`
+        `request.body_too_large`; more rows than the limit, an unreadable
+        file or option, and an account of a connection are `422`
+        `request.unprocessable`; another user's or an unknown account is
+        `404`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: '#/components/schemas/ImportUpload'}
+      responses:
+        '201':
+          description: The preview is ready.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Import'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413':
+          description: The file is larger than the limit (code `request.body_too_large`).
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/imports/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getImport
+      tags: [imports]
+      summary: An import of the caller with its preview rows (DOM-16).
+      description: An import past `expires_at` is `410` `import.expired`, posted or not.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The import and its rows in file order.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ImportPreview'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '410': {$ref: '#/components/responses/ImportExpired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/imports/{id}/post:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      operationId: postImport
+      tags: [imports]
+      summary: Post the new rows of an import as operations in one transaction (DOM-16).
+      description: |
+        Without `rows` every new row is posted; with it only those lines,
+        each of which must be a new row. `categories` sets the category of a
+        posted row (`category_source` `user`); the others take the category
+        the rules pick at posting time. The operations have `source`
+        `import`, and their amounts cannot be edited later (DOM-15). A row
+        another import posted meanwhile becomes a duplicate. An import is
+        posted once: again is `409` `conflict`; past `expires_at` it is `410`
+        `import.expired`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ImportPost'}
+      responses:
+        '200':
+          description: The rows are posted.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Import'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: The import is already posted (code `conflict`).
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '410': {$ref: '#/components/responses/ImportExpired'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/rates:
+    get:
+      operationId: getRate
+      tags: [rates]
+      summary: The rate of one currency in another on a date (DOM-60, DOM-62).
+      description: |
+        The official rate of the residency's provider (UA: the NBU rate the
+        bank publishes for that date, weekends and holidays included), loaded
+        from the provider the first time a date is asked and never changed
+        afterwards. A pair without UAH is the division of the two UAH rates,
+        rounded half to even to 18 decimals; USDT and USDC are worth their USD
+        value from the global settings (1 by default), which only the platform
+        administrator changes. `legs` are the stored or configured rates the
+        result is built from. When the provider cannot be reached the answer
+        is `503` `rates.unavailable` with `Retry-After`, never a guessed rate;
+        a currency the provider does not publish for the date is `404`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: base
+          in: query
+          required: true
+          description: The currency to value, e.g. `USD`.
+          schema: {$ref: '#/components/schemas/CommodityCode'}
+        - name: quote
+          in: query
+          required: true
+          description: The currency to value it in, e.g. `UAH`.
+          schema: {$ref: '#/components/schemas/CommodityCode'}
+        - name: date
+          in: query
+          description: The rate date; today in Kyiv when absent. A future date is `422`.
+          schema: {type: string, format: date}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The rate.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Rate'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/RatesUnavailable'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/analytics/capital:
+    get:
+      operationId: getCapital
+      tags: [analytics]
+      summary: The current capital in a display currency (DOM-61, DOM-63).
+      description: |
+        The sum of the balances of the money accounts of every non-archived
+        profile (`scope=all`, the default) or of one profile, converted at
+        today's rates (Kyiv date) into `currency`, by default the caller's
+        display currency (`GET /v1/me`). Each currency's sum is multiplied by
+        its UAH rate exactly, the products are added, and the total is divided
+        by the display currency's UAH rate once, rounded half to even at its
+        scale. `items` are the per-currency sums it was built from, `rates`
+        the rates used. An unreachable rate provider is `503`
+        `rates.unavailable` with `Retry-After`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: scope
+          in: query
+          description: '`all` or the id of one of the caller''s profiles; an archived profile counts only when asked by id.'
+          schema: {type: string, default: all, examples: [all]}
+        - name: currency
+          in: query
+          description: The display currency (UAH, USD, EUR); the caller's display currency when absent.
+          schema: {type: string, pattern: '^[A-Z]{3}$'}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The capital.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Capital'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/RatesUnavailable'}
+        default: {$ref: '#/components/responses/Problem'}
   /v1/meta:
     get:
       operationId: getMeta
@@ -1077,6 +2101,13 @@ components:
       content:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}
+    ImportExpired:
+      description: The import is past its hour; upload the file again (code `import.expired`).
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
     NotFound:
       description: No such resource of the caller (code `not_found`, SEC-41).
       headers:
@@ -1146,6 +2177,115 @@ components:
         X-Request-ID: {$ref: '#/components/headers/XRequestId'}
         RateLimit-Policy: {$ref: '#/components/headers/RateLimitPolicy'}
         RateLimit: {$ref: '#/components/headers/RateLimit'}
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    FinanceProfile:
+      description: A profile of the caller.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/FinanceProfile'}
+    FinanceProfileCreated:
+      description: The new profile.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/FinanceProfile'}
+    RegimeList:
+      description: The profile's regime history, oldest first.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/RegimeList'}
+    Account:
+      description: A money account of the caller.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Account'}
+    AccountCreated:
+      description: The new account.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Account'}
+    Transaction:
+      description: A transaction of the caller.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Transaction'}
+    TransactionCreated:
+      description: The new transaction.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Transaction'}
+    Category:
+      description: A category of the caller.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Category'}
+    CategoryCreated:
+      description: The new category.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Category'}
+    CategoryRule:
+      description: A category rule of the caller.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CategoryRule'}
+    CategoryRuleCreated:
+      description: The new category rule.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CategoryRule'}
+    EntitlementExceeded:
+      description: 'The action is over the caller''s plan (code `entitlement.exceeded`, MON-4); `entitlement` names the entitlement, e.g. `profiles.max`.'
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Unprocessable:
+      description: The request is well formed but a domain rule refuses it (code `request.unprocessable`); `errors[]` names the field and the rule.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    RatesUnavailable:
+      description: The rate provider cannot be reached or has not published the rates needed (code `rates.unavailable`, DOM-60); retry after `Retry-After` seconds.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
         Retry-After: {$ref: '#/components/headers/RetryAfter'}
       content:
         application/problem+json:
@@ -1581,3 +2721,485 @@ components:
           type: string
           format: uri
           description: Where to get a supported client.
+    ProfileTemplate:
+      type: string
+      enum: [personal, fop, tov, investment]
+      description: The profile's template (DOM-2); fixed at creation.
+    FinanceProfile:
+      type: object
+      required: [id, template, name, residency, base_currency, archived, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        template: {$ref: '#/components/schemas/ProfileTemplate'}
+        name: {type: string, minLength: 1, maxLength: 100}
+        residency:
+          type: string
+          description: ISO 3166-1 alpha-2; v1 supports only `UA` (DOM-1).
+          enum: [UA]
+        base_currency:
+          type: string
+          description: The currency of the residency (`UAH` for `UA`).
+          examples: [UAH]
+        archived: {type: boolean, description: Hidden from the dashboard; the data stays (DOM-6).}
+        created_at: {type: string, format: date-time}
+    FinanceProfileCreate:
+      type: object
+      additionalProperties: false
+      required: [template, name]
+      properties:
+        template: {$ref: '#/components/schemas/ProfileTemplate'}
+        name: {type: string, minLength: 1, maxLength: 100}
+        residency:
+          type: string
+          enum: [UA]
+          default: UA
+    FinanceProfileUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        archived: {type: boolean}
+    FinanceProfileList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/FinanceProfile'}
+        next_cursor: {type: string, description: Absent on the last page; the profile list is always one page (API-31).}
+    RegimeCode:
+      type: string
+      enum: [fop_g1, fop_g2, fop_g3, fop_g4, fop_general, tov_g3, tov_general]
+      description: 'Regime (DOM-3): `fop_*` for `fop` profiles, `tov_*` for `tov` profiles.'
+    Regime:
+      type: object
+      required: [id, regime, vat_payer, effective_from]
+      properties:
+        id: {type: string, format: uuid}
+        regime: {$ref: '#/components/schemas/RegimeCode'}
+        vat_payer: {type: boolean}
+        effective_from: {type: string, format: date}
+        effective_to:
+          type: string
+          format: date
+          description: Inclusive last day; absent for the current regime.
+    RegimeCreate:
+      type: object
+      additionalProperties: false
+      required: [regime, vat_payer, effective_from]
+      properties:
+        regime: {$ref: '#/components/schemas/RegimeCode'}
+        vat_payer: {type: boolean}
+        effective_from: {type: string, format: date}
+    RegimeList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Regime'}
+        next_cursor: {type: string, description: Absent on the last page; the history is always one page (API-31).}
+    AccountKind:
+      type: string
+      enum: [bank, card, cash, broker_cash, wallet]
+      description: 'Money account kind (DOM-13); `broker_cash` and `wallet` hold instruments and belong only to `investment` profiles (DOM-4).'
+    Account:
+      type: object
+      required: [id, profile_id, kind, currency, source, name, archived, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        kind: {$ref: '#/components/schemas/AccountKind'}
+        currency:
+          type: string
+          pattern: '^[A-Z0-9]{2,16}$'
+          examples: [UAH]
+        source:
+          type: string
+          enum: [manual, connection]
+          description: A manual account or one of a connection (DOM-20).
+        name: {type: string, minLength: 1, maxLength: 100}
+        archived: {type: boolean}
+        created_at: {type: string, format: date-time}
+    AccountCreate:
+      type: object
+      additionalProperties: false
+      required: [profile_id, kind, currency, name]
+      properties:
+        profile_id: {type: string, format: uuid}
+        kind: {$ref: '#/components/schemas/AccountKind'}
+        currency:
+          type: string
+          pattern: '^[A-Z0-9]{2,16}$'
+          description: A currency the server knows (UAH, USD, EUR).
+          examples: [UAH]
+        name: {type: string, minLength: 1, maxLength: 100}
+        opening_balance:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The balance on creation, at most the currency's scale; posted against «Начальный остаток».
+    AccountUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        archived: {type: boolean}
+    AccountList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Account'}
+        next_cursor: {type: string, description: Absent on the last page; the account list is always one page (API-31).}
+    BalanceList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Money'}
+    OperationKind:
+      type: string
+      enum: [income, expense, transfer, trade, fee, adjustment]
+      description: Kind of an operation (DOM-12).
+    OperationStatus:
+      type: string
+      enum: [pending, posted]
+    CategorySource:
+      type: string
+      enum: [none, default, connector, rule, user]
+      description: 'How the category was chosen (DOM-31): `user` (a manual choice no rule overwrites), `rule`, `connector` (MCC mapping), `default` («Неразобранное»), `none` (no category, e.g. an opening balance).'
+    Mcc:
+      type: string
+      pattern: '^[0-9]{4}$'
+      description: Merchant category code of a card payment.
+      examples: ['5411']
+    Transaction:
+      type: object
+      required: [id, profile_id, account_id, kind, status, occurred_at, local_date, amount, category_source, description, counterparty, note, source]
+      properties:
+        id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        account_id: {type: string, format: uuid, description: The money account the amount is on.}
+        kind: {$ref: '#/components/schemas/OperationKind'}
+        status: {$ref: '#/components/schemas/OperationStatus'}
+        occurred_at: {type: string, format: date-time}
+        local_date: {type: string, format: date, description: The date by the profile's residency (DOM-12).}
+        amount:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Signed amount on the account with the currency's scale; negative is an outflow.
+        category_id: {type: string, format: uuid, description: Absent when the operation has no category (an opening balance).}
+        category_source: {$ref: '#/components/schemas/CategorySource'}
+        description: {type: string, maxLength: 500}
+        counterparty: {type: string, maxLength: 200}
+        note: {type: string, maxLength: 1000}
+        mcc: {$ref: '#/components/schemas/Mcc'}
+        source:
+          type: string
+          description: '`manual` or the connector the operation came from.'
+          examples: [manual]
+    TransactionCreate:
+      type: object
+      additionalProperties: false
+      required: [account_id, kind, amount, occurred_at]
+      properties:
+        account_id: {type: string, format: uuid, description: A manual money account.}
+        kind:
+          type: string
+          enum: [income, expense]
+        amount:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: Positive, at most the currency's scale; the kind gives the sign.
+        occurred_at: {type: string, format: date-time}
+        category_id: {type: string, format: uuid, description: A category of the account's profile and of the kind (or «Неразобранное»).}
+        description: {type: string, maxLength: 500}
+        counterparty: {type: string, maxLength: 200}
+        note: {type: string, maxLength: 1000}
+        mcc: {$ref: '#/components/schemas/Mcc'}
+    TransactionUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        kind:
+          type: string
+          enum: [income, expense]
+        amount: {$ref: '#/components/schemas/Decimal'}
+        occurred_at: {type: string, format: date-time}
+        category_id: {type: string, format: uuid}
+        description: {type: string, maxLength: 500}
+        counterparty: {type: string, maxLength: 200}
+        note: {type: string, maxLength: 1000}
+    TransactionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Transaction'}
+        next_cursor: {type: string, description: Absent on the last page (API-31).}
+    CategoryKind:
+      type: string
+      enum: [income, expense]
+    Category:
+      type: object
+      required: [id, profile_id, name, system]
+      properties:
+        id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        parent_id: {type: string, format: uuid, description: Absent at the top level.}
+        kind:
+          allOf: [{$ref: '#/components/schemas/CategoryKind'}]
+          description: Absent only for «Неразобранное», which fits both kinds.
+        name: {type: string, description: 'The user''s name, or the template''s name of a system category in the `Accept-Language` language.'}
+        system: {type: boolean, description: A category of the template; it cannot be renamed or deleted.}
+        system_key:
+          type: string
+          description: Stable key of a system category, e.g. `groceries` or `uncategorized`.
+          examples: [uncategorized]
+    CategoryCreate:
+      type: object
+      additionalProperties: false
+      required: [profile_id, name]
+      properties:
+        profile_id: {type: string, format: uuid}
+        parent_id: {type: string, format: uuid}
+        kind: {$ref: '#/components/schemas/CategoryKind'}
+        name: {type: string, minLength: 1, maxLength: 100}
+    CategoryUpdate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+    CategoryList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Category'}
+        next_cursor: {type: string, description: Absent on the last page; the category list is always one page (API-31).}
+    CategoryRuleMatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: Every criterion given must match (DOM-32).
+      properties:
+        counterparty: {type: string, minLength: 1, maxLength: 200, description: 'Equal, case-insensitive.'}
+        mcc: {$ref: '#/components/schemas/Mcc'}
+        description: {type: string, minLength: 1, maxLength: 200, description: 'Contained in the description, case-insensitive.'}
+        account_id: {type: string, format: uuid, description: A money account of the rule's profile.}
+    CategoryRule:
+      type: object
+      required: [id, profile_id, category_id, match, priority, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        category_id: {type: string, format: uuid}
+        match: {$ref: '#/components/schemas/CategoryRuleMatch'}
+        priority: {type: integer, minimum: 0, maximum: 10000, description: The lowest is tried first.}
+        created_at: {type: string, format: date-time}
+    CategoryRuleCreate:
+      type: object
+      additionalProperties: false
+      required: [profile_id, category_id, match]
+      properties:
+        profile_id: {type: string, format: uuid}
+        category_id: {type: string, format: uuid}
+        match: {$ref: '#/components/schemas/CategoryRuleMatch'}
+        priority: {type: integer, minimum: 0, maximum: 10000, default: 100}
+    CategoryRuleUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        category_id: {type: string, format: uuid}
+        match: {$ref: '#/components/schemas/CategoryRuleMatch'}
+        priority: {type: integer, minimum: 0, maximum: 10000}
+    CategoryRuleList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/CategoryRule'}
+        next_cursor: {type: string, description: Absent on the last page; the rule list is always one page (API-31).}
+    CategoryRuleApplied:
+      type: object
+      required: [count]
+      properties:
+        count: {type: integer, minimum: 0, description: How many operations changed category.}
+    CommodityCode:
+      type: string
+      pattern: '^[A-Z0-9]{2,16}$'
+      description: ISO 4217 code or asset ticker.
+      examples: [USD]
+    RateLeg:
+      type: object
+      required: [base, quote, date, rate, source]
+      description: A stored or configured rate a result is built from.
+      properties:
+        base: {$ref: '#/components/schemas/CommodityCode'}
+        quote: {$ref: '#/components/schemas/CommodityCode'}
+        date: {type: string, format: date}
+        rate: {$ref: '#/components/schemas/Decimal'}
+        source:
+          type: string
+          description: '`nbu` for an official NBU rate, `global_setting` for a stablecoin''s USD value (DOM-62), `fake_fixed` for a made-up fixed rate of a local or sandbox server (never on production).'
+          examples: [nbu]
+    Rate:
+      type: object
+      required: [base, quote, date, rate, source, legs]
+      description: Units of `quote` per unit of `base` on `date`.
+      properties:
+        base: {$ref: '#/components/schemas/CommodityCode'}
+        quote: {$ref: '#/components/schemas/CommodityCode'}
+        date: {type: string, format: date}
+        rate: {$ref: '#/components/schemas/Decimal'}
+        source:
+          type: string
+          description: The source of a rate used as is (`nbu`, `global_setting`, `fake_fixed` on a local or sandbox server), `derived` for one computed from its legs, `identity` for a currency in itself.
+          examples: [nbu]
+        legs:
+          type: array
+          items: {$ref: '#/components/schemas/RateLeg'}
+    Capital:
+      type: object
+      required: [scope, total, date, items, rates]
+      description: The current capital (DOM-61, DOM-63).
+      properties:
+        scope:
+          type: string
+          description: '`all` or the profile id it was asked for.'
+        total: {$ref: '#/components/schemas/Money'}
+        date:
+          type: string
+          format: date
+          description: The date of the rates used, today in Kyiv.
+        items:
+          type: array
+          description: The non-zero sums per currency the total was built from.
+          items: {$ref: '#/components/schemas/Money'}
+        rates:
+          type: array
+          description: The rates used, each once.
+          items: {$ref: '#/components/schemas/RateLeg'}
+    ImportFormat:
+      type: string
+      enum: [csv, privat24_xlsx]
+      description: '`csv` with a column mapping, or a Privat24 card statement in XLSX.'
+    ImportMapping:
+      type: object
+      description: How a CSV file is read; in an answer every detected or proposed part is filled, a column the file does not have is absent.
+      properties:
+        encoding: {type: string, enum: [utf-8, windows-1251]}
+        delimiter: {type: string, enum: [',', ';', tab, '|']}
+        decimal_separator: {type: string, enum: ['.', ',']}
+        date_format: {type: string, enum: [yyyy-MM-dd, dd.MM.yyyy, dd/MM/yyyy, MM/dd/yyyy]}
+        date_column: {type: string, maxLength: 200}
+        amount_column: {type: string, maxLength: 200, description: Signed amounts; leave out to use debit and credit columns.}
+        debit_column: {type: string, maxLength: 200, description: Amounts leaving the account.}
+        credit_column: {type: string, maxLength: 200, description: Amounts entering the account.}
+        currency_column: {type: string, maxLength: 200, description: "ISO 4217 code per row; empty cells mean the account's currency."}
+        description_column: {type: string, maxLength: 200}
+        counterparty_column: {type: string, maxLength: 200}
+        external_id_column: {type: string, maxLength: 200, description: "The bank's operation id, used to recognise duplicates."}
+    ImportUpload:
+      type: object
+      required: [file, account_id, format]
+      description: 'The file and its account; for `csv` optionally the parts of the mapping (ImportMapping) as fields of the same names.'
+      properties:
+        file:
+          type: string
+          format: binary
+          description: The statement file, at most the configured size (5 MiB by default).
+        account_id: {type: string, format: uuid}
+        format: {$ref: '#/components/schemas/ImportFormat'}
+        encoding: {type: string, enum: [utf-8, windows-1251]}
+        delimiter: {type: string, enum: [',', ';', tab, '|']}
+        decimal_separator: {type: string, enum: ['.', ',']}
+        date_format: {type: string, enum: [yyyy-MM-dd, dd.MM.yyyy, dd/MM/yyyy, MM/dd/yyyy]}
+        date_column: {type: string, maxLength: 200}
+        amount_column: {type: string, maxLength: 200}
+        debit_column: {type: string, maxLength: 200}
+        credit_column: {type: string, maxLength: 200}
+        currency_column: {type: string, maxLength: 200}
+        description_column: {type: string, maxLength: 200}
+        counterparty_column: {type: string, maxLength: 200}
+        external_id_column: {type: string, maxLength: 200}
+    ImportCounts:
+      type: object
+      required: [new, duplicate, invalid, posted]
+      properties:
+        new: {type: integer, description: Rows that can be posted.}
+        duplicate: {type: integer}
+        invalid: {type: integer}
+        posted: {type: integer, description: New rows posted as operations.}
+    Import:
+      type: object
+      required: [id, profile_id, account_id, format, status, columns, created_at, expires_at, counts]
+      properties:
+        id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        account_id: {type: string, format: uuid}
+        format: {$ref: '#/components/schemas/ImportFormat'}
+        status: {type: string, enum: [preview, posted]}
+        columns:
+          type: array
+          description: The header of the file.
+          items: {type: string}
+        mapping: {$ref: '#/components/schemas/ImportMapping'}
+        created_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time, description: The import and its preview are gone after this time.}
+        posted_at: {type: string, format: date-time}
+        counts: {$ref: '#/components/schemas/ImportCounts'}
+    ImportRow:
+      type: object
+      required: [line, status, description, counterparty]
+      properties:
+        line: {type: integer, description: The line (CSV) or sheet row (XLSX) of the row.}
+        status: {type: string, enum: [new, duplicate, invalid]}
+        reason:
+          type: string
+          description: 'Why the row is not new: date_missing, date_invalid, amount_missing, amount_invalid, amount_zero, debit_and_credit, currency_invalid, currency_mismatch, scale_exceeded, mapping_incomplete, already_imported, repeated_in_file.'
+        detail: {type: string}
+        occurred_at: {type: string, format: date-time, description: "The statement's time in the profile's time zone."}
+        amount: {$ref: '#/components/schemas/Money'}
+        original_amount: {$ref: '#/components/schemas/Money'}
+        description: {type: string}
+        counterparty: {type: string}
+        category_id: {type: string, format: uuid, description: 'The proposed category of a new row, or the posted one.'}
+        category_source: {$ref: '#/components/schemas/CategorySource'}
+        operation_id: {type: string, format: uuid, description: The operation a posted row became.}
+    ImportPreview:
+      allOf:
+        - $ref: '#/components/schemas/Import'
+        - type: object
+          required: [rows]
+          properties:
+            rows:
+              type: array
+              items: {$ref: '#/components/schemas/ImportRow'}
+    ImportPost:
+      type: object
+      properties:
+        rows:
+          type: array
+          description: Lines to post; every new row when absent.
+          minItems: 1
+          maxItems: 100000
+          uniqueItems: true
+          items: {type: integer, minimum: 1}
+        categories:
+          type: array
+          description: Categories of posted rows, overriding the proposed ones.
+          maxItems: 100000
+          items:
+            type: object
+            required: [line, category_id]
+            properties:
+              line: {type: integer, minimum: 1}
+              category_id: {type: string, format: uuid}

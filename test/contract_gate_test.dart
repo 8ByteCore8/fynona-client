@@ -71,7 +71,8 @@ void main() {
 
   for (final (name, respond) in [
     ('another major', meta(server: '2.0.0', minimum: '2.0.0')),
-    ('below the minimum', meta(server: '1.9.0', minimum: '1.5.0')),
+    // A minimum above any 1.x contract this client can declare.
+    ('below the minimum', meta(server: '1.999.0', minimum: '1.999.0')),
     ('/v1/meta 404', problem(404, 'not_found')),
     ('/v1/meta 410', problem(410, 'gone')),
     ('/v1/meta 426', problem(426, apiVersionUnsupportedCode)),

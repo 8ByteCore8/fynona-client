@@ -13,6 +13,7 @@ import '../screens/auth/sign_up_screen.dart';
 import '../screens/more_screen.dart';
 import '../screens/operations_screen.dart';
 import '../screens/overview_screen.dart';
+import '../screens/profiles/profiles_screen.dart';
 import 'app_shell.dart';
 
 const overviewPath = '/overview';
@@ -25,6 +26,10 @@ const securityPath = '$morePath/security';
 const totpSetupPath = '$securityPath/totp';
 const accountPath = '$morePath/account';
 const subscriptionPath = '$morePath/subscription';
+const profilesPath = '$morePath/profiles';
+
+/// One profile on its own screen (compact windows; CLI-13).
+String profilePath(String id) => '$profilesPath/${Uri.encodeComponent(id)}';
 
 const signInPath = '/sign-in';
 const mfaPath = '/sign-in/mfa';
@@ -151,6 +156,17 @@ GoRouter buildRouter({
                 GoRoute(
                   path: 'subscription',
                   builder: (context, state) => const SubscriptionScreen(),
+                ),
+                GoRoute(
+                  path: 'profiles',
+                  builder: (context, state) => const ProfilesScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) =>
+                          ProfileScreen(id: state.pathParameters['id']!),
+                    ),
+                  ],
                 ),
               ],
             ),

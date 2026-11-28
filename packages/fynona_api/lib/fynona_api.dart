@@ -12,5 +12,6 @@ export 'src/account.dart';
 export 'src/auth.dart';
 export 'src/contract.dart';
 export 'src/errors.dart';
+export 'src/finance.dart';
 export 'src/gen/fynona_api.dart';
 export 'src/transport.dart';

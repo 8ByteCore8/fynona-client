@@ -253,10 +253,14 @@ class DialogField {
     this.keyboardType,
     this.autofillHints,
     this.validator,
+    this.initialValue = '',
   });
 
   final Key key;
   final String label;
+
+  /// The text the field starts with, e.g. the current name on a rename.
+  final String initialValue;
   final bool obscure;
   final TextInputType? keyboardType;
   final List<String>? autofillHints;
@@ -265,9 +269,13 @@ class DialogField {
   final String? Function(String value)? validator;
 }
 
+/// The text of a failure shown inside a dialog.
+typedef ErrorText = String Function(AppLocalizations l, Object error);
+
 /// A dialog with [fields] that runs [run] with their values (trimmed, except
 /// secrets) and closes
-/// with its result; a failure stays in the dialog as text. [canSubmit] keeps
+/// with its result; a failure stays in the dialog as text ([errorText], the
+/// auth texts by default). [canSubmit] keeps
 /// the action disabled until it holds (e.g. a typed confirmation).
 Future<R?> showFormDialog<R>(
   BuildContext context, {
@@ -277,6 +285,7 @@ Future<R?> showFormDialog<R>(
   required String action,
   bool destructive = false,
   bool Function(List<String> values)? canSubmit,
+  ErrorText errorText = authErrorText,
   required Future<R> Function(List<String> values) run,
 }) => showDialog<R>(
   context: context,
@@ -287,6 +296,7 @@ Future<R?> showFormDialog<R>(
     action: action,
     destructive: destructive,
     canSubmit: canSubmit,
+    errorText: errorText,
     run: run,
   ),
 );
@@ -299,6 +309,7 @@ class _FormDialog<R> extends StatefulWidget {
     required this.action,
     required this.destructive,
     required this.canSubmit,
+    required this.errorText,
     required this.run,
   });
 
@@ -308,6 +319,7 @@ class _FormDialog<R> extends StatefulWidget {
   final String action;
   final bool destructive;
   final bool Function(List<String> values)? canSubmit;
+  final ErrorText errorText;
   final Future<R> Function(List<String> values) run;
 
   @override
@@ -316,7 +328,8 @@ class _FormDialog<R> extends StatefulWidget {
 
 class _FormDialogState<R> extends State<_FormDialog<R>> with AuthFormState {
   late final _controllers = [
-    for (final _ in widget.fields) TextEditingController(),
+    for (final field in widget.fields)
+      TextEditingController(text: field.initialValue),
   ];
 
   /// A secret ([DialogField.obscure]) goes as typed, like at sign-in; the
@@ -372,7 +385,7 @@ class _FormDialogState<R> extends State<_FormDialog<R>> with AuthFormState {
                         ),
                 ),
               if (error != null)
-                AuthMessage(authErrorText(l, error), error: true),
+                AuthMessage(widget.errorText(l, error), error: true),
             ],
           ),
         ),
