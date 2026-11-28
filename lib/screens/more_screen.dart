@@ -32,7 +32,7 @@ class MoreScreen extends ConsumerWidget {
     final sections = <(IconData, String, String?)>[
       (Icons.account_circle_outlined, l.moreProfiles, profilesPath),
       (Icons.account_balance_outlined, l.moreConnections, null),
-      (Icons.category_outlined, l.moreCategories, null),
+      (Icons.category_outlined, l.moreCategories, categoriesPath),
       (Icons.fact_check_outlined, l.moreReconciliation, null),
       (Icons.trending_up_rounded, l.moreInvestments, null),
       (Icons.file_download_outlined, l.moreExports, null),

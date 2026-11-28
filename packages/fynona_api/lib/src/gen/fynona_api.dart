@@ -12,6 +12,7 @@ import 'exports.dart'
         CategoriesClient,
         EntitlementsClient,
         ImportsClient,
+        LinksClient,
         MetaClient,
         ProfilesClient,
         RatesClient,
@@ -25,7 +26,7 @@ final class FynonaApi {
   static const String title = "Fynona public API";
 
   /// API version from info.version.
-  static const String apiVersion = "1.8.0";
+  static const String apiVersion = "1.9.0";
 
   /// Exact Swagger or OpenAPI version.
   static const String specVersion = "3.1.0";
@@ -45,6 +46,7 @@ final class FynonaApi {
   late final clients.EntitlementsClient entitlements =
       clients.EntitlementsClient(_client);
   late final clients.ImportsClient imports = clients.ImportsClient(_client);
+  late final clients.LinksClient links = clients.LinksClient(_client);
   late final clients.MetaClient meta = clients.MetaClient(_client);
   late final clients.ProfilesClient profiles = clients.ProfilesClient(_client);
   late final clients.RatesClient rates = clients.RatesClient(_client);

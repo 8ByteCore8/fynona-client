@@ -3,8 +3,9 @@
 import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'account_kind.dart';
+import 'iban.dart';
 
-abstract final class _Scalar237 {
+abstract final class _Scalar241 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches3(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -32,6 +33,9 @@ class AccountCreate {
     required this.currency,
     required this.name,
 
+    /// An IBAN in capitals without spaces.
+    this.iban,
+
     /// The balance on creation, at most the currency's scale; posted against «Начальный остаток».
     this.openingBalance,
   });
@@ -45,8 +49,9 @@ class AccountCreate {
       kind: AccountKind.fromJson(json["kind"]),
       currency: json["currency"] as String,
       name: json["name"] as String,
+      iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
       openingBalance: json.containsKey("opening_balance")
-          ? _Scalar237.read(json["opening_balance"])
+          ? _Scalar241.read(json["opening_balance"])
           : null,
     );
   }
@@ -61,6 +66,9 @@ class AccountCreate {
 
   final String name;
 
+  /// An IBAN in capitals without spaces.
+  final Iban? iban;
+
   /// The balance on creation, at most the currency's scale; posted against «Начальный остаток».
   final mapped1.WireDecimal? openingBalance;
 
@@ -69,6 +77,7 @@ class AccountCreate {
     "kind",
     "currency",
     "name",
+    "iban",
     "opening_balance",
   };
 
@@ -77,10 +86,11 @@ class AccountCreate {
     "kind": this.kind.toJson(),
     "currency": this.currency,
     "name": this.name,
+    if (this.iban != null) "iban": this.iban?.toJson(),
     if (this.openingBalance != null)
       "opening_balance": switch (this.openingBalance) {
         null => null,
-        final item => _Scalar237.write(item),
+        final item => _Scalar241.write(item),
       },
   };
 }

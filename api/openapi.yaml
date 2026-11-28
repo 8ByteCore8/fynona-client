@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.8.0
+  version: 1.9.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -62,6 +62,8 @@ tags:
     description: Bank statement files imported into manual accounts through a preview (DOM-16, DOM-31).
   - name: categories
     description: Category trees of the profiles and the user's category rules (DOM-30...DOM-32).
+  - name: links
+    description: Links between operations (transfers between own accounts and between profiles) and what is left unreconciled (DOM-40...DOM-44).
   - name: rates
     description: Exchange rates from the residency's rate provider (DOM-60...DOM-62, INT-1).
   - name: analytics
@@ -1821,6 +1823,254 @@ paths:
         '422': {$ref: '#/components/responses/Unprocessable'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
+  /v1/links:
+    get:
+      operationId: listLinks
+      tags: [links]
+      summary: The caller's links, newest first, one page at a time (DOM-40...DOM-44, API-31).
+      description: |
+        Every link the matcher or the user made, whatever its status:
+        `suggested` (one of several candidates, nothing moved yet), `auto`
+        (linked by the matcher), `confirmed` (by the user, or made by the
+        user), `rejected` and `broken` (the user's decisions, which the
+        matcher never overrides, DOM-44). A cursor this server did not issue
+        is `400`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: false
+          description: Only links with an operation of this profile.
+          schema: {type: string, format: uuid}
+        - name: operation_id
+          in: query
+          required: false
+          description: Only links of this operation.
+          schema: {type: string, format: uuid}
+        - name: status
+          in: query
+          required: false
+          schema: {$ref: '#/components/schemas/LinkStatus'}
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: cursor
+          in: query
+          required: false
+          description: '`next_cursor` of the previous page.'
+          schema: {type: string, maxLength: 200}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: One page of links.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LinkList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createLink
+      tags: [links]
+      summary: Link two operations of the caller by hand (DOM-40, DOM-42).
+      description: |
+        The two operations are an outflow and an inflow of the same amount and
+        currency, each an income or expense with one money leg. In one profile
+        they become a transfer between two different money accounts: their
+        counter-postings move to «В пути», which nets to zero, and both leave
+        income and expense (kind `transfer`, no category); such a link takes
+        no `kind`. Operations of two profiles go through «Расчёты с другими
+        профилями» of each profile and need a `kind`. The link is `confirmed`
+        and replaces the suggestions of both operations. An operation already
+        in an `auto` or `confirmed` link is `409` `conflict`; another user's or
+        an unknown operation is `404`; any other rule is `422`
+        `request.unprocessable`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LinkCreate'}
+      responses:
+        '201':
+          description: The new link.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Link'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/links/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getLink
+      tags: [links]
+      summary: One link of the caller.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/Link'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: breakLink
+      tags: [links]
+      summary: Break an `auto` or `confirmed` link (DOM-44).
+      description: |
+        The counter-postings go back to the categories they stood in
+        («Неразобранное» when that category is gone) and the operations get
+        their kinds back; the link stays as `broken`, and the matcher never
+        pairs these operations again. Breaking a broken link changes nothing;
+        a `suggested` or `rejected` link is `409` `conflict`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/links/{id}/confirm:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      operationId: confirmLink
+      tags: [links]
+      summary: Confirm a `suggested` or `auto` link (DOM-44).
+      description: |
+        A suggestion becomes active: its counter-postings move as on
+        `POST /v1/links`, and the other suggestions of its operations go. An
+        operation of it already in another active link is `409` `conflict`, as
+        is a `rejected` or `broken` link; confirming a confirmed link changes
+        nothing.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/Link'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/links/{id}/reject:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      operationId: rejectLink
+      tags: [links]
+      summary: Reject a `suggested` or `auto` link (DOM-44).
+      description: |
+        An `auto` link is undone as on `DELETE /v1/links/{id}`. The link stays
+        as `rejected` and the matcher never pairs these operations again, also
+        after a re-import. A `confirmed` link is broken, not rejected: `409`
+        `conflict`, as is a broken one; rejecting a rejected link changes
+        nothing.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/Link'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/reconciliation:
+    get:
+      operationId: listReconciliation
+      tags: [links]
+      summary: What is left unreconciled on «В пути» and «Расчёты с эквайрингом», oldest first (DOM-43).
+      description: |
+        One item per posting on these service accounts that no active link
+        settles (a posting is settled when its active link's postings on the
+        same account sum to zero). Nothing is hidden: an unmatched leg of a
+        transfer stays here until it is linked. `age_days` counts from the
+        operation's local date to today in the profile's time zone. A cursor
+        this server did not issue is `400`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          description: Only this service account; both when absent.
+          schema: {$ref: '#/components/schemas/ReconciliationScope'}
+        - name: profile_id
+          in: query
+          required: false
+          description: Only this profile; all profiles when absent.
+          schema: {type: string, format: uuid}
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: cursor
+          in: query
+          required: false
+          description: '`next_cursor` of the previous page.'
+          schema: {type: string, maxLength: 200}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: One page of unreconciled postings.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReconciliationList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
   /v1/rates:
     get:
       operationId: getRate
@@ -2268,6 +2518,20 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/CategoryRule'}
+    Link:
+      description: A link of the caller.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Link'}
+    Conflict:
+      description: The current state of the resource does not allow the change (code `conflict`).
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
     EntitlementExceeded:
       description: 'The action is over the caller''s plan (code `entitlement.exceeded`, MON-4); `entitlement` names the entitlement, e.g. `profiles.max`.'
       headers:
@@ -2820,8 +3084,16 @@ components:
           enum: [manual, connection]
           description: A manual account or one of a connection (DOM-20).
         name: {type: string, minLength: 1, maxLength: 100}
+        iban:
+          allOf: [{$ref: '#/components/schemas/Iban'}]
+          description: The account's IBAN; the transfer matcher looks for it in the counterparty details of the other leg (DOM-41).
         archived: {type: boolean}
         created_at: {type: string, format: date-time}
+    Iban:
+      type: string
+      pattern: '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'
+      description: An IBAN in capitals without spaces.
+      examples: [UA000000000000000000000000001]
     AccountCreate:
       type: object
       additionalProperties: false
@@ -2835,6 +3107,7 @@ components:
           description: A currency the server knows (UAH, USD, EUR).
           examples: [UAH]
         name: {type: string, minLength: 1, maxLength: 100}
+        iban: {$ref: '#/components/schemas/Iban'}
         opening_balance:
           allOf: [{$ref: '#/components/schemas/Decimal'}]
           description: The balance on creation, at most the currency's scale; posted against «Начальный остаток».
@@ -2844,6 +3117,10 @@ components:
       minProperties: 1
       properties:
         name: {type: string, minLength: 1, maxLength: 100}
+        iban:
+          type: string
+          pattern: '^([A-Z]{2}[0-9]{2}[A-Z0-9]{11,30})?$'
+          description: The account's IBAN; an empty string removes it.
         archived: {type: boolean}
     AccountList:
       type: object
@@ -3203,3 +3480,92 @@ components:
             properties:
               line: {type: integer, minimum: 1}
               category_id: {type: string, format: uuid}
+    LinkType:
+      type: string
+      enum: [transfer, inter_profile]
+      description: '`transfer` between money accounts of one profile through «В пути» (DOM-40), `inter_profile` between profiles through «Расчёты с другими профилями» (DOM-42).'
+    LinkKind:
+      type: string
+      enum: [profit_withdrawal, dividends, salary, other]
+      description: What a transfer between profiles is (DOM-42).
+    LinkStatus:
+      type: string
+      enum: [suggested, auto, confirmed, rejected, broken]
+      description: '`suggested` (one of several candidates; nothing moved), `auto` (linked by the matcher), `confirmed`, `rejected`, `broken` (the user''s decisions, never overridden by matching, DOM-44). Only `auto` and `confirmed` links hold the counter-postings on the service account.'
+    LinkLeg:
+      type: object
+      required: [operation_id, profile_id, account_id, amount]
+      properties:
+        operation_id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        account_id: {type: string, format: uuid, description: The money account of the operation.}
+        amount:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Signed amount on the money account; negative is the outflow.
+    Link:
+      type: object
+      required: [id, type, status, origin, created_at, updated_at, legs]
+      properties:
+        id: {type: string, format: uuid}
+        type: {$ref: '#/components/schemas/LinkType'}
+        kind: {$ref: '#/components/schemas/LinkKind'}
+        status: {$ref: '#/components/schemas/LinkStatus'}
+        origin:
+          type: string
+          enum: [auto, user]
+          description: Found by the matcher or made by the user.
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        legs:
+          type: array
+          description: The linked operations, outflow first.
+          items: {$ref: '#/components/schemas/LinkLeg'}
+    LinkCreate:
+      type: object
+      additionalProperties: false
+      required: [operation_ids]
+      properties:
+        operation_ids:
+          type: array
+          description: The outflow and the inflow, in any order.
+          minItems: 2
+          maxItems: 2
+          items: {type: string, format: uuid}
+        kind:
+          allOf: [{$ref: '#/components/schemas/LinkKind'}]
+          description: Required for operations of two profiles; absent for a transfer within one profile.
+    LinkList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Link'}
+        next_cursor: {type: string, description: Absent on the last page (API-31).}
+    ReconciliationScope:
+      type: string
+      enum: [in_transit, acquiring]
+      description: '`in_transit` is «В пути», `acquiring` is «Расчёты с эквайрингом» (DOM-13).'
+    Unreconciled:
+      type: object
+      required: [posting_id, operation_id, profile_id, account_id, scope, amount, occurred_at, local_date, age_days]
+      properties:
+        posting_id: {type: string, format: uuid}
+        operation_id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        account_id: {type: string, format: uuid, description: The service account the posting is on.}
+        scope: {$ref: '#/components/schemas/ReconciliationScope'}
+        amount:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Signed amount on the service account with the currency's scale.
+        occurred_at: {type: string, format: date-time}
+        local_date: {type: string, format: date}
+        age_days: {type: integer, description: Days from the local date to today in the profile's time zone.}
+    ReconciliationList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Unreconciled'}
+        next_cursor: {type: string, description: Absent on the last page (API-31).}

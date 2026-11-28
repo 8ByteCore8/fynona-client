@@ -48,6 +48,72 @@ extension FinanceCalls on ApiTransport {
     Account.fromJson,
   );
 
+  /// `GET /v1/transactions/{id}` with its version.
+  Future<Versioned<Transaction>> getVersionedTransaction(String id) =>
+      _versioned(
+        (dio) => dio.get<Object?>(_transactionPath(id)),
+        Transaction.fromJson,
+      );
+
+  /// `PATCH /v1/transactions/{id}` against the version [etag]: category and
+  /// note of any operation; amount, kind, date and texts of a manual one
+  /// (DOM-15). `422` for what the operation does not allow.
+  Future<Versioned<Transaction>> updateVersionedTransaction(
+    String id,
+    TransactionUpdate update, {
+    required String? etag,
+  }) => _versioned(
+    (dio) => dio.patch<Object?>(
+      _transactionPath(id),
+      data: update.toJson(),
+      options: Options(headers: {'If-Match': ?etag}),
+    ),
+    Transaction.fromJson,
+  );
+
+  /// `GET /v1/categories/{id}` with its version.
+  Future<Versioned<Category>> getVersionedCategory(String id) => _versioned(
+    (dio) => dio.get<Object?>(_categoryPath(id)),
+    Category.fromJson,
+  );
+
+  /// `PATCH /v1/categories/{id}` against the version [etag]: rename a user
+  /// category; a system one is `422`.
+  Future<Versioned<Category>> updateVersionedCategory(
+    String id,
+    CategoryUpdate update, {
+    required String? etag,
+  }) => _versioned(
+    (dio) => dio.patch<Object?>(
+      _categoryPath(id),
+      data: update.toJson(),
+      options: Options(headers: {'If-Match': ?etag}),
+    ),
+    Category.fromJson,
+  );
+
+  /// `GET /v1/category-rules/{id}` with its version.
+  Future<Versioned<CategoryRule>> getVersionedCategoryRule(String id) =>
+      _versioned(
+        (dio) => dio.get<Object?>(_rulePath(id)),
+        CategoryRule.fromJson,
+      );
+
+  /// `PATCH /v1/category-rules/{id}` against the version [etag]: category,
+  /// criteria (all replaced) or priority (DOM-32).
+  Future<Versioned<CategoryRule>> updateVersionedCategoryRule(
+    String id,
+    CategoryRuleUpdate update, {
+    required String? etag,
+  }) => _versioned(
+    (dio) => dio.patch<Object?>(
+      _rulePath(id),
+      data: update.toJson(),
+      options: Options(headers: {'If-Match': ?etag}),
+    ),
+    CategoryRule.fromJson,
+  );
+
   Future<Versioned<T>> _versioned<T>(
     Future<Response<Object?>> Function(Dio dio) request,
     T Function(Map<String, Object?> json) decode,
@@ -63,3 +129,10 @@ extension FinanceCalls on ApiTransport {
 String _profilePath(String id) => '/v1/profiles/${Uri.encodeComponent(id)}';
 
 String _accountPath(String id) => '/v1/accounts/${Uri.encodeComponent(id)}';
+
+String _transactionPath(String id) =>
+    '/v1/transactions/${Uri.encodeComponent(id)}';
+
+String _categoryPath(String id) => '/v1/categories/${Uri.encodeComponent(id)}';
+
+String _rulePath(String id) => '/v1/category-rules/${Uri.encodeComponent(id)}';

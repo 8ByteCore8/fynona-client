@@ -39,17 +39,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSheetTitle => 'Profile';
 
   @override
-  String get operationsSummary => 'All accounts · This month';
-
-  @override
-  String operationsPlaceholderTitle(int number) {
-    return 'Operation $number';
-  }
-
-  @override
-  String get operationsPlaceholderSubtitle => 'Demo data';
-
-  @override
   String get overviewPlaceholder =>
       'Balance, recent operations and widgets will appear here.';
 
@@ -744,5 +733,261 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String moneyAccountBalanceLabel(String balance) {
     return 'Balance: $balance';
+  }
+
+  @override
+  String get operationsFilterNone => 'All operations · Filters';
+
+  @override
+  String operationsFilterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters',
+      one: '$count filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get operationsFilters => 'Filters';
+
+  @override
+  String get operationsFilterAny => 'Any';
+
+  @override
+  String get operationsFilterDates => 'Dates';
+
+  @override
+  String operationsFilterInterval(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get operationsFilterClearDates => 'Clear dates';
+
+  @override
+  String get operationsFilterReset => 'Reset';
+
+  @override
+  String get operationsFilterApply => 'Apply';
+
+  @override
+  String get operationsSelectHint => 'Choose an operation';
+
+  @override
+  String get operationsEmpty => 'No operations';
+
+  @override
+  String get operationCreate => 'New operation';
+
+  @override
+  String get operationEdit => 'Edit';
+
+  @override
+  String get operationTitle => 'Operation';
+
+  @override
+  String get operationPending => 'Pending';
+
+  @override
+  String get operationNoValue => '—';
+
+  @override
+  String operationAmountLabel(String amount) {
+    return 'Amount: $amount';
+  }
+
+  @override
+  String get operationAccount => 'Account';
+
+  @override
+  String get operationAccountRequired => 'Choose an account';
+
+  @override
+  String get operationCategory => 'Category';
+
+  @override
+  String get operationCategoryAuto => 'By the rules';
+
+  @override
+  String get operationCounterparty => 'Counterparty';
+
+  @override
+  String get operationDescription => 'Description';
+
+  @override
+  String get operationNote => 'Note';
+
+  @override
+  String get operationSource => 'Source';
+
+  @override
+  String get operationSourceManual => 'Manual entry';
+
+  @override
+  String get operationKind => 'Kind';
+
+  @override
+  String get operationAmount => 'Amount';
+
+  @override
+  String get operationAmountInvalid => 'A positive number, e.g. 120.50';
+
+  @override
+  String get operationDate => 'Date (YYYY-MM-DD)';
+
+  @override
+  String get operationDeleteConfirm =>
+      'Delete the operation? This cannot be undone.';
+
+  @override
+  String get operationReadOnlyHint =>
+      'The amount of an operation from a connection cannot change; category and note can.';
+
+  @override
+  String get operationKindIncome => 'Income';
+
+  @override
+  String get operationKindExpense => 'Expense';
+
+  @override
+  String get operationKindTransfer => 'Transfer';
+
+  @override
+  String get operationKindTrade => 'Trade';
+
+  @override
+  String get operationKindFee => 'Fee';
+
+  @override
+  String get operationKindAdjustment => 'Adjustment';
+
+  @override
+  String get categorySourceUser => 'chosen by you';
+
+  @override
+  String get categorySourceRule => 'by a rule';
+
+  @override
+  String get categorySourceConnector => 'by the MCC';
+
+  @override
+  String get categorySourceDefault => 'not sorted';
+
+  @override
+  String get categorySourceNone => 'no category';
+
+  @override
+  String categoriesOfProfile(String name) {
+    return 'Categories: $name';
+  }
+
+  @override
+  String rulesOfProfile(String name) {
+    return 'Rules: $name';
+  }
+
+  @override
+  String get categoriesEmpty => 'No categories';
+
+  @override
+  String get categorySystem => 'system';
+
+  @override
+  String get categoryCreate => 'New category';
+
+  @override
+  String categoryCreateIn(String name) {
+    return 'New category in “$name”';
+  }
+
+  @override
+  String get categoryAddChild => 'Add a subcategory';
+
+  @override
+  String categoryDeleteConfirm(String name) {
+    return 'Delete the category “$name”? Its operations move to its parent and its rules are deleted.';
+  }
+
+  @override
+  String get rulesEmpty => 'No rules';
+
+  @override
+  String get ruleCreate => 'New rule';
+
+  @override
+  String get ruleEdit => 'Edit the rule';
+
+  @override
+  String get ruleApply => 'Apply to past';
+
+  @override
+  String ruleApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operations changed',
+      one: '$count operation changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleDeleteConfirm => 'Delete the rule? Categories it gave stay.';
+
+  @override
+  String get ruleCategory => 'Target category';
+
+  @override
+  String get ruleCategoryRequired => 'Choose a category';
+
+  @override
+  String get ruleCounterparty => 'Counterparty';
+
+  @override
+  String get ruleMcc => 'MCC';
+
+  @override
+  String get ruleMccInvalid => 'Four digits';
+
+  @override
+  String get ruleDescription => 'Description contains';
+
+  @override
+  String get ruleMatchRequired => 'Set at least one criterion';
+
+  @override
+  String get rulePriority => 'Priority';
+
+  @override
+  String get rulePriorityHint => 'A lower number is tried first';
+
+  @override
+  String get rulePriorityInvalid => 'A whole number';
+
+  @override
+  String ruleCounterpartyIs(String value) {
+    return 'counterparty “$value”';
+  }
+
+  @override
+  String ruleMccIs(String value) {
+    return 'MCC $value';
+  }
+
+  @override
+  String ruleDescriptionHas(String value) {
+    return 'description has “$value”';
+  }
+
+  @override
+  String ruleAccountIs(String value) {
+    return 'account “$value”';
+  }
+
+  @override
+  String rulePriorityIs(int value) {
+    return 'priority $value';
   }
 }

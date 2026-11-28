@@ -250,11 +250,13 @@ class _Details extends ConsumerWidget {
     ref.invalidate(financeProfileProvider(_p.id));
   }
 
+  /// Patches the profile against its current version, read on every attempt,
+  /// so a repeat after a `412` goes against the new version.
   Future<void> _update(WidgetRef ref, FinanceProfileUpdate update) async {
+    final transport = ref.read(apiTransportProvider);
     try {
-      await ref
-          .read(apiTransportProvider)
-          .updateFinanceProfile(_p.id, update, etag: profile.etag);
+      final current = await transport.getFinanceProfile(_p.id);
+      await transport.updateFinanceProfile(_p.id, update, etag: current.etag);
     } finally {
       _refresh(ref);
     }
@@ -488,10 +490,11 @@ class _Accounts extends ConsumerWidget {
             action: l.commonSave,
             errorText: problemText,
             run: (values) async {
+              final latest = await transport.getMoneyAccount(account.id);
               await transport.updateMoneyAccount(
                 account.id,
                 AccountUpdate(name: values.single),
-                etag: current.etag,
+                etag: latest.etag,
               );
               return true;
             },

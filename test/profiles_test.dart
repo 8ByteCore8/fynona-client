@@ -177,15 +177,21 @@ void main() {
       });
     });
 
-    testWidgets('a changed profile (412) says so and shows the new version', (
+    testWidgets('a changed profile (412) says so; a second Save succeeds', (
       tester,
     ) async {
       await pumpAt(tester, profilePath(personalId));
-      server.versions[personalId] = 7;
       await tapKey(tester, profileRenameKey);
       await enter(tester, profileNameFieldKey, 'Сім’я');
+      server.changedElsewhere.add(personalId);
       await tapKey(tester, formDialogSubmitKey);
       expect(find.textContaining('змінено в іншому місці'), findsOneWidget);
+
+      await tapKey(tester, formDialogSubmitKey);
+      final patches = server.to('PATCH', '/v1/profiles/$personalId');
+      expect([for (final p in patches) p.headers['If-Match']], ['"1"', '"2"']);
+      expect(find.byKey(formDialogSubmitKey), findsNothing);
+      expect(find.text('Сім’я'), findsWidgets);
     });
 
     testWidgets('deletes only after confirmation', (tester) async {
@@ -330,6 +336,24 @@ void main() {
       final patch = server.to('PATCH', '/v1/accounts/$cashId').single;
       expect(patch.headers['If-Match'], '"1"');
       expect(bodyOf(patch), {'name': 'Гаманець'});
+      expect(find.text('Гаманець'), findsOneWidget);
+    });
+
+    testWidgets('a second Save after a 412 goes against the new version', (
+      tester,
+    ) async {
+      await pumpAt(tester, profilePath(personalId));
+      await tapKey(tester, accountMenuKey(cashId));
+      await tapKey(tester, accountRenameKey);
+      await enter(tester, accountNameFieldKey, 'Гаманець');
+      server.changedElsewhere.add(cashId);
+      await tapKey(tester, formDialogSubmitKey);
+      expect(find.textContaining('змінено в іншому місці'), findsOneWidget);
+
+      await tapKey(tester, formDialogSubmitKey);
+      final patches = server.to('PATCH', '/v1/accounts/$cashId');
+      expect([for (final p in patches) p.headers['If-Match']], ['"1"', '"2"']);
+      expect(find.byKey(formDialogSubmitKey), findsNothing);
       expect(find.text('Гаманець'), findsOneWidget);
     });
 
