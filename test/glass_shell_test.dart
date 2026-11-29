@@ -59,6 +59,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, initialLocation: morePath);
+    await tester.ensureVisible(find.text('Високий контраст'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Високий контраст'));
     await tester.pumpAndSettle();
     expect(modeOf(tester), GlassMode.highContrast);

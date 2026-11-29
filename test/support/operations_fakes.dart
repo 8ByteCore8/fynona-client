@@ -27,7 +27,7 @@ String operationId(int n) => 'op-$n';
 /// versions; what the real server refuses (manual input on a connected
 /// account, a connector amount, a system category) is `422` with its text.
 /// [failNextCreate] answers the next `POST /v1/transactions` with `503`.
-final class FakeOperationsServer {
+base class FakeOperationsServer {
   FakeOperationsServer({int count = 120}) {
     for (var n = 1; n <= count; n++) {
       operations.add(
@@ -364,8 +364,13 @@ final class FakeOperationsServer {
     return _json(200, r, etag: _etag(id));
   }
 
+  /// Answers the routes a subclass adds; null leaves [o] to this server.
+  ResponseBody? respondMore(RequestOptions o) => null;
+
   ResponseBody _respond(RequestOptions o) {
     requests.add(o);
+    final more = respondMore(o);
+    if (more != null) return more;
     final segments = o.path.split('/');
     final notFound = problem(404, 'not_found')(o);
     switch ((o.method, o.path)) {

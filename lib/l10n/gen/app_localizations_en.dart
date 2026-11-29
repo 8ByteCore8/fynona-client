@@ -39,10 +39,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSheetTitle => 'Profile';
 
   @override
-  String get overviewPlaceholder =>
-      'Balance, recent operations and widgets will appear here.';
-
-  @override
   String get analyticsPlaceholder => 'Charts and reports will appear here.';
 
   @override
@@ -990,4 +986,286 @@ class AppLocalizationsEn extends AppLocalizations {
   String rulePriorityIs(int value) {
     return 'priority $value';
   }
+
+  @override
+  String get overviewCapital => 'Capital';
+
+  @override
+  String overviewCapitalLabel(String amount) {
+    return 'Capital: $amount';
+  }
+
+  @override
+  String overviewRatesDate(String date) {
+    return 'At NBU rates of $date';
+  }
+
+  @override
+  String get overviewRatesUnavailable =>
+      'Rates are unavailable right now, so there is no total. Below are the account balances in their own currencies.';
+
+  @override
+  String get overviewRecent => 'Recent operations';
+
+  @override
+  String get overviewAllOperations => 'All';
+
+  @override
+  String get moreTransfers => 'Transfers';
+
+  @override
+  String get linksSuggestedOnly => 'Suggestions only';
+
+  @override
+  String get linksEmpty => 'No transfers.';
+
+  @override
+  String get linksNone => 'Not linked to other operations.';
+
+  @override
+  String get linkKindProfitWithdrawal => 'Profit withdrawal';
+
+  @override
+  String get linkKindDividends => 'Dividends';
+
+  @override
+  String get linkKindSalary => 'Salary';
+
+  @override
+  String get linkKindOther => 'Other';
+
+  @override
+  String get linkStatusSuggested => 'Suggested';
+
+  @override
+  String get linkStatusAuto => 'Linked automatically';
+
+  @override
+  String get linkStatusConfirmed => 'Confirmed';
+
+  @override
+  String get linkStatusRejected => 'Rejected';
+
+  @override
+  String get linkStatusBroken => 'Broken';
+
+  @override
+  String get linkTypeTransfer => 'Transfer between accounts';
+
+  @override
+  String get linkTypeInterProfile => 'Between profiles';
+
+  @override
+  String get linkConfirm => 'Confirm';
+
+  @override
+  String get linkReject => 'Reject';
+
+  @override
+  String get linkBreak => 'Break';
+
+  @override
+  String get linkBreakConfirm =>
+      'Break the link? The operations go back to their categories.';
+
+  @override
+  String get linkActions => 'Actions';
+
+  @override
+  String get linkCreateTitle => 'Transfer between profiles';
+
+  @override
+  String get linkCreate => 'Link with another profile';
+
+  @override
+  String get linkProfile => 'Profile';
+
+  @override
+  String get linkProfileRequired => 'Choose a profile';
+
+  @override
+  String get linkOperation => 'Operation';
+
+  @override
+  String get linkOperationRequired => 'Choose an operation';
+
+  @override
+  String get linkKind => 'Kind';
+
+  @override
+  String get linkKindRequired => 'Choose a kind';
+
+  @override
+  String get reconciliationScopeAll => 'All accounts';
+
+  @override
+  String get reconciliationScopeInTransit => 'In transit';
+
+  @override
+  String get reconciliationScopeAcquiring => 'Acquiring settlements';
+
+  @override
+  String get reconciliationEmpty => 'Everything is reconciled.';
+
+  @override
+  String reconciliationAge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importTitle => 'Import a statement';
+
+  @override
+  String get importExpired => 'The preview has expired. Upload the file again.';
+
+  @override
+  String get importNoAccounts =>
+      'Import works only for a manual account. Create one in Profiles.';
+
+  @override
+  String get importFormat => 'Format';
+
+  @override
+  String get importFormatCsv => 'CSV';
+
+  @override
+  String get importFormatPrivat24 => 'Privat24 statement (XLSX)';
+
+  @override
+  String get importPick => 'Choose file';
+
+  @override
+  String get importNoFile => 'No file chosen';
+
+  @override
+  String get importUpload => 'Read';
+
+  @override
+  String importCounts(int newCount, int duplicate, int invalid) {
+    return 'New: $newCount · duplicates: $duplicate · invalid: $invalid';
+  }
+
+  @override
+  String get importRows => 'Rows';
+
+  @override
+  String importPost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Post $count operations',
+      one: 'Post $count operation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importMapping => 'File columns';
+
+  @override
+  String get importColumnNone => '—';
+
+  @override
+  String get importReread => 'Read again';
+
+  @override
+  String get importColumnDate => 'Date';
+
+  @override
+  String get importColumnAmount => 'Amount';
+
+  @override
+  String get importColumnDebit => 'Debit';
+
+  @override
+  String get importColumnCredit => 'Credit';
+
+  @override
+  String get importColumnCurrency => 'Currency';
+
+  @override
+  String get importColumnDescription => 'Description';
+
+  @override
+  String get importColumnCounterparty => 'Counterparty';
+
+  @override
+  String get importColumnExternalId => 'Bank operation id';
+
+  @override
+  String get importStatusNew => 'New';
+
+  @override
+  String get importStatusDuplicate => 'Duplicate';
+
+  @override
+  String get importStatusInvalid => 'Invalid';
+
+  @override
+  String get importReasonDateMissing => 'no date';
+
+  @override
+  String get importReasonDateInvalid => 'unreadable date';
+
+  @override
+  String get importReasonAmountMissing => 'no amount';
+
+  @override
+  String get importReasonAmountInvalid => 'unreadable amount';
+
+  @override
+  String get importReasonAmountZero => 'zero amount';
+
+  @override
+  String get importReasonDebitAndCredit => 'both debit and credit';
+
+  @override
+  String get importReasonCurrencyInvalid => 'unknown currency';
+
+  @override
+  String get importReasonCurrencyMismatch =>
+      'currency differs from the account';
+
+  @override
+  String get importReasonScaleExceeded => 'too many decimals';
+
+  @override
+  String get importReasonMappingIncomplete => 'date or amount column not set';
+
+  @override
+  String get importReasonAlreadyImported => 'already in the account';
+
+  @override
+  String get importReasonRepeatedInFile => 'repeated in the file';
+
+  @override
+  String importLine(int line) {
+    return 'line $line';
+  }
+
+  @override
+  String importPosted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Posted $count operations',
+      one: 'Posted $count operation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int duplicate, int invalid) {
+    return 'Skipped duplicates: $duplicate, invalid: $invalid';
+  }
+
+  @override
+  String get importToOperations => 'To operations';
 }

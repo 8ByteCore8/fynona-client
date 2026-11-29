@@ -126,6 +126,11 @@ extension FinanceCalls on ApiTransport {
   });
 }
 
+/// The `file` part of `POST /v1/imports` (DOM-16): a statement's [bytes]
+/// under its [filename].
+MultipartFile statementPart(List<int> bytes, String filename) =>
+    MultipartFile.fromBytes(bytes, filename: filename);
+
 String _profilePath(String id) => '/v1/profiles/${Uri.encodeComponent(id)}';
 
 String _accountPath(String id) => '/v1/accounts/${Uri.encodeComponent(id)}';

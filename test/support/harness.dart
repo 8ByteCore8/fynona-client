@@ -12,13 +12,13 @@ import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:material_ui/material_ui.dart';
 
 import 'api_fakes.dart';
-import 'operations_fakes.dart';
+import 'ledger_fakes.dart';
 
 /// Pumps the whole app at a logical [size] (dpr 1) and [textScale].
 ///
-/// The API goes to [transport]; by default a fresh [FakeOperationsServer]
+/// The API goes to [transport]; by default a fresh [FakeLedgerServer]
 /// (this build's contract, the profiles «Особистий» and «ФОП», operations,
-/// categories and rules), so no test reaches
+/// categories, rules, the capital, links and imports), so no test reaches
 /// the network. The chosen profile is remembered in [choices] (a fresh
 /// in-memory store by default).
 ///
@@ -50,7 +50,7 @@ Future<void> pumpApp(
     ProviderScope(
       overrides: [
         apiTransportProvider.overrideWithValue(
-          transport ?? fakeApiTransport(FakeOperationsServer().adapter),
+          transport ?? fakeApiTransport(FakeLedgerServer().adapter),
         ),
         refreshTokenStoreProvider.overrideWithValue(
           store ?? MemoryRefreshTokenStore(),

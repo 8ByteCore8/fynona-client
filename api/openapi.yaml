@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.9.0
+  version: 1.10.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -813,9 +813,12 @@ paths:
       summary: Download the JSON archive of a ready export (SEC-60).
       description: |
         The archive holds the account, settings, subscriptions, session
-        metadata, passkey names, the second-factor state and the audit of the
-        user's own actions; never secrets. An export that is not ready, has
-        expired or is another user's is `404`.
+        metadata, passkey names, the second-factor state, the audit of the
+        user's own actions and the ledger: profiles with their regime
+        history, money accounts, operations, categories, category rules,
+        imports with the rows they still store, and links with their legs;
+        never secrets. An export that is not ready, has expired or is another
+        user's is `404`.
       security:
         - bearerAuth: []
       parameters:
@@ -2907,9 +2910,22 @@ components:
       type: object
       required: [format, generated_at]
       additionalProperties: true
-      description: 'Machine-readable archive of the user''s data: `account`, `settings`, `subscriptions`, `sessions`, `passkeys`, `two_factor`, `audit`.'
+      description: |
+        Machine-readable archive of the user's data: `account`, `settings`,
+        `subscriptions`, `sessions`, `passkeys`, `two_factor`, `audit`, and
+        from `format_version` 2 the ledger: `profiles` (each with `regimes`),
+        `accounts` (money accounts), `operations` (as Transaction shows them,
+        plus `created_at` and `updated_at`), `categories` (a system category
+        has `names` per language), `category_rules`, `imports`, `import_rows`
+        (each with its `import_id`) and `links` (each with `legs`). Amounts
+        are Money objects with decimal strings; an absent value is `null`.
       properties:
         format: {type: string, enum: [fynona-export-v1]}
+        format_version:
+          type: integer
+          minimum: 1
+          description: Layout version of the archive; absent in archives of version 1 (identity data only).
+          examples: [2]
         generated_at: {type: string, format: date-time}
     EntitlementValues:
       type: object

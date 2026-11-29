@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../finance/operations.dart';
+import '../finance/overview.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shell/profile_switcher.dart';
 import '../shell/router.dart';
@@ -22,6 +23,7 @@ const operationsListKey = ValueKey('operations-list');
 
 const operationsFilterKey = ValueKey('operations-filter');
 const operationCreateKey = ValueKey('operation-create');
+const operationImportKey = ValueKey('operation-import');
 const operationsMasterKey = ValueKey('operations-master');
 const operationsEmptyKey = ValueKey('operations-empty');
 const operationsRetryKey = ValueKey('operations-retry');
@@ -59,6 +61,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
     final created = await showOperationEditor(context);
     if (created == null || !mounted) return;
     ref.read(operationsProvider.notifier).reload();
+    refreshOverview(ref);
     if (wide) setState(() => _selected = created.id);
   }
 
@@ -241,6 +244,14 @@ class _FilterRow extends ConsumerWidget {
               ),
             ),
           ),
+        ),
+        IconButton(
+          key: operationImportKey,
+          tooltip: l.importTitle,
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsetsDirectional.zero,
+          icon: const Icon(Icons.upload_file_rounded),
+          onPressed: () => context.go(importPath),
         ),
         IconButton(
           key: operationCreateKey,

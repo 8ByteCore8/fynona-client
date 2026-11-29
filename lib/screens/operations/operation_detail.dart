@@ -6,11 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../account/account.dart' show newIdempotencyKey;
 import '../../api/api.dart';
+import '../../finance/links.dart';
 import '../../finance/operations.dart';
+import '../../finance/overview.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shell/router.dart';
 import '../account/account_widgets.dart';
 import '../auth/auth_widgets.dart';
+import '../links/link_widgets.dart';
 import '../profiles/profile_labels.dart';
 import 'operation_dialogs.dart';
 import 'operation_labels.dart';
@@ -22,6 +25,8 @@ const operationNoteKey = ValueKey('operation-note');
 const operationEditKey = ValueKey('operation-edit');
 const operationDeleteKey = ValueKey('operation-delete');
 const operationNoteFieldKey = ValueKey('operation-note-field');
+const operationTransfersKey = ValueKey('operation-transfers');
+const operationLinkProfileKey = ValueKey('operation-link-profile');
 
 /// One operation on its own screen (compact windows; CLI-13).
 class OperationScreen extends StatelessWidget {
@@ -91,6 +96,7 @@ class _Details extends ConsumerWidget {
   void _refresh(WidgetRef ref) {
     ref.invalidate(transactionProvider(operation.id));
     ref.read(operationsProvider.notifier).reload();
+    refreshOverview(ref);
   }
 
   /// Patches the operation against the version read last; a `412` reloads
@@ -260,6 +266,7 @@ class _Details extends ConsumerWidget {
           onTap: () => _editNote(context, ref),
         ),
         field(l.operationSource, operationSourceLabel(l, operation.source)),
+        _Transfers(operation: operation),
         if (manual)
           SectionBody(
             child: Wrap(
@@ -290,6 +297,59 @@ class _Details extends ConsumerWidget {
               l.operationReadOnlyHint,
               style: FynonaTypography.caption.copyWith(
                 color: colors.contentSecondary,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The links of an operation (DOM-40…DOM-44): the server's suggestions and
+/// the active or past links with what each status allows, and a link to an
+/// operation of another profile for an income or expense that has none.
+class _Transfers extends ConsumerWidget {
+  const _Transfers({required this.operation});
+
+  final Transaction operation;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final links = ref.watch(operationLinksProvider(operation.id));
+    final items = links.value ?? const <Link>[];
+    final linkable =
+        categoryKindOf(operation.kind) != null && !items.any(isActiveLink);
+    return Column(
+      key: operationTransfersKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(l.moreTransfers),
+        if (links.hasError)
+          SectionBody(
+            child: AuthMessage(problemText(l, links.error!), error: true),
+          )
+        else if (links.isLoading && !links.hasValue)
+          const LinearProgressIndicator()
+        else if (items.isEmpty)
+          SectionBody(
+            child: Text(
+              l.linksNone,
+              style: FynonaTypography.caption.copyWith(
+                color: context.fynonaColors.contentSecondary,
+              ),
+            ),
+          ),
+        for (final link in items) LinkTile(link: link),
+        if (linkable)
+          SectionBody(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: operationLinkProfileKey,
+                icon: const Icon(Icons.compare_arrows_rounded),
+                label: Text(l.linkCreate),
+                onPressed: () => showInterProfileLinkDialog(context, operation),
               ),
             ),
           ),
