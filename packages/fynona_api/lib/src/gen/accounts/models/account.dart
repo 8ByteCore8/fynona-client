@@ -2,6 +2,7 @@
 
 import 'account_kind.dart';
 import 'account_source.dart';
+import 'iban.dart';
 
 class Account {
   const Account({
@@ -15,6 +16,9 @@ class Account {
     /// A manual account or one of a connection (DOM-20).
     required this.source,
     required this.name,
+
+    /// The account's IBAN; the transfer matcher looks for it in the counterparty details of the other leg (DOM-41).
+    this.iban,
     required this.archived,
     required this.createdAt,
     this.additionalProperties = const {},
@@ -27,6 +31,7 @@ class Account {
     currency: json["currency"] as String,
     source: AccountSource.fromJson(json["source"]),
     name: json["name"] as String,
+    iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
     archived: json["archived"] as bool,
     createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
     additionalProperties: {
@@ -49,6 +54,9 @@ class Account {
 
   final String name;
 
+  /// The account's IBAN; the transfer matcher looks for it in the counterparty details of the other leg (DOM-41).
+  final Iban? iban;
+
   final bool archived;
 
   final DateTime createdAt;
@@ -60,6 +68,7 @@ class Account {
     "currency",
     "source",
     "name",
+    "iban",
     "archived",
     "created_at",
   };
@@ -75,6 +84,7 @@ class Account {
     "currency": this.currency,
     "source": this.source.toJson(),
     "name": this.name,
+    if (this.iban != null) "iban": this.iban?.toJson(),
     "archived": this.archived,
     "created_at": this.createdAt.toUtc().toIso8601String(),
   };

@@ -42,24 +42,6 @@
   "@profileSheetTitle": {
     "description": "Title of the profile picker sheet."
   },
-  "operationsSummary": "Усі рахунки · Цей місяць",
-  "@operationsSummary": {
-    "description": "Placeholder summary row above the operations list."
-  },
-  "operationsPlaceholderTitle": "Операція {number}",
-  "@operationsPlaceholderTitle": {
-    "description": "Placeholder operation row title until operations come from the API.",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "operationsPlaceholderSubtitle": "Демонстраційні дані",
-  "@operationsPlaceholderSubtitle": {
-    "description": "Placeholder operation row subtitle."
-  },
   "overviewPlaceholder": "Тут будуть баланс, останні операції та віджети.",
   "@overviewPlaceholder": {
     "description": "Placeholder body of the overview screen."
@@ -1034,6 +1016,362 @@
       "balance": {
         "type": "String",
         "example": "1250.50 UAH"
+      }
+    }
+  },
+  "operationsFilterNone": "Усі операції · Фільтри",
+  "@operationsFilterNone": {
+    "description": "Filter row above the operations list when no filter is set."
+  },
+  "operationsFilterCount": "{count, plural, one{{count} фільтр} few{{count} фільтри} many{{count} фільтрів} other{{count} фільтра}}",
+  "@operationsFilterCount": {
+    "description": "Filter row above the operations list with the number of set filters.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "operationsFilters": "Фільтри",
+  "@operationsFilters": {
+    "description": "Title of the operations filter sheet."
+  },
+  "operationsFilterAny": "Усі",
+  "@operationsFilterAny": {
+    "description": "Filter choice that does not filter."
+  },
+  "operationsFilterDates": "Дати",
+  "@operationsFilterDates": {
+    "description": "Date range filter."
+  },
+  "operationsFilterInterval": "{from} — {to}",
+  "@operationsFilterInterval": {
+    "description": "Chosen date range of the filter.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "operationsFilterClearDates": "Прибрати дати",
+  "@operationsFilterClearDates": {
+    "description": "Clears the date range filter."
+  },
+  "operationsFilterReset": "Скинути",
+  "@operationsFilterReset": {
+    "description": "Clears every filter in the sheet."
+  },
+  "operationsFilterApply": "Застосувати",
+  "@operationsFilterApply": {
+    "description": "Applies the filters."
+  },
+  "operationsSelectHint": "Виберіть операцію",
+  "@operationsSelectHint": {
+    "description": "Detail pane before an operation is chosen."
+  },
+  "operationsEmpty": "Операцій немає",
+  "@operationsEmpty": {
+    "description": "Empty operations list."
+  },
+  "operationCreate": "Нова операція",
+  "@operationCreate": {
+    "description": "Creates a manual operation."
+  },
+  "operationEdit": "Редагувати",
+  "@operationEdit": {
+    "description": "Edits a manual operation."
+  },
+  "operationTitle": "Операція",
+  "@operationTitle": {
+    "description": "Title of the operation screen."
+  },
+  "operationPending": "Очікує",
+  "@operationPending": {
+    "description": "A pending operation."
+  },
+  "operationNoValue": "—",
+  "@operationNoValue": {
+    "description": "A field without a value."
+  },
+  "operationAmountLabel": "Сума: {amount}",
+  "@operationAmountLabel": {
+    "description": "Screen-reader label of an operation amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "operationAccount": "Рахунок",
+  "@operationAccount": {
+    "description": "Money account of an operation."
+  },
+  "operationAccountRequired": "Виберіть рахунок",
+  "@operationAccountRequired": {
+    "description": "No manual account chosen."
+  },
+  "operationCategory": "Категорія",
+  "@operationCategory": {
+    "description": "Category of an operation."
+  },
+  "operationCategoryAuto": "За правилами",
+  "@operationCategoryAuto": {
+    "description": "No category chosen: the server categorises."
+  },
+  "operationCounterparty": "Контрагент",
+  "@operationCounterparty": {
+    "description": "Counterparty of an operation."
+  },
+  "operationDescription": "Опис",
+  "@operationDescription": {
+    "description": "Description of an operation."
+  },
+  "operationNote": "Нотатка",
+  "@operationNote": {
+    "description": "Note of an operation."
+  },
+  "operationSource": "Джерело",
+  "@operationSource": {
+    "description": "Where an operation came from."
+  },
+  "operationSourceManual": "Ручне введення",
+  "@operationSourceManual": {
+    "description": "Source of a manual operation."
+  },
+  "operationKind": "Вид",
+  "@operationKind": {
+    "description": "Kind of an operation or category."
+  },
+  "operationAmount": "Сума",
+  "@operationAmount": {
+    "description": "Amount field."
+  },
+  "operationAmountInvalid": "Додатне число, наприклад 120.50",
+  "@operationAmountInvalid": {
+    "description": "Amount is not a positive decimal."
+  },
+  "operationDate": "Дата (РРРР-ММ-ДД)",
+  "@operationDate": {
+    "description": "Date field."
+  },
+  "operationDeleteConfirm": "Видалити операцію? Це не можна скасувати.",
+  "@operationDeleteConfirm": {
+    "description": "Confirms deleting a manual operation."
+  },
+  "operationReadOnlyHint": "Суму операції з підключення змінити не можна; доступні категорія та нотатка.",
+  "@operationReadOnlyHint": {
+    "description": "Hint under an operation that cannot be edited."
+  },
+  "operationKindIncome": "Дохід",
+  "@operationKindIncome": {
+    "description": "Operation kind."
+  },
+  "operationKindExpense": "Витрата",
+  "@operationKindExpense": {
+    "description": "Operation kind."
+  },
+  "operationKindTransfer": "Переказ",
+  "@operationKindTransfer": {
+    "description": "Operation kind."
+  },
+  "operationKindTrade": "Угода",
+  "@operationKindTrade": {
+    "description": "Operation kind."
+  },
+  "operationKindFee": "Комісія",
+  "@operationKindFee": {
+    "description": "Operation kind."
+  },
+  "operationKindAdjustment": "Коригування",
+  "@operationKindAdjustment": {
+    "description": "Operation kind."
+  },
+  "categorySourceUser": "вибрано вручну",
+  "@categorySourceUser": {
+    "description": "Category chosen by the user."
+  },
+  "categorySourceRule": "за правилом",
+  "@categorySourceRule": {
+    "description": "Category set by a rule."
+  },
+  "categorySourceConnector": "за кодом MCC",
+  "@categorySourceConnector": {
+    "description": "Category from the connector mapping."
+  },
+  "categorySourceDefault": "не розібрано",
+  "@categorySourceDefault": {
+    "description": "Default category."
+  },
+  "categorySourceNone": "без категорії",
+  "@categorySourceNone": {
+    "description": "Operation without a category."
+  },
+  "categoriesOfProfile": "Категорії: {name}",
+  "@categoriesOfProfile": {
+    "description": "Section of a profile's categories.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesOfProfile": "Правила: {name}",
+  "@rulesOfProfile": {
+    "description": "Section of a profile's rules.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesEmpty": "Категорій немає",
+  "@categoriesEmpty": {
+    "description": "Empty category tree."
+  },
+  "categorySystem": "системна",
+  "@categorySystem": {
+    "description": "A system category."
+  },
+  "categoryCreate": "Нова категорія",
+  "@categoryCreate": {
+    "description": "Creates a top-level category."
+  },
+  "categoryCreateIn": "Нова категорія в «{name}»",
+  "@categoryCreateIn": {
+    "description": "Creates a subcategory.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryAddChild": "Додати підкатегорію",
+  "@categoryAddChild": {
+    "description": "Menu entry."
+  },
+  "categoryDeleteConfirm": "Видалити категорію «{name}»? Її операції перейдуть до батьківської, її правила буде видалено.",
+  "@categoryDeleteConfirm": {
+    "description": "Confirms deleting a category.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesEmpty": "Правил немає",
+  "@rulesEmpty": {
+    "description": "Empty rule list."
+  },
+  "ruleCreate": "Нове правило",
+  "@ruleCreate": {
+    "description": "Creates a rule."
+  },
+  "ruleEdit": "Змінити правило",
+  "@ruleEdit": {
+    "description": "Edits a rule."
+  },
+  "ruleApply": "Застосувати до минулих",
+  "@ruleApply": {
+    "description": "Applies a rule to past operations."
+  },
+  "ruleApplied": "{count, plural, one{Змінено {count} операцію} few{Змінено {count} операції} many{Змінено {count} операцій} other{Змінено {count} операції}}",
+  "@ruleApplied": {
+    "description": "How many operations a rule recategorised, as the server counted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleteConfirm": "Видалити правило? Уже призначені категорії залишаться.",
+  "@ruleDeleteConfirm": {
+    "description": "Confirms deleting a rule."
+  },
+  "ruleCategory": "Категорія призначення",
+  "@ruleCategory": {
+    "description": "Category a rule gives."
+  },
+  "ruleCategoryRequired": "Виберіть категорію",
+  "@ruleCategoryRequired": {
+    "description": "No target category."
+  },
+  "ruleCounterparty": "Контрагент",
+  "@ruleCounterparty": {
+    "description": "Rule criterion."
+  },
+  "ruleMcc": "MCC",
+  "@ruleMcc": {
+    "description": "Rule criterion."
+  },
+  "ruleMccInvalid": "Чотири цифри",
+  "@ruleMccInvalid": {
+    "description": "MCC is not four digits."
+  },
+  "ruleDescription": "Опис містить",
+  "@ruleDescription": {
+    "description": "Rule criterion."
+  },
+  "ruleMatchRequired": "Вкажіть хоча б одну умову",
+  "@ruleMatchRequired": {
+    "description": "A rule without criteria."
+  },
+  "rulePriority": "Пріоритет",
+  "@rulePriority": {
+    "description": "Rule priority."
+  },
+  "rulePriorityHint": "Менше число перевіряється раніше",
+  "@rulePriorityHint": {
+    "description": "Priority help."
+  },
+  "rulePriorityInvalid": "Ціле число",
+  "@rulePriorityInvalid": {
+    "description": "Priority is not an integer."
+  },
+  "ruleCounterpartyIs": "контрагент «{value}»",
+  "@ruleCounterpartyIs": {
+    "description": "Rule criterion in the list.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleMccIs": "MCC {value}",
+  "@ruleMccIs": {
+    "description": "Rule criterion in the list.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleDescriptionHas": "опис містить «{value}»",
+  "@ruleDescriptionHas": {
+    "description": "Rule criterion in the list.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleAccountIs": "рахунок «{value}»",
+  "@ruleAccountIs": {
+    "description": "Rule criterion in the list.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rulePriorityIs": "пріоритет {value}",
+  "@rulePriorityIs": {
+    "description": "Rule priority in the list.",
+    "placeholders": {
+      "value": {
+        "type": "int"
       }
     }
   }

@@ -154,24 +154,6 @@ abstract class AppLocalizations {
   /// **'Профіль'**
   String get profileSheetTitle;
 
-  /// Placeholder summary row above the operations list.
-  ///
-  /// In uk, this message translates to:
-  /// **'Усі рахунки · Цей місяць'**
-  String get operationsSummary;
-
-  /// Placeholder operation row title until operations come from the API.
-  ///
-  /// In uk, this message translates to:
-  /// **'Операція {number}'**
-  String operationsPlaceholderTitle(int number);
-
-  /// Placeholder operation row subtitle.
-  ///
-  /// In uk, this message translates to:
-  /// **'Демонстраційні дані'**
-  String get operationsPlaceholderSubtitle;
-
   /// Placeholder body of the overview screen.
   ///
   /// In uk, this message translates to:
@@ -1455,6 +1437,438 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Залишок: {balance}'**
   String moneyAccountBalanceLabel(String balance);
+
+  /// Filter row above the operations list when no filter is set.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі операції · Фільтри'**
+  String get operationsFilterNone;
+
+  /// Filter row above the operations list with the number of set filters.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{{count} фільтр} few{{count} фільтри} many{{count} фільтрів} other{{count} фільтра}}'**
+  String operationsFilterCount(int count);
+
+  /// Title of the operations filter sheet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фільтри'**
+  String get operationsFilters;
+
+  /// Filter choice that does not filter.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі'**
+  String get operationsFilterAny;
+
+  /// Date range filter.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дати'**
+  String get operationsFilterDates;
+
+  /// Chosen date range of the filter.
+  ///
+  /// In uk, this message translates to:
+  /// **'{from} — {to}'**
+  String operationsFilterInterval(String from, String to);
+
+  /// Clears the date range filter.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прибрати дати'**
+  String get operationsFilterClearDates;
+
+  /// Clears every filter in the sheet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скинути'**
+  String get operationsFilterReset;
+
+  /// Applies the filters.
+  ///
+  /// In uk, this message translates to:
+  /// **'Застосувати'**
+  String get operationsFilterApply;
+
+  /// Detail pane before an operation is chosen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виберіть операцію'**
+  String get operationsSelectHint;
+
+  /// Empty operations list.
+  ///
+  /// In uk, this message translates to:
+  /// **'Операцій немає'**
+  String get operationsEmpty;
+
+  /// Creates a manual operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нова операція'**
+  String get operationCreate;
+
+  /// Edits a manual operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Редагувати'**
+  String get operationEdit;
+
+  /// Title of the operation screen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Операція'**
+  String get operationTitle;
+
+  /// A pending operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Очікує'**
+  String get operationPending;
+
+  /// A field without a value.
+  ///
+  /// In uk, this message translates to:
+  /// **'—'**
+  String get operationNoValue;
+
+  /// Screen-reader label of an operation amount.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума: {amount}'**
+  String operationAmountLabel(String amount);
+
+  /// Money account of an operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунок'**
+  String get operationAccount;
+
+  /// No manual account chosen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виберіть рахунок'**
+  String get operationAccountRequired;
+
+  /// Category of an operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорія'**
+  String get operationCategory;
+
+  /// No category chosen: the server categorises.
+  ///
+  /// In uk, this message translates to:
+  /// **'За правилами'**
+  String get operationCategoryAuto;
+
+  /// Counterparty of an operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Контрагент'**
+  String get operationCounterparty;
+
+  /// Description of an operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опис'**
+  String get operationDescription;
+
+  /// Note of an operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нотатка'**
+  String get operationNote;
+
+  /// Where an operation came from.
+  ///
+  /// In uk, this message translates to:
+  /// **'Джерело'**
+  String get operationSource;
+
+  /// Source of a manual operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ручне введення'**
+  String get operationSourceManual;
+
+  /// Kind of an operation or category.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вид'**
+  String get operationKind;
+
+  /// Amount field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума'**
+  String get operationAmount;
+
+  /// Amount is not a positive decimal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додатне число, наприклад 120.50'**
+  String get operationAmountInvalid;
+
+  /// Date field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дата (РРРР-ММ-ДД)'**
+  String get operationDate;
+
+  /// Confirms deleting a manual operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити операцію? Це не можна скасувати.'**
+  String get operationDeleteConfirm;
+
+  /// Hint under an operation that cannot be edited.
+  ///
+  /// In uk, this message translates to:
+  /// **'Суму операції з підключення змінити не можна; доступні категорія та нотатка.'**
+  String get operationReadOnlyHint;
+
+  /// Operation kind.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дохід'**
+  String get operationKindIncome;
+
+  /// Operation kind.
+  ///
+  /// In uk, this message translates to:
+  /// **'Витрата'**
+  String get operationKindExpense;
+
+  /// Operation kind.
+  ///
+  /// In uk, this message translates to:
+  /// **'Переказ'**
+  String get operationKindTransfer;
+
+  /// Operation kind.
+  ///
+  /// In uk, this message translates to:
+  /// **'Угода'**
+  String get operationKindTrade;
+
+  /// Operation kind.
+  ///
+  /// In uk, this message translates to:
+  /// **'Комісія'**
+  String get operationKindFee;
+
+  /// Operation kind.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коригування'**
+  String get operationKindAdjustment;
+
+  /// Category chosen by the user.
+  ///
+  /// In uk, this message translates to:
+  /// **'вибрано вручну'**
+  String get categorySourceUser;
+
+  /// Category set by a rule.
+  ///
+  /// In uk, this message translates to:
+  /// **'за правилом'**
+  String get categorySourceRule;
+
+  /// Category from the connector mapping.
+  ///
+  /// In uk, this message translates to:
+  /// **'за кодом MCC'**
+  String get categorySourceConnector;
+
+  /// Default category.
+  ///
+  /// In uk, this message translates to:
+  /// **'не розібрано'**
+  String get categorySourceDefault;
+
+  /// Operation without a category.
+  ///
+  /// In uk, this message translates to:
+  /// **'без категорії'**
+  String get categorySourceNone;
+
+  /// Section of a profile's categories.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорії: {name}'**
+  String categoriesOfProfile(String name);
+
+  /// Section of a profile's rules.
+  ///
+  /// In uk, this message translates to:
+  /// **'Правила: {name}'**
+  String rulesOfProfile(String name);
+
+  /// Empty category tree.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорій немає'**
+  String get categoriesEmpty;
+
+  /// A system category.
+  ///
+  /// In uk, this message translates to:
+  /// **'системна'**
+  String get categorySystem;
+
+  /// Creates a top-level category.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нова категорія'**
+  String get categoryCreate;
+
+  /// Creates a subcategory.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нова категорія в «{name}»'**
+  String categoryCreateIn(String name);
+
+  /// Menu entry.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати підкатегорію'**
+  String get categoryAddChild;
+
+  /// Confirms deleting a category.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити категорію «{name}»? Її операції перейдуть до батьківської, її правила буде видалено.'**
+  String categoryDeleteConfirm(String name);
+
+  /// Empty rule list.
+  ///
+  /// In uk, this message translates to:
+  /// **'Правил немає'**
+  String get rulesEmpty;
+
+  /// Creates a rule.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове правило'**
+  String get ruleCreate;
+
+  /// Edits a rule.
+  ///
+  /// In uk, this message translates to:
+  /// **'Змінити правило'**
+  String get ruleEdit;
+
+  /// Applies a rule to past operations.
+  ///
+  /// In uk, this message translates to:
+  /// **'Застосувати до минулих'**
+  String get ruleApply;
+
+  /// How many operations a rule recategorised, as the server counted.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Змінено {count} операцію} few{Змінено {count} операції} many{Змінено {count} операцій} other{Змінено {count} операції}}'**
+  String ruleApplied(int count);
+
+  /// Confirms deleting a rule.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити правило? Уже призначені категорії залишаться.'**
+  String get ruleDeleteConfirm;
+
+  /// Category a rule gives.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорія призначення'**
+  String get ruleCategory;
+
+  /// No target category.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виберіть категорію'**
+  String get ruleCategoryRequired;
+
+  /// Rule criterion.
+  ///
+  /// In uk, this message translates to:
+  /// **'Контрагент'**
+  String get ruleCounterparty;
+
+  /// Rule criterion.
+  ///
+  /// In uk, this message translates to:
+  /// **'MCC'**
+  String get ruleMcc;
+
+  /// MCC is not four digits.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чотири цифри'**
+  String get ruleMccInvalid;
+
+  /// Rule criterion.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опис містить'**
+  String get ruleDescription;
+
+  /// A rule without criteria.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть хоча б одну умову'**
+  String get ruleMatchRequired;
+
+  /// Rule priority.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пріоритет'**
+  String get rulePriority;
+
+  /// Priority help.
+  ///
+  /// In uk, this message translates to:
+  /// **'Менше число перевіряється раніше'**
+  String get rulePriorityHint;
+
+  /// Priority is not an integer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціле число'**
+  String get rulePriorityInvalid;
+
+  /// Rule criterion in the list.
+  ///
+  /// In uk, this message translates to:
+  /// **'контрагент «{value}»'**
+  String ruleCounterpartyIs(String value);
+
+  /// Rule criterion in the list.
+  ///
+  /// In uk, this message translates to:
+  /// **'MCC {value}'**
+  String ruleMccIs(String value);
+
+  /// Rule criterion in the list.
+  ///
+  /// In uk, this message translates to:
+  /// **'опис містить «{value}»'**
+  String ruleDescriptionHas(String value);
+
+  /// Rule criterion in the list.
+  ///
+  /// In uk, this message translates to:
+  /// **'рахунок «{value}»'**
+  String ruleAccountIs(String value);
+
+  /// Rule priority in the list.
+  ///
+  /// In uk, this message translates to:
+  /// **'пріоритет {value}'**
+  String rulePriorityIs(int value);
 }
 
 class _AppLocalizationsDelegate

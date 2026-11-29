@@ -1,8 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:fynona_ui/fynona_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../finance/operations.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shell/profile_switcher.dart';
+import '../shell/router.dart';
+import 'auth/auth_widgets.dart';
+import 'operations/operation_detail.dart';
+import 'operations/operation_dialogs.dart';
+import 'operations/operation_labels.dart';
+import 'profiles/profile_labels.dart';
 
 /// Key of the Операції header surface (work-zone tests measure it).
 const operationsHeaderKey = ValueKey('operations-header');
@@ -10,21 +20,146 @@ const operationsHeaderKey = ValueKey('operations-header');
 /// Key of the Операції scroll view.
 const operationsListKey = ValueKey('operations-list');
 
-/// Placeholder rows until operations come from the API.
-const placeholderOperationCount = 1000;
+const operationsFilterKey = ValueKey('operations-filter');
+const operationCreateKey = ValueKey('operation-create');
+const operationsMasterKey = ValueKey('operations-master');
+const operationsEmptyKey = ValueKey('operations-empty');
+const operationsRetryKey = ValueKey('operations-retry');
 
-/// Операції placeholder: a collapsing header with the profile switcher and
-/// one summary row, then the list (CLI-20, CLI-21). Nothing is pinned above
-/// the list except the collapsed app bar.
-class OperationsScreen extends StatelessWidget {
+ValueKey<String> operationTileKey(String id) => ValueKey('operation-$id');
+ValueKey<String> operationDayKey(String day) => ValueKey('operation-day-$day');
+
+/// Rows left below the last built one when the next page is asked for.
+const _prefetchRows = 15;
+
+/// Операції (CLI-20…CLI-22): a collapsing header with the profile switcher
+/// and one row of filters, then the operations of the profile context by
+/// local date, read page by page. Wider windows show the chosen operation
+/// beside the list (CLI-13).
+class OperationsScreen extends ConsumerStatefulWidget {
   const OperationsScreen({super.key});
+
+  @override
+  ConsumerState<OperationsScreen> createState() => _OperationsScreenState();
+}
+
+class _OperationsScreenState extends ConsumerState<OperationsScreen> {
+  /// The operation in the detail pane of a wide window.
+  String? _selected;
+
+  void _open(String id, bool wide) {
+    if (wide) {
+      setState(() => _selected = id);
+    } else {
+      context.go(operationPath(id));
+    }
+  }
+
+  Future<void> _create(bool wide) async {
+    final created = await showOperationEditor(context);
+    if (created == null || !mounted) return;
+    ref.read(operationsProvider.notifier).reload();
+    if (wide) setState(() => _selected = created.id);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = context.fynonaColors;
-    final wide = !WindowSizeClass.of(MediaQuery.sizeOf(context).width)
-        .usesBottomBar;
+    final colors = context.fynonaColors;
+    final sizeClass = WindowSizeClass.of(MediaQuery.sizeOf(context).width);
+    final wide = !sizeClass.usesBottomBar;
+    final list = _OperationsList(
+      wide: wide,
+      selected: wide ? _selected : null,
+      onOpen: (id) => _open(id, wide),
+      onCreate: () => _create(wide),
+    );
+    if (!wide) return list;
+    final selected = _selected;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          key: operationsMasterKey,
+          width: sizeClass == WindowSizeClass.medium
+              ? FynonaTokens.sizeMasterPaneMedium
+              : FynonaTokens.sizeMasterPane,
+          child: list,
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: selected == null
+              ? Center(
+                  child: Text(
+                    l.operationsSelectHint,
+                    style: FynonaTypography.body.copyWith(
+                      color: colors.contentSecondary,
+                    ),
+                  ),
+                )
+              : ListView(
+                  key: operationDetailKey,
+                  padding: const EdgeInsetsDirectional.only(
+                    bottom: FynonaTokens.space24,
+                  ),
+                  children: [
+                    OperationDetails(
+                      key: ValueKey(selected),
+                      id: selected,
+                      onDeleted: () => setState(() => _selected = null),
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A day header or an operation in the list.
+typedef _Entry = ({String? day, Transaction? operation});
+
+class _OperationsList extends ConsumerWidget {
+  const _OperationsList({
+    required this.wide,
+    required this.selected,
+    required this.onOpen,
+    required this.onCreate,
+  });
+
+  final bool wide;
+  final String? selected;
+  final ValueChanged<String> onOpen;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = ref.watch(operationsProvider);
+    final accounts = {
+      for (final a in ref.watch(allAccountsProvider).value ?? const <Account>[])
+        a.id: a.name,
+    };
+    final categories = {
+      for (final c in ref.watch(categoriesProvider).value ?? const <Category>[])
+        c.id: c.name,
+    };
+    final entries = <_Entry>[];
+    String? day;
+    for (final t in page.items) {
+      if (t.localDate != day) {
+        day = t.localDate;
+        entries.add((day: day, operation: null));
+      }
+      entries.add((day: null, operation: t));
+    }
+    void loadMore() {
+      if (!page.loading && page.hasMore && page.error == null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => ref.read(operationsProvider.notifier).loadMore(),
+        );
+      }
+    }
+
     return CustomScrollView(
       key: operationsListKey,
       slivers: [
@@ -32,18 +167,24 @@ class OperationsScreen extends StatelessWidget {
           surfaceKey: operationsHeaderKey,
           wide: wide,
           title: const ProfileSwitcher(),
-          summary: Text(
-            l.operationsSummary,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: FynonaTypography.headerLabel.copyWith(
-              color: c.contentSecondary,
-            ),
-          ),
+          summary: _FilterRow(onCreate: onCreate),
         ),
         SliverList.builder(
-          itemCount: placeholderOperationCount,
-          itemBuilder: (context, i) => PlaceholderOperationRow(number: i + 1),
+          itemCount: entries.length + 1,
+          itemBuilder: (context, i) {
+            if (i >= entries.length - _prefetchRows) loadMore();
+            if (i == entries.length) return _Footer(page: page);
+            final (:day, :operation) = entries[i];
+            if (operation == null) return _DayHeader(day: day!);
+            return OperationRow(
+              key: operationTileKey(operation.id),
+              operation: operation,
+              accountName: accounts[operation.accountId],
+              categoryName: categories[operation.categoryId],
+              selected: operation.id == selected,
+              onTap: () => onOpen(operation.id),
+            );
+          },
         ),
         SliverPadding(
           padding: EdgeInsetsDirectional.only(
@@ -55,62 +196,241 @@ class OperationsScreen extends StatelessWidget {
   }
 }
 
-/// A list row with placeholder text; read as one node.
-class PlaceholderOperationRow extends StatelessWidget {
-  const PlaceholderOperationRow({super.key, required this.number});
+/// The one compact row above the list: the filters (opening the sheet with
+/// all of them) and a new manual operation (CLI-21).
+class _FilterRow extends ConsumerWidget {
+  const _FilterRow({required this.onCreate});
 
-  final int number;
+  final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final c = context.fynonaColors;
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: FynonaTokens.spaceGutter + FynonaTokens.spaceRowInline,
-          vertical: FynonaTokens.spaceRowBlock,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: FynonaTokens.sizeAvatar,
-              height: FynonaTokens.sizeAvatar,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: c.surfaceContainerHigh,
-              ),
-              child: Icon(
-                Icons.receipt_long_rounded,
-                size: FynonaTokens.sizeAvatarIcon,
-                color: c.contentSecondary,
-              ),
-            ),
-            const SizedBox(width: FynonaTokens.spaceRowGap),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final count = ref.watch(operationFilterProvider).count;
+    final style = FynonaTypography.headerLabel.copyWith(
+      color: count == 0 ? c.contentSecondary : c.contentPrimary,
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              key: operationsFilterKey,
+              onTap: () => showOperationFilterSheet(context),
+              child: Row(
                 children: [
-                  Text(
-                    l.operationsPlaceholderTitle(number),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: FynonaTypography.rowTitle.copyWith(
-                      color: c.contentPrimary,
-                    ),
+                  Icon(
+                    Icons.filter_list_rounded,
+                    size: FynonaTokens.sizeAvatarIcon,
+                    color: style.color,
                   ),
-                  Text(
-                    l.operationsPlaceholderSubtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: FynonaTypography.caption.copyWith(
-                      color: c.contentSecondary,
+                  const SizedBox(width: FynonaTokens.space4),
+                  Flexible(
+                    child: Text(
+                      count == 0
+                          ? l.operationsFilterNone
+                          : l.operationsFilterCount(count),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
+        ),
+        IconButton(
+          key: operationCreateKey,
+          tooltip: l.operationCreate,
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsetsDirectional.zero,
+          icon: const Icon(Icons.add_rounded),
+          onPressed: onCreate,
+        ),
+      ],
+    );
+  }
+}
+
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.day});
+
+  final String day;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: operationDayKey(day),
+    padding: const EdgeInsetsDirectional.only(
+      start: FynonaTokens.spaceGutter + FynonaTokens.spaceRowInline,
+      end: FynonaTokens.spaceGutter + FynonaTokens.spaceRowInline,
+      top: FynonaTokens.space16,
+      bottom: FynonaTokens.space4,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        formatDay(context, day),
+        style: FynonaTypography.caption.copyWith(
+          color: context.fynonaColors.contentSecondary,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Under the last row: a spinner while a page loads, the failure with a
+/// retry, or the empty text.
+class _Footer extends ConsumerWidget {
+  const _Footer({required this.page});
+
+  final OperationsPage page;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final error = page.error;
+    final Widget child;
+    if (error != null) {
+      child = Row(
+        children: [
+          Expanded(child: AuthMessage(problemText(l, error), error: true)),
+          TextButton(
+            key: operationsRetryKey,
+            onPressed: ref.read(operationsProvider.notifier).loadMore,
+            child: Text(l.commonRetry),
+          ),
+        ],
+      );
+    } else if (page.hasMore) {
+      child = const Center(child: CircularProgressIndicator());
+    } else if (page.items.isEmpty) {
+      child = Text(
+        key: operationsEmptyKey,
+        l.operationsEmpty,
+        textAlign: TextAlign.center,
+        style: FynonaTypography.body.copyWith(
+          color: context.fynonaColors.contentSecondary,
+        ),
+      );
+    } else {
+      return const SizedBox(height: FynonaTokens.space24);
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.all(FynonaTokens.space16),
+      child: child,
+    );
+  }
+}
+
+/// One operation in a list: the kind, the title, category and account, and
+/// the signed amount exactly as the server sent it (CLI-1). Read as one node.
+class OperationRow extends StatelessWidget {
+  const OperationRow({
+    super.key,
+    required this.operation,
+    required this.accountName,
+    required this.categoryName,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final Transaction operation;
+  final String? accountName;
+  final String? categoryName;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final subtitle = [
+      ?categoryName,
+      ?accountName,
+      if (operation.status == OperationStatus.pending) l.operationPending,
+    ].join(' · ');
+    final amount = Text(
+      formatMoney(operation.amount),
+      style: FynonaTypography.rowTitle.copyWith(
+        color: amountColor(c, operation.amount),
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    // Large text puts the amount under the title instead of beside it, so
+    // nothing is cut (CLI-41).
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(1) >
+        FynonaTokens.textScaleMaxHeader;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? c.surfaceContainerHigh : Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal:
+                    FynonaTokens.spaceGutter + FynonaTokens.spaceRowInline,
+                vertical: FynonaTokens.spaceRowBlock,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: FynonaTokens.sizeAvatar,
+                    height: FynonaTokens.sizeAvatar,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.surfaceContainerHigh,
+                    ),
+                    child: Icon(
+                      operationKindIcon(operation.kind),
+                      size: FynonaTokens.sizeAvatarIcon,
+                      color: c.contentSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: FynonaTokens.spaceRowGap),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          operationTitle(
+                            l,
+                            operation,
+                            categoryName: categoryName,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FynonaTypography.rowTitle.copyWith(
+                            color: c.contentPrimary,
+                          ),
+                        ),
+                        if (stacked) amount,
+                        if (subtitle.isNotEmpty)
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FynonaTypography.caption.copyWith(
+                              color: c.contentSecondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (!stacked) ...[
+                    const SizedBox(width: FynonaTokens.spaceRowGap),
+                    amount,
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

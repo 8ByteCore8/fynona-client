@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart' show Headers, RequestOptions, ResponseBody;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -15,45 +12,13 @@ import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:material_ui/material_ui.dart';
 
 import 'api_fakes.dart';
-
-/// The default fake server: this build's contract and two profiles,
-/// «Особистий» and «ФОП»; anything else is `404`.
-ResponseBody shellServer(RequestOptions o) => switch (o.path) {
-  '/v1/meta' => meta()(o),
-  '/v1/profiles' => ResponseBody.fromString(
-    jsonEncode({
-      'items': [
-        {
-          'id': '0193a1b2-0000-7000-8000-0000000000b1',
-          'template': 'personal',
-          'name': 'Особистий',
-          'residency': 'UA',
-          'base_currency': 'UAH',
-          'archived': false,
-          'created_at': '2026-11-27T12:00:00Z',
-        },
-        {
-          'id': '0193a1b2-0000-7000-8000-0000000000b2',
-          'template': 'fop',
-          'name': 'ФОП',
-          'residency': 'UA',
-          'base_currency': 'UAH',
-          'archived': false,
-          'created_at': '2026-11-27T12:00:00Z',
-        },
-      ],
-    }),
-    200,
-    headers: {
-      Headers.contentTypeHeader: ['application/json'],
-    },
-  ),
-  _ => problem(404, 'not_found')(o),
-};
+import 'operations_fakes.dart';
 
 /// Pumps the whole app at a logical [size] (dpr 1) and [textScale].
 ///
-/// The API goes to [transport]; by default [shellServer], so no test reaches
+/// The API goes to [transport]; by default a fresh [FakeOperationsServer]
+/// (this build's contract, the profiles «Особистий» and «ФОП», operations,
+/// categories and rules), so no test reaches
 /// the network. The chosen profile is remembered in [choices] (a fresh
 /// in-memory store by default).
 ///
@@ -85,7 +50,7 @@ Future<void> pumpApp(
     ProviderScope(
       overrides: [
         apiTransportProvider.overrideWithValue(
-          transport ?? fakeApiTransport(ScriptedAdapter(shellServer)),
+          transport ?? fakeApiTransport(FakeOperationsServer().adapter),
         ),
         refreshTokenStoreProvider.overrideWithValue(
           store ?? MemoryRefreshTokenStore(),

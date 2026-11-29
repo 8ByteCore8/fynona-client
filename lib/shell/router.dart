@@ -10,7 +10,9 @@ import '../screens/analytics_screen.dart';
 import '../screens/auth/password_screens.dart';
 import '../screens/auth/sign_in_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
+import '../screens/categories/categories_screen.dart';
 import '../screens/more_screen.dart';
+import '../screens/operations/operation_detail.dart';
 import '../screens/operations_screen.dart';
 import '../screens/overview_screen.dart';
 import '../screens/profiles/profiles_screen.dart';
@@ -30,6 +32,11 @@ const profilesPath = '$morePath/profiles';
 
 /// One profile on its own screen (compact windows; CLI-13).
 String profilePath(String id) => '$profilesPath/${Uri.encodeComponent(id)}';
+
+const categoriesPath = '$morePath/categories';
+
+/// One operation on its own screen (compact windows; CLI-13).
+String operationPath(String id) => '$operationsPath/${Uri.encodeComponent(id)}';
 
 const signInPath = '/sign-in';
 const mfaPath = '/sign-in/mfa';
@@ -122,6 +129,13 @@ GoRouter buildRouter({
             GoRoute(
               path: operationsPath,
               builder: (context, state) => const OperationsScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) =>
+                      OperationScreen(id: state.pathParameters['id']!),
+                ),
+              ],
             ),
           ],
         ),
@@ -156,6 +170,10 @@ GoRouter buildRouter({
                 GoRoute(
                   path: 'subscription',
                   builder: (context, state) => const SubscriptionScreen(),
+                ),
+                GoRoute(
+                  path: 'categories',
+                  builder: (context, state) => const CategoriesScreen(),
                 ),
                 GoRoute(
                   path: 'profiles',

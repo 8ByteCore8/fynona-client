@@ -130,9 +130,14 @@ final class FakeFinanceServer {
   Map<String, Object?>? _find(List<Map<String, Object?>> list, String id) =>
       list.where((e) => e['id'] == id).firstOrNull;
 
+  /// Ids changed elsewhere right before their next PATCH: that PATCH sees a
+  /// new version and gets `412`.
+  final changedElsewhere = <String>{};
+
   /// Applies a PATCH to [item] when `If-Match` is its version.
   ResponseBody _patch(RequestOptions o, Map<String, Object?> item) {
     final id = item['id']! as String;
+    if (changedElsewhere.remove(id)) versions[id] = (versions[id] ?? 1) + 1;
     if (o.headers['If-Match'] != _etag(id)) {
       return problem(412, 'precondition.failed')(o);
     }

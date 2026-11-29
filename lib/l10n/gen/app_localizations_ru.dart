@@ -39,17 +39,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileSheetTitle => 'Профиль';
 
   @override
-  String get operationsSummary => 'Все счета · Этот месяц';
-
-  @override
-  String operationsPlaceholderTitle(int number) {
-    return 'Операция $number';
-  }
-
-  @override
-  String get operationsPlaceholderSubtitle => 'Демонстрационные данные';
-
-  @override
   String get overviewPlaceholder =>
       'Здесь будут баланс, последние операции и виджеты.';
 
@@ -746,5 +735,265 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String moneyAccountBalanceLabel(String balance) {
     return 'Остаток: $balance';
+  }
+
+  @override
+  String get operationsFilterNone => 'Все операции · Фильтры';
+
+  @override
+  String operationsFilterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фильтра',
+      many: '$count фильтров',
+      few: '$count фильтра',
+      one: '$count фильтр',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get operationsFilters => 'Фильтры';
+
+  @override
+  String get operationsFilterAny => 'Все';
+
+  @override
+  String get operationsFilterDates => 'Даты';
+
+  @override
+  String operationsFilterInterval(String from, String to) {
+    return '$from — $to';
+  }
+
+  @override
+  String get operationsFilterClearDates => 'Убрать даты';
+
+  @override
+  String get operationsFilterReset => 'Сбросить';
+
+  @override
+  String get operationsFilterApply => 'Применить';
+
+  @override
+  String get operationsSelectHint => 'Выберите операцию';
+
+  @override
+  String get operationsEmpty => 'Операций нет';
+
+  @override
+  String get operationCreate => 'Новая операция';
+
+  @override
+  String get operationEdit => 'Изменить';
+
+  @override
+  String get operationTitle => 'Операция';
+
+  @override
+  String get operationPending => 'Ожидает';
+
+  @override
+  String get operationNoValue => '—';
+
+  @override
+  String operationAmountLabel(String amount) {
+    return 'Сумма: $amount';
+  }
+
+  @override
+  String get operationAccount => 'Счёт';
+
+  @override
+  String get operationAccountRequired => 'Выберите счёт';
+
+  @override
+  String get operationCategory => 'Категория';
+
+  @override
+  String get operationCategoryAuto => 'По правилам';
+
+  @override
+  String get operationCounterparty => 'Контрагент';
+
+  @override
+  String get operationDescription => 'Описание';
+
+  @override
+  String get operationNote => 'Заметка';
+
+  @override
+  String get operationSource => 'Источник';
+
+  @override
+  String get operationSourceManual => 'Ручной ввод';
+
+  @override
+  String get operationKind => 'Вид';
+
+  @override
+  String get operationAmount => 'Сумма';
+
+  @override
+  String get operationAmountInvalid => 'Положительное число, например 120.50';
+
+  @override
+  String get operationDate => 'Дата (ГГГГ-ММ-ДД)';
+
+  @override
+  String get operationDeleteConfirm => 'Удалить операцию? Это нельзя отменить.';
+
+  @override
+  String get operationReadOnlyHint =>
+      'Сумму операции из подключения изменить нельзя; доступны категория и заметка.';
+
+  @override
+  String get operationKindIncome => 'Доход';
+
+  @override
+  String get operationKindExpense => 'Расход';
+
+  @override
+  String get operationKindTransfer => 'Перевод';
+
+  @override
+  String get operationKindTrade => 'Сделка';
+
+  @override
+  String get operationKindFee => 'Комиссия';
+
+  @override
+  String get operationKindAdjustment => 'Корректировка';
+
+  @override
+  String get categorySourceUser => 'выбрано вручную';
+
+  @override
+  String get categorySourceRule => 'по правилу';
+
+  @override
+  String get categorySourceConnector => 'по коду MCC';
+
+  @override
+  String get categorySourceDefault => 'не разобрано';
+
+  @override
+  String get categorySourceNone => 'без категории';
+
+  @override
+  String categoriesOfProfile(String name) {
+    return 'Категории: $name';
+  }
+
+  @override
+  String rulesOfProfile(String name) {
+    return 'Правила: $name';
+  }
+
+  @override
+  String get categoriesEmpty => 'Категорий нет';
+
+  @override
+  String get categorySystem => 'системная';
+
+  @override
+  String get categoryCreate => 'Новая категория';
+
+  @override
+  String categoryCreateIn(String name) {
+    return 'Новая категория в «$name»';
+  }
+
+  @override
+  String get categoryAddChild => 'Добавить подкатегорию';
+
+  @override
+  String categoryDeleteConfirm(String name) {
+    return 'Удалить категорию «$name»? Её операции перейдут в родительскую, её правила будут удалены.';
+  }
+
+  @override
+  String get rulesEmpty => 'Правил нет';
+
+  @override
+  String get ruleCreate => 'Новое правило';
+
+  @override
+  String get ruleEdit => 'Изменить правило';
+
+  @override
+  String get ruleApply => 'Применить к прошлым';
+
+  @override
+  String ruleApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Изменено $count операции',
+      many: 'Изменено $count операций',
+      few: 'Изменены $count операции',
+      one: 'Изменена $count операция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleDeleteConfirm =>
+      'Удалить правило? Уже назначенные категории останутся.';
+
+  @override
+  String get ruleCategory => 'Категория назначения';
+
+  @override
+  String get ruleCategoryRequired => 'Выберите категорию';
+
+  @override
+  String get ruleCounterparty => 'Контрагент';
+
+  @override
+  String get ruleMcc => 'MCC';
+
+  @override
+  String get ruleMccInvalid => 'Четыре цифры';
+
+  @override
+  String get ruleDescription => 'Описание содержит';
+
+  @override
+  String get ruleMatchRequired => 'Укажите хотя бы одно условие';
+
+  @override
+  String get rulePriority => 'Приоритет';
+
+  @override
+  String get rulePriorityHint => 'Меньшее число проверяется раньше';
+
+  @override
+  String get rulePriorityInvalid => 'Целое число';
+
+  @override
+  String ruleCounterpartyIs(String value) {
+    return 'контрагент «$value»';
+  }
+
+  @override
+  String ruleMccIs(String value) {
+    return 'MCC $value';
+  }
+
+  @override
+  String ruleDescriptionHas(String value) {
+    return 'описание содержит «$value»';
+  }
+
+  @override
+  String ruleAccountIs(String value) {
+    return 'счёт «$value»';
+  }
+
+  @override
+  String rulePriorityIs(int value) {
+    return 'приоритет $value';
   }
 }
