@@ -11,6 +11,9 @@ import '../screens/auth/password_screens.dart';
 import '../screens/auth/sign_in_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
 import '../screens/categories/categories_screen.dart';
+import '../screens/imports/import_screen.dart';
+import '../screens/links/reconciliation_screen.dart';
+import '../screens/links/transfers_screen.dart';
 import '../screens/more_screen.dart';
 import '../screens/operations/operation_detail.dart';
 import '../screens/operations_screen.dart';
@@ -34,6 +37,11 @@ const profilesPath = '$morePath/profiles';
 String profilePath(String id) => '$profilesPath/${Uri.encodeComponent(id)}';
 
 const categoriesPath = '$morePath/categories';
+const transfersPath = '$morePath/transfers';
+const reconciliationPath = '$morePath/reconciliation';
+
+/// The statement import (DOM-16).
+const importPath = '$operationsPath/import';
 
 /// One operation on its own screen (compact windows; CLI-13).
 String operationPath(String id) => '$operationsPath/${Uri.encodeComponent(id)}';
@@ -131,6 +139,10 @@ GoRouter buildRouter({
               builder: (context, state) => const OperationsScreen(),
               routes: [
                 GoRoute(
+                  path: 'import',
+                  builder: (context, state) => const ImportScreen(),
+                ),
+                GoRoute(
                   path: ':id',
                   builder: (context, state) =>
                       OperationScreen(id: state.pathParameters['id']!),
@@ -174,6 +186,14 @@ GoRouter buildRouter({
                 GoRoute(
                   path: 'categories',
                   builder: (context, state) => const CategoriesScreen(),
+                ),
+                GoRoute(
+                  path: 'transfers',
+                  builder: (context, state) => const TransfersScreen(),
+                ),
+                GoRoute(
+                  path: 'reconciliation',
+                  builder: (context, state) => const ReconciliationScreen(),
                 ),
                 GoRoute(
                   path: 'profiles',

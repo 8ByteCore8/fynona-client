@@ -1,0 +1,408 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
+import 'api_fakes.dart';
+import 'auth_fakes.dart';
+import 'operations_fakes.dart';
+
+export 'operations_fakes.dart';
+
+const fopAccountId = 'acc-fop';
+const fopOutId = 'op-fop-out';
+const incomeId = 'op-income';
+const suggestedLinkId = 'link-suggested';
+const confirmedLinkId = 'link-confirmed';
+const importId = 'import-1';
+
+/// [FakeOperationsServer] with the rest of the ledger: the capital of
+/// `/v1/analytics/capital` (or `503 rates.unavailable` with
+/// [ratesUnavailable]), account balances, links, the reconciliation list
+/// and the statement import.
+///
+/// [transfers] adds a manual FOP account with a `-5000.00` outflow, a
+/// personal `+5000.00` income (both older than the generated operations),
+/// a suggestion between `op-1` and `op-mono` and a confirmed link between
+/// `op-2` and `op-3`. [unreconciled] postings wait in the reconciliation
+/// list, the oldest first. The import preview of a CSV has a proposed
+/// mapping and four rows: 2 new, 3 duplicate, 4 invalid, 5 new (income);
+/// [importExpired] answers its post with `410 import.expired`.
+final class FakeLedgerServer extends FakeOperationsServer {
+  FakeLedgerServer({
+    super.count,
+    bool transfers = false,
+    int unreconciled = 0,
+    this.ratesUnavailable = false,
+  }) {
+    if (transfers) {
+      accounts.add({
+        'id': fopAccountId,
+        'profile_id': fopId,
+        'kind': 'bank',
+        'currency': 'UAH',
+        'source': 'manual',
+        'name': 'Рахунок ФОП',
+        'archived': false,
+        'created_at': '2026-11-27T12:00:00Z',
+      });
+      operations
+        ..add(
+          _op(fopOutId, fopAccountId, fopId, '-5000.00', 'expense', 'Вивід'),
+        )
+        ..add(
+          _op(incomeId, cashId, personalId, '5000.00', 'income', 'Від ФОП'),
+        );
+      links
+        ..add(
+          _link(suggestedLinkId, 'suggested', [
+            (operationId(1), cashId, '-1.00'),
+            (monoOperationId, monoId, '1.00'),
+          ]),
+        )
+        ..add(
+          _link(confirmedLinkId, 'confirmed', [
+            (operationId(2), cashId, '-2.00'),
+            (operationId(3), monoId, '2.00'),
+          ]),
+        );
+    }
+    for (var n = 1; n <= unreconciled; n++) {
+      postings.add({
+        'posting_id': 'posting-$n',
+        'operation_id': operationId(n),
+        'profile_id': personalId,
+        'account_id': 'svc-in-transit',
+        'scope': n.isEven ? 'acquiring' : 'in_transit',
+        'amount': {'amount': '-$n.00', 'currency': n == 1 ? 'USD' : 'UAH'},
+        'occurred_at': '2026-11-01T10:00:00Z',
+        'local_date': '2026-11-01',
+        'age_days': 40 - n ~/ 3,
+      });
+    }
+  }
+
+  bool ratesUnavailable;
+  bool importExpired = false;
+
+  final links = <Map<String, Object?>>[];
+  final postings = <Map<String, Object?>>[];
+
+  /// Uploads as the server got them: the form fields by name.
+  final uploads = <Map<String, String>>[];
+
+  /// Bodies of `POST /v1/imports/{id}/post`.
+  final posts = <Map<String, Object?>>[];
+
+  final _replays = <String, Map<String, Object?>>{};
+  var _imports = 0;
+
+  static Map<String, Object?> _op(
+    String id,
+    String accountId,
+    String profileId,
+    String amount,
+    String kind,
+    String description,
+  ) => {
+    'id': id,
+    'profile_id': profileId,
+    'account_id': accountId,
+    'kind': kind,
+    'status': 'posted',
+    'occurred_at': '2026-10-01T10:00:00Z',
+    'local_date': '2026-10-01',
+    'amount': {'amount': amount, 'currency': 'UAH'},
+    'category_source': 'default',
+    'description': description,
+    'counterparty': '',
+    'note': '',
+    'source': 'manual',
+  };
+
+  static Map<String, Object?> _link(
+    String id,
+    String status,
+    List<(String, String, String)> legs, {
+    String type = 'transfer',
+    String? kind,
+  }) => {
+    'id': id,
+    'type': type,
+    'kind': ?kind,
+    'status': status,
+    'origin': 'auto',
+    'created_at': '2026-11-28T12:00:00Z',
+    'updated_at': '2026-11-28T12:00:00Z',
+    'legs': [
+      for (final (op, account, amount) in legs)
+        {
+          'operation_id': op,
+          'profile_id': personalId,
+          'account_id': account,
+          'amount': {'amount': amount, 'currency': 'UAH'},
+        },
+    ],
+  };
+
+  ResponseBody _ok(int status, Object body) => ResponseBody.fromString(
+    jsonEncode(body),
+    status,
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    },
+  );
+
+  ResponseBody _problem(int status, String code, {String? detail}) =>
+      ResponseBody.fromString(
+        jsonEncode({
+          'type': 'urn:fynona:problem:$code',
+          'title': 'Problem',
+          'status': status,
+          'code': code,
+          'detail': ?detail,
+          'request_id': 'req-$status',
+        }),
+        status,
+        headers: {
+          Headers.contentTypeHeader: ['application/problem+json'],
+          if (status == 503) 'retry-after': ['1'],
+        },
+      );
+
+  ResponseBody _paged(RequestOptions o, List<Map<String, Object?>> all) {
+    final limit = o.queryParameters['limit'] as int? ?? 50;
+    final start = int.parse((o.queryParameters['cursor'] as String?) ?? '0');
+    final end = start + limit < all.length ? start + limit : all.length;
+    return _ok(200, {
+      'items': all.sublist(start, end),
+      if (end < all.length) 'next_cursor': '$end',
+    });
+  }
+
+  Map<String, Object?> _capital(String scope) => {
+    'scope': scope,
+    'total': {
+      'amount': scope == 'all' ? '12345.67' : '2345.67',
+      'currency': 'UAH',
+    },
+    'date': '2026-11-28',
+    'items': [
+      {'amount': '10270.67', 'currency': 'UAH'},
+      {'amount': '50.00', 'currency': 'USD'},
+    ],
+    'rates': [
+      {
+        'base': 'USD',
+        'quote': 'UAH',
+        'date': '2026-11-28',
+        'rate': '41.5',
+        'source': 'fake_fixed',
+      },
+    ],
+  };
+
+  Map<String, Object?> _import(String accountId, String format) => {
+    'id': importId,
+    'profile_id': personalId,
+    'account_id': accountId,
+    'format': format,
+    'status': 'preview',
+    'columns': ['Дата', 'Сума', 'Опис', 'Контрагент'],
+    if (format == 'csv')
+      'mapping': {
+        'encoding': 'utf-8',
+        'delimiter': ';',
+        'decimal_separator': ',',
+        'date_format': 'dd.MM.yyyy',
+        'date_column': 'Дата',
+        'amount_column': 'Сума',
+        'description_column': 'Опис',
+      },
+    'created_at': '2026-11-28T12:00:00Z',
+    'expires_at': '2026-11-28T13:00:00Z',
+    'counts': {'new': 2, 'duplicate': 1, 'invalid': 1, 'posted': 0},
+  };
+
+  List<Map<String, Object?>> get _rows => [
+    {
+      'line': 2,
+      'status': 'new',
+      'occurred_at': '2026-11-20T10:00:00Z',
+      'amount': {'amount': '-120.50', 'currency': 'UAH'},
+      'description': 'АТБ',
+      'counterparty': '',
+      'category_id': uncategorisedId,
+      'category_source': 'default',
+    },
+    {
+      'line': 3,
+      'status': 'duplicate',
+      'reason': 'already_imported',
+      'occurred_at': '2026-11-21T10:00:00Z',
+      'amount': {'amount': '-1.00', 'currency': 'UAH'},
+      'description': 'Операція 1',
+      'counterparty': '',
+    },
+    {
+      'line': 4,
+      'status': 'invalid',
+      'reason': 'amount_invalid',
+      'detail': 'abc',
+      'description': 'Зламаний рядок',
+      'counterparty': '',
+    },
+    {
+      'line': 5,
+      'status': 'new',
+      'occurred_at': '2026-11-22T10:00:00Z',
+      'amount': {'amount': '1000.00', 'currency': 'UAH'},
+      'description': 'Повернення',
+      'counterparty': '',
+      'category_id': uncategorisedId,
+      'category_source': 'default',
+    },
+  ];
+
+  ResponseBody? _replay(RequestOptions o) {
+    final key = o.headers['Idempotency-Key'] as String?;
+    final stored = _replays[key];
+    return stored == null
+        ? null
+        : _ok(stored['status']! as int, stored['body']!);
+  }
+
+  ResponseBody _store(RequestOptions o, int status, Map<String, Object?> body) {
+    final key = o.headers['Idempotency-Key'] as String?;
+    if (key != null) _replays[key] = {'status': status, 'body': body};
+    return _ok(status, body);
+  }
+
+  @override
+  ResponseBody? respondMore(RequestOptions o) {
+    final q = o.queryParameters;
+    final segments = o.path.split('/');
+    switch ((o.method, o.path)) {
+      case ('GET', '/v1/analytics/capital'):
+        if (ratesUnavailable) {
+          return _problem(503, 'rates.unavailable', detail: 'НБУ недоступний');
+        }
+        return _ok(200, _capital(q['scope'] as String? ?? 'all'));
+      case ('GET', '/v1/links'):
+        return _paged(o, [
+          for (final l in links)
+            if ((q['status'] == null || l['status'] == q['status']) &&
+                (q['operation_id'] == null ||
+                    (l['legs']! as List).any(
+                      (leg) =>
+                          (leg as Map)['operation_id'] == q['operation_id'],
+                    )))
+              l,
+        ]);
+      case ('POST', '/v1/links'):
+        if (_replay(o) case final r?) return r;
+        final body = FakeAuthServer.bodyOf(o);
+        final ids = (body['operation_ids']! as List).cast<String>();
+        final legs = [
+          for (final id in ids)
+            if (operations.where((t) => t['id'] == id).firstOrNull
+                case final t?)
+              (
+                id,
+                t['account_id']! as String,
+                '${(t['amount']! as Map)['amount']}',
+              ),
+        ];
+        final created = _link(
+          'new-link-${links.length}',
+          'confirmed',
+          legs,
+          type: body['kind'] == null ? 'transfer' : 'inter_profile',
+          kind: body['kind'] as String?,
+        );
+        links.insert(0, created);
+        return _store(o, 201, created);
+      case ('GET', '/v1/reconciliation'):
+        return _paged(o, [
+          for (final p in postings)
+            if (q['scope'] == null || p['scope'] == q['scope']) p,
+        ]);
+      case ('POST', '/v1/imports'):
+        if (_replay(o) case final r?) return r;
+        final form = o.data as FormData;
+        final fields = {
+          for (final f in form.fields) f.key: f.value,
+          for (final f in form.files)
+            if (f.value.filename == null) f.key: '<value>',
+          for (final f in form.files)
+            if (f.value.filename != null) 'file': f.value.filename!,
+        };
+        uploads.add(fields);
+        final account = accounts
+            .where((a) => a['id'] == fields['account_id'])
+            .firstOrNull;
+        if (account == null) return problem(404, 'not_found')(o);
+        if (account['source'] != 'manual') {
+          return _problem(
+            422,
+            'request.unprocessable',
+            detail: 'Імпорт лише для ручних рахунків',
+          );
+        }
+        final format = fields['file']!.endsWith('.xlsx')
+            ? 'privat24_xlsx'
+            : 'csv';
+        _imports++;
+        return _store(o, 201, _import(account['id']! as String, format));
+    }
+    if (segments.length < 4) return null;
+    final id = segments[3];
+    final action = segments.length > 4 ? segments[4] : null;
+    switch ((o.method, segments[2], action)) {
+      case ('GET', 'accounts', 'balances'):
+        return _ok(200, {
+          'items': [
+            {
+              'amount': id == monoId ? '50.00' : '-7260.00',
+              'currency': id == monoId ? 'USD' : 'UAH',
+            },
+          ],
+        });
+      case ('POST', 'links', 'confirm' || 'reject'):
+      case ('DELETE', 'links', null):
+        final link = links.where((l) => l['id'] == id).firstOrNull;
+        if (link == null) return problem(404, 'not_found')(o);
+        link['status'] = switch (action) {
+          'confirm' => 'confirmed',
+          'reject' => 'rejected',
+          _ => 'broken',
+        };
+        return o.method == 'DELETE'
+            ? FakeAuthServer.empty(204)
+            : _ok(200, link);
+      case ('GET', 'imports', null):
+        if (_imports == 0) return problem(404, 'not_found')(o);
+        final account = uploads.last['account_id']!;
+        final format = uploads.last['file']!.endsWith('.xlsx')
+            ? 'privat24_xlsx'
+            : 'csv';
+        return _ok(200, {..._import(account, format), 'rows': _rows});
+      case ('POST', 'imports', 'post'):
+        if (importExpired) return _problem(410, 'import.expired');
+        if (_replay(o) case final r?) return r;
+        final body = FakeAuthServer.bodyOf(o);
+        posts.add(body);
+        final rows = body['rows'] as List? ?? const [2, 5];
+        return _store(o, 200, {
+          ..._import(uploads.last['account_id']!, 'csv'),
+          'status': 'posted',
+          'counts': {
+            'new': 2,
+            'duplicate': 1,
+            'invalid': 1,
+            'posted': rows.length,
+          },
+        });
+    }
+    return null;
+  }
+}

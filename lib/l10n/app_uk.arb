@@ -42,10 +42,6 @@
   "@profileSheetTitle": {
     "description": "Title of the profile picker sheet."
   },
-  "overviewPlaceholder": "Тут будуть баланс, останні операції та віджети.",
-  "@overviewPlaceholder": {
-    "description": "Placeholder body of the overview screen."
-  },
   "analyticsPlaceholder": "Тут будуть графіки та звіти.",
   "@analyticsPlaceholder": {
     "description": "Placeholder body of the analytics screen."
@@ -1374,5 +1370,378 @@
         "type": "int"
       }
     }
+  },
+  "overviewCapital": "Капітал",
+  "@overviewCapital": {
+    "description": "Overview: label above the capital total."
+  },
+  "overviewCapitalLabel": "Капітал: {amount}",
+  "@overviewCapitalLabel": {
+    "description": "Screen-reader label of the capital total.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewRatesDate": "За курсами НБУ на {date}",
+  "@overviewRatesDate": {
+    "description": "Overview: the date of the rates the total was converted with.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewRatesUnavailable": "Курси зараз недоступні, тому загальну суму не пораховано. Нижче — залишки рахунків у їхніх валютах.",
+  "@overviewRatesUnavailable": {
+    "description": "Overview: the server has no rates now, so balances are shown per account in their own currencies."
+  },
+  "overviewRecent": "Останні операції",
+  "@overviewRecent": {
+    "description": "Overview: title of the latest operations."
+  },
+  "overviewAllOperations": "Усі",
+  "@overviewAllOperations": {
+    "description": "Overview: button opening all operations."
+  },
+  "moreTransfers": "Перекази",
+  "@moreTransfers": {
+    "description": "More: transfers section (links between operations)."
+  },
+  "linksSuggestedOnly": "Лише пропозиції",
+  "@linksSuggestedOnly": {
+    "description": "Transfers: show only the server's suggestions."
+  },
+  "linksEmpty": "Переказів немає.",
+  "@linksEmpty": {
+    "description": "Transfers: empty list."
+  },
+  "linksNone": "Не пов’язана з іншими операціями.",
+  "@linksNone": {
+    "description": "Operation: it has no links."
+  },
+  "linkKindProfitWithdrawal": "Виведення прибутку",
+  "@linkKindProfitWithdrawal": {
+    "description": "Link kind: profit withdrawal."
+  },
+  "linkKindDividends": "Дивіденди",
+  "@linkKindDividends": {
+    "description": "Link kind: dividends."
+  },
+  "linkKindSalary": "Зарплата",
+  "@linkKindSalary": {
+    "description": "Link kind: salary."
+  },
+  "linkKindOther": "Інше",
+  "@linkKindOther": {
+    "description": "Link kind: other."
+  },
+  "linkStatusSuggested": "Пропозиція",
+  "@linkStatusSuggested": {
+    "description": "Link status: suggested by the matcher."
+  },
+  "linkStatusAuto": "Пов’язано автоматично",
+  "@linkStatusAuto": {
+    "description": "Link status: linked automatically."
+  },
+  "linkStatusConfirmed": "Підтверджено",
+  "@linkStatusConfirmed": {
+    "description": "Link status: confirmed."
+  },
+  "linkStatusRejected": "Відхилено",
+  "@linkStatusRejected": {
+    "description": "Link status: rejected."
+  },
+  "linkStatusBroken": "Розірвано",
+  "@linkStatusBroken": {
+    "description": "Link status: broken by the user."
+  },
+  "linkTypeTransfer": "Переказ між рахунками",
+  "@linkTypeTransfer": {
+    "description": "Link type: transfer between own accounts of one profile."
+  },
+  "linkTypeInterProfile": "Між профілями",
+  "@linkTypeInterProfile": {
+    "description": "Link type: transfer between profiles."
+  },
+  "linkConfirm": "Підтвердити",
+  "@linkConfirm": {
+    "description": "Link action: confirm."
+  },
+  "linkReject": "Відхилити",
+  "@linkReject": {
+    "description": "Link action: reject."
+  },
+  "linkBreak": "Розірвати",
+  "@linkBreak": {
+    "description": "Link action: break."
+  },
+  "linkBreakConfirm": "Розірвати зв’язок? Операції повернуться до своїх категорій.",
+  "@linkBreakConfirm": {
+    "description": "Confirmation before breaking a link."
+  },
+  "linkActions": "Дії",
+  "@linkActions": {
+    "description": "Tooltip of the link actions menu."
+  },
+  "linkCreateTitle": "Переказ між профілями",
+  "@linkCreateTitle": {
+    "description": "Title of the dialog linking an operation with another profile."
+  },
+  "linkCreate": "Пов’язати з іншим профілем",
+  "@linkCreate": {
+    "description": "Button: link with an operation of another profile."
+  },
+  "linkProfile": "Профіль",
+  "@linkProfile": {
+    "description": "Link dialog: the other profile."
+  },
+  "linkProfileRequired": "Оберіть профіль",
+  "@linkProfileRequired": {
+    "description": "Link dialog: no profile chosen."
+  },
+  "linkOperation": "Операція",
+  "@linkOperation": {
+    "description": "Link dialog: the other operation."
+  },
+  "linkOperationRequired": "Оберіть операцію",
+  "@linkOperationRequired": {
+    "description": "Link dialog: no operation chosen."
+  },
+  "linkKind": "Вид",
+  "@linkKind": {
+    "description": "Link dialog: kind of the transfer."
+  },
+  "linkKindRequired": "Оберіть вид",
+  "@linkKindRequired": {
+    "description": "Link dialog: no kind chosen."
+  },
+  "reconciliationScopeAll": "Усі рахунки",
+  "@reconciliationScopeAll": {
+    "description": "Reconciliation: both service accounts."
+  },
+  "reconciliationScopeInTransit": "В дорозі",
+  "@reconciliationScopeInTransit": {
+    "description": "Reconciliation: the «in transit» service account."
+  },
+  "reconciliationScopeAcquiring": "Розрахунки з еквайрингом",
+  "@reconciliationScopeAcquiring": {
+    "description": "Reconciliation: the acquiring settlements service account."
+  },
+  "reconciliationEmpty": "Усе звірено.",
+  "@reconciliationEmpty": {
+    "description": "Reconciliation: nothing is unreconciled."
+  },
+  "reconciliationAge": "{days, plural, =0{Сьогодні} one{{days} день} few{{days} дні} many{{days} днів} other{{days} дня}}",
+  "@reconciliationAge": {
+    "description": "Reconciliation: age of an unreconciled posting in days.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "importTitle": "Імпорт виписки",
+  "@importTitle": {
+    "description": "Title of the statement import."
+  },
+  "importExpired": "Попередній перегляд застарів. Завантажте файл ще раз.",
+  "@importExpired": {
+    "description": "Import: the preview is gone (after an hour)."
+  },
+  "importNoAccounts": "Імпорт можливий лише на ручний рахунок. Створіть його в «Профілях».",
+  "@importNoAccounts": {
+    "description": "Import: there is no manual account to import into."
+  },
+  "importFormat": "Формат",
+  "@importFormat": {
+    "description": "Import: file format field."
+  },
+  "importFormatCsv": "CSV",
+  "@importFormatCsv": {
+    "description": "Import format: CSV."
+  },
+  "importFormatPrivat24": "Виписка Приват24 (XLSX)",
+  "@importFormatPrivat24": {
+    "description": "Import format: Privat24 XLSX statement."
+  },
+  "importPick": "Обрати файл",
+  "@importPick": {
+    "description": "Import: pick a file."
+  },
+  "importNoFile": "Файл не обрано",
+  "@importNoFile": {
+    "description": "Import: no file chosen yet."
+  },
+  "importUpload": "Прочитати",
+  "@importUpload": {
+    "description": "Import: send the file to the server for a preview."
+  },
+  "importCounts": "Нових: {newCount} · дублікатів: {duplicate} · з помилками: {invalid}",
+  "@importCounts": {
+    "description": "Import preview counts.",
+    "placeholders": {
+      "newCount": {
+        "type": "int"
+      },
+      "duplicate": {
+        "type": "int"
+      },
+      "invalid": {
+        "type": "int"
+      }
+    }
+  },
+  "importRows": "Рядки",
+  "@importRows": {
+    "description": "Import preview: rows title."
+  },
+  "importPost": "{count, plural, one{Провести {count} операцію} few{Провести {count} операції} many{Провести {count} операцій} other{Провести {count} операції}}",
+  "@importPost": {
+    "description": "Import: post the chosen new rows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importMapping": "Стовпці файлу",
+  "@importMapping": {
+    "description": "Import: CSV column mapping title."
+  },
+  "importColumnNone": "—",
+  "@importColumnNone": {
+    "description": "Import mapping: no column."
+  },
+  "importReread": "Прочитати ще раз",
+  "@importReread": {
+    "description": "Import: read the file again with the changed columns."
+  },
+  "importColumnDate": "Дата",
+  "@importColumnDate": {
+    "description": "Import mapping role: date."
+  },
+  "importColumnAmount": "Сума",
+  "@importColumnAmount": {
+    "description": "Import mapping role: signed amount."
+  },
+  "importColumnDebit": "Витрата",
+  "@importColumnDebit": {
+    "description": "Import mapping role: outgoing amount."
+  },
+  "importColumnCredit": "Надходження",
+  "@importColumnCredit": {
+    "description": "Import mapping role: incoming amount."
+  },
+  "importColumnCurrency": "Валюта",
+  "@importColumnCurrency": {
+    "description": "Import mapping role: currency."
+  },
+  "importColumnDescription": "Опис",
+  "@importColumnDescription": {
+    "description": "Import mapping role: description."
+  },
+  "importColumnCounterparty": "Контрагент",
+  "@importColumnCounterparty": {
+    "description": "Import mapping role: counterparty."
+  },
+  "importColumnExternalId": "Ідентифікатор банку",
+  "@importColumnExternalId": {
+    "description": "Import mapping role: the bank's operation id."
+  },
+  "importStatusNew": "Нова",
+  "@importStatusNew": {
+    "description": "Import row status: new."
+  },
+  "importStatusDuplicate": "Дублікат",
+  "@importStatusDuplicate": {
+    "description": "Import row status: duplicate."
+  },
+  "importStatusInvalid": "Помилка",
+  "@importStatusInvalid": {
+    "description": "Import row status: invalid."
+  },
+  "importReasonDateMissing": "немає дати",
+  "@importReasonDateMissing": {
+    "description": "Import row reason."
+  },
+  "importReasonDateInvalid": "дата не читається",
+  "@importReasonDateInvalid": {
+    "description": "Import row reason."
+  },
+  "importReasonAmountMissing": "немає суми",
+  "@importReasonAmountMissing": {
+    "description": "Import row reason."
+  },
+  "importReasonAmountInvalid": "сума не читається",
+  "@importReasonAmountInvalid": {
+    "description": "Import row reason."
+  },
+  "importReasonAmountZero": "нульова сума",
+  "@importReasonAmountZero": {
+    "description": "Import row reason."
+  },
+  "importReasonDebitAndCredit": "заповнені і витрата, і надходження",
+  "@importReasonDebitAndCredit": {
+    "description": "Import row reason."
+  },
+  "importReasonCurrencyInvalid": "невідома валюта",
+  "@importReasonCurrencyInvalid": {
+    "description": "Import row reason."
+  },
+  "importReasonCurrencyMismatch": "валюта не збігається з рахунком",
+  "@importReasonCurrencyMismatch": {
+    "description": "Import row reason."
+  },
+  "importReasonScaleExceeded": "забагато знаків після коми",
+  "@importReasonScaleExceeded": {
+    "description": "Import row reason."
+  },
+  "importReasonMappingIncomplete": "не вказано стовпці дати чи суми",
+  "@importReasonMappingIncomplete": {
+    "description": "Import row reason."
+  },
+  "importReasonAlreadyImported": "вже є на рахунку",
+  "@importReasonAlreadyImported": {
+    "description": "Import row reason."
+  },
+  "importReasonRepeatedInFile": "повторюється у файлі",
+  "@importReasonRepeatedInFile": {
+    "description": "Import row reason."
+  },
+  "importLine": "рядок {line}",
+  "@importLine": {
+    "description": "Import row: its line in the file.",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "importPosted": "{count, plural, one{Проведено {count} операцію} few{Проведено {count} операції} many{Проведено {count} операцій} other{Проведено {count} операції}}",
+  "@importPosted": {
+    "description": "Import result: operations posted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSkipped": "Пропущено дублікатів: {duplicate}, з помилками: {invalid}",
+  "@importSkipped": {
+    "description": "Import result: rows not posted.",
+    "placeholders": {
+      "duplicate": {
+        "type": "int"
+      },
+      "invalid": {
+        "type": "int"
+      }
+    }
+  },
+  "importToOperations": "До операцій",
+  "@importToOperations": {
+    "description": "Import result: go to the operations."
   }
 }

@@ -547,9 +547,12 @@ class AccountClient {
   /// Download the JSON archive of a ready export (SEC-60).
   ///
   /// The archive holds the account, settings, subscriptions, session
-  /// metadata, passkey names, the second-factor state and the audit of the
-  /// user's own actions; never secrets. An export that is not ready, has
-  /// expired or is another user's is `404`.
+  /// metadata, passkey names, the second-factor state, the audit of the
+  /// user's own actions and the ledger: profiles with their regime
+  /// history, money accounts, operations, categories, category rules,
+  /// imports with the rows they still store, and links with their legs;
+  /// never secrets. An export that is not ready, has expired or is another
+  /// user's is `404`.
   Future<models.ExportArchive> downloadExport({
     Map<String, Object?> extra = const {
       "openapi.servers": [

@@ -39,10 +39,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get profileSheetTitle => 'Профіль';
 
   @override
-  String get overviewPlaceholder =>
-      'Тут будуть баланс, останні операції та віджети.';
-
-  @override
   String get analyticsPlaceholder => 'Тут будуть графіки та звіти.';
 
   @override
@@ -996,4 +992,292 @@ class AppLocalizationsUk extends AppLocalizations {
   String rulePriorityIs(int value) {
     return 'пріоритет $value';
   }
+
+  @override
+  String get overviewCapital => 'Капітал';
+
+  @override
+  String overviewCapitalLabel(String amount) {
+    return 'Капітал: $amount';
+  }
+
+  @override
+  String overviewRatesDate(String date) {
+    return 'За курсами НБУ на $date';
+  }
+
+  @override
+  String get overviewRatesUnavailable =>
+      'Курси зараз недоступні, тому загальну суму не пораховано. Нижче — залишки рахунків у їхніх валютах.';
+
+  @override
+  String get overviewRecent => 'Останні операції';
+
+  @override
+  String get overviewAllOperations => 'Усі';
+
+  @override
+  String get moreTransfers => 'Перекази';
+
+  @override
+  String get linksSuggestedOnly => 'Лише пропозиції';
+
+  @override
+  String get linksEmpty => 'Переказів немає.';
+
+  @override
+  String get linksNone => 'Не пов’язана з іншими операціями.';
+
+  @override
+  String get linkKindProfitWithdrawal => 'Виведення прибутку';
+
+  @override
+  String get linkKindDividends => 'Дивіденди';
+
+  @override
+  String get linkKindSalary => 'Зарплата';
+
+  @override
+  String get linkKindOther => 'Інше';
+
+  @override
+  String get linkStatusSuggested => 'Пропозиція';
+
+  @override
+  String get linkStatusAuto => 'Пов’язано автоматично';
+
+  @override
+  String get linkStatusConfirmed => 'Підтверджено';
+
+  @override
+  String get linkStatusRejected => 'Відхилено';
+
+  @override
+  String get linkStatusBroken => 'Розірвано';
+
+  @override
+  String get linkTypeTransfer => 'Переказ між рахунками';
+
+  @override
+  String get linkTypeInterProfile => 'Між профілями';
+
+  @override
+  String get linkConfirm => 'Підтвердити';
+
+  @override
+  String get linkReject => 'Відхилити';
+
+  @override
+  String get linkBreak => 'Розірвати';
+
+  @override
+  String get linkBreakConfirm =>
+      'Розірвати зв’язок? Операції повернуться до своїх категорій.';
+
+  @override
+  String get linkActions => 'Дії';
+
+  @override
+  String get linkCreateTitle => 'Переказ між профілями';
+
+  @override
+  String get linkCreate => 'Пов’язати з іншим профілем';
+
+  @override
+  String get linkProfile => 'Профіль';
+
+  @override
+  String get linkProfileRequired => 'Оберіть профіль';
+
+  @override
+  String get linkOperation => 'Операція';
+
+  @override
+  String get linkOperationRequired => 'Оберіть операцію';
+
+  @override
+  String get linkKind => 'Вид';
+
+  @override
+  String get linkKindRequired => 'Оберіть вид';
+
+  @override
+  String get reconciliationScopeAll => 'Усі рахунки';
+
+  @override
+  String get reconciliationScopeInTransit => 'В дорозі';
+
+  @override
+  String get reconciliationScopeAcquiring => 'Розрахунки з еквайрингом';
+
+  @override
+  String get reconciliationEmpty => 'Усе звірено.';
+
+  @override
+  String reconciliationAge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дня',
+      many: '$days днів',
+      few: '$days дні',
+      one: '$days день',
+      zero: 'Сьогодні',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importTitle => 'Імпорт виписки';
+
+  @override
+  String get importExpired =>
+      'Попередній перегляд застарів. Завантажте файл ще раз.';
+
+  @override
+  String get importNoAccounts =>
+      'Імпорт можливий лише на ручний рахунок. Створіть його в «Профілях».';
+
+  @override
+  String get importFormat => 'Формат';
+
+  @override
+  String get importFormatCsv => 'CSV';
+
+  @override
+  String get importFormatPrivat24 => 'Виписка Приват24 (XLSX)';
+
+  @override
+  String get importPick => 'Обрати файл';
+
+  @override
+  String get importNoFile => 'Файл не обрано';
+
+  @override
+  String get importUpload => 'Прочитати';
+
+  @override
+  String importCounts(int newCount, int duplicate, int invalid) {
+    return 'Нових: $newCount · дублікатів: $duplicate · з помилками: $invalid';
+  }
+
+  @override
+  String get importRows => 'Рядки';
+
+  @override
+  String importPost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Провести $count операції',
+      many: 'Провести $count операцій',
+      few: 'Провести $count операції',
+      one: 'Провести $count операцію',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importMapping => 'Стовпці файлу';
+
+  @override
+  String get importColumnNone => '—';
+
+  @override
+  String get importReread => 'Прочитати ще раз';
+
+  @override
+  String get importColumnDate => 'Дата';
+
+  @override
+  String get importColumnAmount => 'Сума';
+
+  @override
+  String get importColumnDebit => 'Витрата';
+
+  @override
+  String get importColumnCredit => 'Надходження';
+
+  @override
+  String get importColumnCurrency => 'Валюта';
+
+  @override
+  String get importColumnDescription => 'Опис';
+
+  @override
+  String get importColumnCounterparty => 'Контрагент';
+
+  @override
+  String get importColumnExternalId => 'Ідентифікатор банку';
+
+  @override
+  String get importStatusNew => 'Нова';
+
+  @override
+  String get importStatusDuplicate => 'Дублікат';
+
+  @override
+  String get importStatusInvalid => 'Помилка';
+
+  @override
+  String get importReasonDateMissing => 'немає дати';
+
+  @override
+  String get importReasonDateInvalid => 'дата не читається';
+
+  @override
+  String get importReasonAmountMissing => 'немає суми';
+
+  @override
+  String get importReasonAmountInvalid => 'сума не читається';
+
+  @override
+  String get importReasonAmountZero => 'нульова сума';
+
+  @override
+  String get importReasonDebitAndCredit => 'заповнені і витрата, і надходження';
+
+  @override
+  String get importReasonCurrencyInvalid => 'невідома валюта';
+
+  @override
+  String get importReasonCurrencyMismatch => 'валюта не збігається з рахунком';
+
+  @override
+  String get importReasonScaleExceeded => 'забагато знаків після коми';
+
+  @override
+  String get importReasonMappingIncomplete => 'не вказано стовпці дати чи суми';
+
+  @override
+  String get importReasonAlreadyImported => 'вже є на рахунку';
+
+  @override
+  String get importReasonRepeatedInFile => 'повторюється у файлі';
+
+  @override
+  String importLine(int line) {
+    return 'рядок $line';
+  }
+
+  @override
+  String importPosted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Проведено $count операції',
+      many: 'Проведено $count операцій',
+      few: 'Проведено $count операції',
+      one: 'Проведено $count операцію',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int duplicate, int invalid) {
+    return 'Пропущено дублікатів: $duplicate, з помилками: $invalid';
+  }
+
+  @override
+  String get importToOperations => 'До операцій';
 }

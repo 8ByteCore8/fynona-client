@@ -154,12 +154,6 @@ abstract class AppLocalizations {
   /// **'Профіль'**
   String get profileSheetTitle;
 
-  /// Placeholder body of the overview screen.
-  ///
-  /// In uk, this message translates to:
-  /// **'Тут будуть баланс, останні операції та віджети.'**
-  String get overviewPlaceholder;
-
   /// Placeholder body of the analytics screen.
   ///
   /// In uk, this message translates to:
@@ -1869,6 +1863,492 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'пріоритет {value}'**
   String rulePriorityIs(int value);
+
+  /// Overview: label above the capital total.
+  ///
+  /// In uk, this message translates to:
+  /// **'Капітал'**
+  String get overviewCapital;
+
+  /// Screen-reader label of the capital total.
+  ///
+  /// In uk, this message translates to:
+  /// **'Капітал: {amount}'**
+  String overviewCapitalLabel(String amount);
+
+  /// Overview: the date of the rates the total was converted with.
+  ///
+  /// In uk, this message translates to:
+  /// **'За курсами НБУ на {date}'**
+  String overviewRatesDate(String date);
+
+  /// Overview: the server has no rates now, so balances are shown per account in their own currencies.
+  ///
+  /// In uk, this message translates to:
+  /// **'Курси зараз недоступні, тому загальну суму не пораховано. Нижче — залишки рахунків у їхніх валютах.'**
+  String get overviewRatesUnavailable;
+
+  /// Overview: title of the latest operations.
+  ///
+  /// In uk, this message translates to:
+  /// **'Останні операції'**
+  String get overviewRecent;
+
+  /// Overview: button opening all operations.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі'**
+  String get overviewAllOperations;
+
+  /// More: transfers section (links between operations).
+  ///
+  /// In uk, this message translates to:
+  /// **'Перекази'**
+  String get moreTransfers;
+
+  /// Transfers: show only the server's suggestions.
+  ///
+  /// In uk, this message translates to:
+  /// **'Лише пропозиції'**
+  String get linksSuggestedOnly;
+
+  /// Transfers: empty list.
+  ///
+  /// In uk, this message translates to:
+  /// **'Переказів немає.'**
+  String get linksEmpty;
+
+  /// Operation: it has no links.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не пов’язана з іншими операціями.'**
+  String get linksNone;
+
+  /// Link kind: profit withdrawal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виведення прибутку'**
+  String get linkKindProfitWithdrawal;
+
+  /// Link kind: dividends.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дивіденди'**
+  String get linkKindDividends;
+
+  /// Link kind: salary.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зарплата'**
+  String get linkKindSalary;
+
+  /// Link kind: other.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інше'**
+  String get linkKindOther;
+
+  /// Link status: suggested by the matcher.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропозиція'**
+  String get linkStatusSuggested;
+
+  /// Link status: linked automatically.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пов’язано автоматично'**
+  String get linkStatusAuto;
+
+  /// Link status: confirmed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підтверджено'**
+  String get linkStatusConfirmed;
+
+  /// Link status: rejected.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відхилено'**
+  String get linkStatusRejected;
+
+  /// Link status: broken by the user.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розірвано'**
+  String get linkStatusBroken;
+
+  /// Link type: transfer between own accounts of one profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Переказ між рахунками'**
+  String get linkTypeTransfer;
+
+  /// Link type: transfer between profiles.
+  ///
+  /// In uk, this message translates to:
+  /// **'Між профілями'**
+  String get linkTypeInterProfile;
+
+  /// Link action: confirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підтвердити'**
+  String get linkConfirm;
+
+  /// Link action: reject.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відхилити'**
+  String get linkReject;
+
+  /// Link action: break.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розірвати'**
+  String get linkBreak;
+
+  /// Confirmation before breaking a link.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розірвати зв’язок? Операції повернуться до своїх категорій.'**
+  String get linkBreakConfirm;
+
+  /// Tooltip of the link actions menu.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дії'**
+  String get linkActions;
+
+  /// Title of the dialog linking an operation with another profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Переказ між профілями'**
+  String get linkCreateTitle;
+
+  /// Button: link with an operation of another profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пов’язати з іншим профілем'**
+  String get linkCreate;
+
+  /// Link dialog: the other profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Профіль'**
+  String get linkProfile;
+
+  /// Link dialog: no profile chosen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть профіль'**
+  String get linkProfileRequired;
+
+  /// Link dialog: the other operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Операція'**
+  String get linkOperation;
+
+  /// Link dialog: no operation chosen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть операцію'**
+  String get linkOperationRequired;
+
+  /// Link dialog: kind of the transfer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вид'**
+  String get linkKind;
+
+  /// Link dialog: no kind chosen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть вид'**
+  String get linkKindRequired;
+
+  /// Reconciliation: both service accounts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі рахунки'**
+  String get reconciliationScopeAll;
+
+  /// Reconciliation: the «in transit» service account.
+  ///
+  /// In uk, this message translates to:
+  /// **'В дорозі'**
+  String get reconciliationScopeInTransit;
+
+  /// Reconciliation: the acquiring settlements service account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розрахунки з еквайрингом'**
+  String get reconciliationScopeAcquiring;
+
+  /// Reconciliation: nothing is unreconciled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усе звірено.'**
+  String get reconciliationEmpty;
+
+  /// Reconciliation: age of an unreconciled posting in days.
+  ///
+  /// In uk, this message translates to:
+  /// **'{days, plural, =0{Сьогодні} one{{days} день} few{{days} дні} many{{days} днів} other{{days} дня}}'**
+  String reconciliationAge(int days);
+
+  /// Title of the statement import.
+  ///
+  /// In uk, this message translates to:
+  /// **'Імпорт виписки'**
+  String get importTitle;
+
+  /// Import: the preview is gone (after an hour).
+  ///
+  /// In uk, this message translates to:
+  /// **'Попередній перегляд застарів. Завантажте файл ще раз.'**
+  String get importExpired;
+
+  /// Import: there is no manual account to import into.
+  ///
+  /// In uk, this message translates to:
+  /// **'Імпорт можливий лише на ручний рахунок. Створіть його в «Профілях».'**
+  String get importNoAccounts;
+
+  /// Import: file format field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Формат'**
+  String get importFormat;
+
+  /// Import format: CSV.
+  ///
+  /// In uk, this message translates to:
+  /// **'CSV'**
+  String get importFormatCsv;
+
+  /// Import format: Privat24 XLSX statement.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виписка Приват24 (XLSX)'**
+  String get importFormatPrivat24;
+
+  /// Import: pick a file.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обрати файл'**
+  String get importPick;
+
+  /// Import: no file chosen yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл не обрано'**
+  String get importNoFile;
+
+  /// Import: send the file to the server for a preview.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прочитати'**
+  String get importUpload;
+
+  /// Import preview counts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нових: {newCount} · дублікатів: {duplicate} · з помилками: {invalid}'**
+  String importCounts(int newCount, int duplicate, int invalid);
+
+  /// Import preview: rows title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рядки'**
+  String get importRows;
+
+  /// Import: post the chosen new rows.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Провести {count} операцію} few{Провести {count} операції} many{Провести {count} операцій} other{Провести {count} операції}}'**
+  String importPost(int count);
+
+  /// Import: CSV column mapping title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Стовпці файлу'**
+  String get importMapping;
+
+  /// Import mapping: no column.
+  ///
+  /// In uk, this message translates to:
+  /// **'—'**
+  String get importColumnNone;
+
+  /// Import: read the file again with the changed columns.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прочитати ще раз'**
+  String get importReread;
+
+  /// Import mapping role: date.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дата'**
+  String get importColumnDate;
+
+  /// Import mapping role: signed amount.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума'**
+  String get importColumnAmount;
+
+  /// Import mapping role: outgoing amount.
+  ///
+  /// In uk, this message translates to:
+  /// **'Витрата'**
+  String get importColumnDebit;
+
+  /// Import mapping role: incoming amount.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надходження'**
+  String get importColumnCredit;
+
+  /// Import mapping role: currency.
+  ///
+  /// In uk, this message translates to:
+  /// **'Валюта'**
+  String get importColumnCurrency;
+
+  /// Import mapping role: description.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опис'**
+  String get importColumnDescription;
+
+  /// Import mapping role: counterparty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Контрагент'**
+  String get importColumnCounterparty;
+
+  /// Import mapping role: the bank's operation id.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ідентифікатор банку'**
+  String get importColumnExternalId;
+
+  /// Import row status: new.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нова'**
+  String get importStatusNew;
+
+  /// Import row status: duplicate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дублікат'**
+  String get importStatusDuplicate;
+
+  /// Import row status: invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Помилка'**
+  String get importStatusInvalid;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'немає дати'**
+  String get importReasonDateMissing;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'дата не читається'**
+  String get importReasonDateInvalid;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'немає суми'**
+  String get importReasonAmountMissing;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'сума не читається'**
+  String get importReasonAmountInvalid;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'нульова сума'**
+  String get importReasonAmountZero;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'заповнені і витрата, і надходження'**
+  String get importReasonDebitAndCredit;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'невідома валюта'**
+  String get importReasonCurrencyInvalid;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'валюта не збігається з рахунком'**
+  String get importReasonCurrencyMismatch;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'забагато знаків після коми'**
+  String get importReasonScaleExceeded;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'не вказано стовпці дати чи суми'**
+  String get importReasonMappingIncomplete;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'вже є на рахунку'**
+  String get importReasonAlreadyImported;
+
+  /// Import row reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'повторюється у файлі'**
+  String get importReasonRepeatedInFile;
+
+  /// Import row: its line in the file.
+  ///
+  /// In uk, this message translates to:
+  /// **'рядок {line}'**
+  String importLine(int line);
+
+  /// Import result: operations posted.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Проведено {count} операцію} few{Проведено {count} операції} many{Проведено {count} операцій} other{Проведено {count} операції}}'**
+  String importPosted(int count);
+
+  /// Import result: rows not posted.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропущено дублікатів: {duplicate}, з помилками: {invalid}'**
+  String importSkipped(int duplicate, int invalid);
+
+  /// Import result: go to the operations.
+  ///
+  /// In uk, this message translates to:
+  /// **'До операцій'**
+  String get importToOperations;
 }
 
 class _AppLocalizationsDelegate

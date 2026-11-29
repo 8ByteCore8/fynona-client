@@ -2,16 +2,29 @@
 
 import 'export_archive_format.dart';
 
-/// Machine-readable archive of the user's data: `account`, `settings`, `subscriptions`, `sessions`, `passkeys`, `two_factor`, `audit`.
+/// Machine-readable archive of the user's data: `account`, `settings`,
+/// `subscriptions`, `sessions`, `passkeys`, `two_factor`, `audit`, and
+/// from `format_version` 2 the ledger: `profiles` (each with `regimes`),
+/// `accounts` (money accounts), `operations` (as Transaction shows them,
+/// plus `created_at` and `updated_at`), `categories` (a system category
+/// has `names` per language), `category_rules`, `imports`, `import_rows`
+/// (each with its `import_id`) and `links` (each with `legs`). Amounts
+/// are Money objects with decimal strings; an absent value is `null`.
 class ExportArchive {
   const ExportArchive({
     required this.format,
+
+    /// Layout version of the archive; absent in archives of version 1 (identity data only).
+    this.formatVersion,
     required this.generatedAt,
     this.additionalProperties = const {},
   });
 
   factory ExportArchive.fromJson(Map<String, Object?> json) => ExportArchive(
     format: ExportArchiveFormat.fromJson(json["format"]),
+    formatVersion: json.containsKey("format_version")
+        ? json["format_version"] as int
+        : null,
     generatedAt: DateTime.parse(json["generated_at"] as String).toUtc(),
     additionalProperties: {
       for (final entry in json.entries)
@@ -21,9 +34,16 @@ class ExportArchive {
 
   final ExportArchiveFormat format;
 
+  /// Layout version of the archive; absent in archives of version 1 (identity data only).
+  final int? formatVersion;
+
   final DateTime generatedAt;
 
-  static const _knownKeys = <String>{"format", "generated_at"};
+  static const _knownKeys = <String>{
+    "format",
+    "format_version",
+    "generated_at",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -31,6 +51,7 @@ class ExportArchive {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "format": this.format.toJson(),
+    if (this.formatVersion != null) "format_version": this.formatVersion,
     "generated_at": this.generatedAt.toUtc().toIso8601String(),
   };
 }
