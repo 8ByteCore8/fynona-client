@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.11.0
+  version: 1.12.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -584,6 +584,62 @@ paths:
         '400': {$ref: '#/components/responses/PasskeyInvalid'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/auth/oauth/apple:
+    post:
+      operationId: signInWithApple
+      tags: [auth]
+      summary: Sign in with Apple (SEC-1); not available yet.
+      description: |
+        Reserved for Sign in with Apple: the client sends the identity token
+        or the authorization code it got from Apple. No provider is configured
+        in this version, so the answer is always `501` with code
+        `auth.provider_not_configured`, also when the `sign_in_apple` feature
+        of `GET /v1/meta` is on. Clients offer the button only while that
+        feature is `true`.
+
+        Rate limited like `POST /v1/auth/login`. Takes no `Idempotency-Key`
+        (exempt from API-20, like every `/v1/auth/*` route).
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProviderSignIn'}
+      responses:
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '501': {$ref: '#/components/responses/ProviderNotConfigured'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/auth/oauth/google:
+    post:
+      operationId: signInWithGoogle
+      tags: [auth]
+      summary: Sign in with Google (SEC-1); not available yet.
+      description: |
+        Reserved for Sign in with Google: the client sends the ID token or
+        the authorization code it got from Google. No provider is configured
+        in this version, so the answer is always `501` with code
+        `auth.provider_not_configured`, also when the `sign_in_google`
+        feature of `GET /v1/meta` is on. Clients offer the button only while
+        that feature is `true`.
+
+        Rate limited like `POST /v1/auth/login`. Takes no `Idempotency-Key`
+        (exempt from API-20, like every `/v1/auth/*` route).
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProviderSignIn'}
+      responses:
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '501': {$ref: '#/components/responses/ProviderNotConfigured'}
         default: {$ref: '#/components/responses/Problem'}
   /v1/sessions:
     get:
@@ -2060,12 +2116,17 @@ paths:
     get:
       operationId: listReconciliation
       tags: [links]
-      summary: What is left unreconciled on «В пути» and «Расчёты с эквайрингом», oldest first (DOM-43).
+      summary: What is left unreconciled on «В пути», «Расчёты с эквайрингом» and «Расчёты с другими профилями», oldest first (DOM-43).
       description: |
         One item per posting on these service accounts that no active link
         settles (a posting is settled when its active link's postings on the
-        same account sum to zero). Nothing is hidden: an unmatched leg of a
-        transfer stays here until it is linked. `age_days` counts from the
+        same account sum to zero; on «Расчёты с другими профилями» when it is
+        in an active link between profiles). Nothing is hidden: an unmatched
+        leg of a transfer stays here until it is linked. When a profile is
+        deleted, each link between it and another profile of the user is
+        broken with reason `counterpart_deleted`; the surviving leg is listed
+        here with that reason until it is linked again or recategorised.
+        `age_days` counts from the
         operation's local date to today in the profile's time zone. A cursor
         this server did not issue is `400`.
       security:
@@ -2074,7 +2135,7 @@ paths:
         - name: scope
           in: query
           required: false
-          description: Only this service account; both when absent.
+          description: Only this service account; all of them when absent.
           schema: {$ref: '#/components/schemas/ReconciliationScope'}
         - name: profile_id
           in: query
@@ -2454,6 +2515,13 @@ components:
       content:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}
+    ProviderNotConfigured:
+      description: The sign-in provider is not configured on this server (code `auth.provider_not_configured`).
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
     TooManyRequests:
       description: Rate limit exceeded (code `rate_limited`, API-24).
       headers:
@@ -2701,6 +2769,14 @@ components:
       additionalProperties: false
       properties:
         email: {$ref: '#/components/schemas/Email'}
+    ProviderSignIn:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      description: What the client got from the provider's sign-in; at least one of the two.
+      properties:
+        id_token: {type: string, minLength: 1, maxLength: 8192, description: The identity (ID) token issued by the provider.}
+        authorization_code: {type: string, minLength: 1, maxLength: 2048, description: The authorization code issued by the provider.}
     PasswordResetConfirm:
       type: object
       required: [token, password]
@@ -3031,7 +3107,10 @@ components:
         environment: {$ref: '#/components/schemas/Environment'}
         features:
           type: object
-          description: Feature flags by name; unknown flags must be ignored.
+          description: |
+            Feature flags by name; unknown flags must be ignored.
+            `sign_in_apple` and `sign_in_google` are always present, `false`
+            unless the server turns them on.
           additionalProperties: {type: boolean}
         update_url:
           type: string
@@ -3562,6 +3641,9 @@ components:
         type: {$ref: '#/components/schemas/LinkType'}
         kind: {$ref: '#/components/schemas/LinkKind'}
         status: {$ref: '#/components/schemas/LinkStatus'}
+        reason:
+          allOf: [{$ref: '#/components/schemas/LinkReason'}]
+          description: Set only on a `broken` link the server broke.
         origin:
           type: string
           enum: [auto, user]
@@ -3594,10 +3676,14 @@ components:
           type: array
           items: {$ref: '#/components/schemas/Link'}
         next_cursor: {type: string, description: Absent on the last page (API-31).}
+    LinkReason:
+      type: string
+      enum: [counterpart_deleted]
+      description: Why the server, not the user, broke a link. `counterpart_deleted` is a link between profiles whose other leg went with its deleted profile; the surviving leg stays on «Расчёты с другими профилями» until it is linked again or recategorised.
     ReconciliationScope:
       type: string
-      enum: [in_transit, acquiring]
-      description: '`in_transit` is «В пути», `acquiring` is «Расчёты с эквайрингом» (DOM-13).'
+      enum: [in_transit, acquiring, inter_profile]
+      description: '`in_transit` is «В пути», `acquiring` is «Расчёты с эквайрингом», `inter_profile` is «Расчёты с другими профилями» (DOM-13).'
     Unreconciled:
       type: object
       required: [posting_id, operation_id, profile_id, account_id, scope, amount, occurred_at, local_date, age_days]
@@ -3613,6 +3699,9 @@ components:
         occurred_at: {type: string, format: date-time}
         local_date: {type: string, format: date}
         age_days: {type: integer, description: Days from the local date to today in the profile's time zone.}
+        reason:
+          allOf: [{$ref: '#/components/schemas/LinkReason'}]
+          description: Why the posting is left here, when the server broke its link; absent otherwise.
     ReconciliationList:
       type: object
       required: [items]

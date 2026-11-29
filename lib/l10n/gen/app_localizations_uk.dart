@@ -141,6 +141,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authPasskeySignIn => 'Увійти з ключем доступу';
 
   @override
+  String get authAppleSignIn => 'Увійти через Apple';
+
+  @override
+  String get authGoogleSignIn => 'Увійти через Google';
+
+  @override
+  String get authSoon => 'Скоро';
+
+  @override
   String get authPasskeyFailed => 'Не вдалося увійти з ключем доступу';
 
   @override
@@ -1121,6 +1130,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get reconciliationScopeAcquiring => 'Розрахунки з еквайрингом';
+
+  @override
+  String get reconciliationScopeInterProfile => 'Розрахунки з іншими профілями';
 
   @override
   String get reconciliationEmpty => 'Усе звірено.';

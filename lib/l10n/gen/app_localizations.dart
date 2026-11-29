@@ -358,6 +358,24 @@ abstract class AppLocalizations {
   /// **'Увійти з ключем доступу'**
   String get authPasskeySignIn;
 
+  /// Button: sign in with Apple; disabled with authSoon while the server has it off.
+  ///
+  /// In uk, this message translates to:
+  /// **'Увійти через Apple'**
+  String get authAppleSignIn;
+
+  /// Button: sign in with Google; disabled with authSoon while the server has it off.
+  ///
+  /// In uk, this message translates to:
+  /// **'Увійти через Google'**
+  String get authGoogleSignIn;
+
+  /// Hint on a sign-in button that is not available yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скоро'**
+  String get authSoon;
+
   /// Error: the passkey sign-in was cancelled or refused.
   ///
   /// In uk, this message translates to:
@@ -2103,6 +2121,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Розрахунки з еквайрингом'**
   String get reconciliationScopeAcquiring;
+
+  /// Reconciliation: the service account of transfers between profiles (DOM-42).
+  ///
+  /// In uk, this message translates to:
+  /// **'Розрахунки з іншими профілями'**
+  String get reconciliationScopeInterProfile;
 
   /// Reconciliation: nothing is unreconciled.
   ///

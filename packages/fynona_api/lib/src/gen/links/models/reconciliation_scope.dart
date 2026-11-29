@@ -2,7 +2,8 @@
 
 enum ReconciliationScopeValue {
   inTransit("in_transit"),
-  acquiring("acquiring");
+  acquiring("acquiring"),
+  interProfile("inter_profile");
 
   const ReconciliationScopeValue(this.value);
   final String value;
@@ -15,6 +16,9 @@ sealed class ReconciliationScope {
   );
   static const acquiring = ReconciliationScopeKnown(
     ReconciliationScopeValue.acquiring,
+  );
+  static const interProfile = ReconciliationScopeKnown(
+    ReconciliationScopeValue.interProfile,
   );
   factory ReconciliationScope.fromJson(Object? json) {
     if (!(json is String)) {

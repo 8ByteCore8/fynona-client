@@ -178,6 +178,18 @@
   "@authPasskeySignIn": {
     "description": "Button: sign in with a passkey (web)."
   },
+  "authAppleSignIn": "Увійти через Apple",
+  "@authAppleSignIn": {
+    "description": "Button: sign in with Apple; disabled with authSoon while the server has it off."
+  },
+  "authGoogleSignIn": "Увійти через Google",
+  "@authGoogleSignIn": {
+    "description": "Button: sign in with Google; disabled with authSoon while the server has it off."
+  },
+  "authSoon": "Скоро",
+  "@authSoon": {
+    "description": "Hint on a sign-in button that is not available yet."
+  },
   "authPasskeyFailed": "Не вдалося увійти з ключем доступу",
   "@authPasskeyFailed": {
     "description": "Error: the passkey sign-in was cancelled or refused."
@@ -1545,6 +1557,10 @@
   "reconciliationScopeAcquiring": "Розрахунки з еквайрингом",
   "@reconciliationScopeAcquiring": {
     "description": "Reconciliation: the acquiring settlements service account."
+  },
+  "reconciliationScopeInterProfile": "Розрахунки з іншими профілями",
+  "@reconciliationScopeInterProfile": {
+    "description": "Reconciliation: the service account of transfers between profiles (DOM-42)."
   },
   "reconciliationEmpty": "Усе звірено.",
   "@reconciliationEmpty": {

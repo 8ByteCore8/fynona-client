@@ -18,7 +18,8 @@ const mfaCodeKey = ValueKey('mfa-code');
 const mfaToggleKey = ValueKey('mfa-toggle');
 const mfaSubmitKey = ValueKey('mfa-submit');
 
-/// Sign in with email and password, or with a passkey on web (SEC-1, SEC-3).
+/// Sign in with email and password, or with a passkey on web (SEC-1, SEC-3);
+/// Apple and Google follow as stubs until the server turns them on.
 /// The router leaves this screen once the session is open.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -142,6 +143,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
               label: Text(l.authPasskeySignIn),
             ),
           ),
+        IdentityProviderButtons(busy: busy),
         const SizedBox(height: FynonaTokens.space16),
         TextButton(
           onPressed: () => context.go(forgotPasswordPath),

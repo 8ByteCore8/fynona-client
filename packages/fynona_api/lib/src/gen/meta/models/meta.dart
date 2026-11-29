@@ -20,6 +20,8 @@ class Meta {
     required this.environment,
 
     /// Feature flags by name; unknown flags must be ignored.
+    /// `sign_in_apple` and `sign_in_google` are always present, `false`
+    /// unless the server turns them on.
     required this.features,
 
     /// Where to get a supported client.
@@ -59,6 +61,8 @@ class Meta {
   final Environment environment;
 
   /// Feature flags by name; unknown flags must be ignored.
+  /// `sign_in_apple` and `sign_in_google` are always present, `false`
+  /// unless the server turns them on.
   final Map<String, bool> features;
 
   /// Where to get a supported client.
