@@ -20,7 +20,7 @@ final class BrokenRefreshTokenStore implements RefreshTokenStore {
 
 /// A fake Fynona server for the auth flows: one account
 /// `user@example.com` / `right-password`, TOTP code `123456`, recovery code
-/// `ABCD-EFGH`, link token `good`.
+/// `ABCD-EFGH`, link token `good`; [unverifiedEmail] cannot sign in yet.
 final class FakeAuthServer {
   FakeAuthServer({this.totp = false, this.validRefresh = 'r0'});
 
@@ -32,6 +32,12 @@ final class FakeAuthServer {
 
   /// The access token the server still accepts.
   String? validAccess;
+
+  /// When set, a verification resend answers `429` with this `Retry-After`.
+  int? resendRetryAfter;
+
+  /// An account whose right password is refused until the email is confirmed.
+  static const unverifiedEmail = 'unverified@example.com';
 
   final requests = <RequestOptions>[];
 
@@ -82,6 +88,10 @@ final class FakeAuthServer {
     final body = o.method == 'GET' ? const <String, Object?>{} : bodyOf(o);
     switch (o.path) {
       case '/v1/auth/login':
+        if (body['email'] == unverifiedEmail &&
+            body['password'] == 'right-password') {
+          return problem(403, 'auth.email_unverified')(o);
+        }
         if (body['email'] != 'user@example.com' ||
             body['password'] != 'right-password') {
           return problem(401, 'auth.invalid_credentials')(o);
@@ -109,6 +119,12 @@ final class FakeAuthServer {
         return empty(204);
       case '/v1/auth/register' || '/v1/auth/password/reset':
         return empty(202);
+      case '/v1/auth/email/verify/resend':
+        final wait = resendRetryAfter;
+        if (wait == null) return empty(202);
+        final limited = problem(429, 'rate_limited')(o);
+        limited.headers['retry-after'] = ['$wait'];
+        return limited;
       case '/v1/auth/email/verify' || '/v1/auth/password/reset/confirm':
         return body['token'] == 'good'
             ? empty(204)

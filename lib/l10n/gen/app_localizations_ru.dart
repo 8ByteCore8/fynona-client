@@ -183,7 +183,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authVerifyPendingHint =>
-      'Письма нет? Проверьте входящие и папку «Спам» или вернитесь и зарегистрируйтесь ещё раз.';
+      'Письма нет? Проверьте входящие и папку «Спам» или отправьте письмо ещё раз.';
+
+  @override
+  String get authResendAction => 'Отправить письмо ещё раз';
+
+  @override
+  String authResendCountdown(int seconds) {
+    return 'Отправить ещё раз можно через $seconds с';
+  }
+
+  @override
+  String get authResendSent =>
+      'Если этот адрес ещё нужно подтвердить, мы отправили на него новое письмо. Прежние ссылки больше не действуют.';
 
   @override
   String get authSignUpAgain => 'Зарегистрироваться ещё раз';

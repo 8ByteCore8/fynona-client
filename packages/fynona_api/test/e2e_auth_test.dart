@@ -42,6 +42,67 @@ void main() {
     throw StateError('no verification link for the new account in the log');
   }
 
+  test(
+    'register → resend → the newest link verifies, the old one is refused',
+    () async {
+      final transport = ApiTransport(
+        baseUrl: baseUrl,
+        clientVersion: '0.1.0',
+        platform: 'linux',
+      );
+      addTearDown(transport.close);
+      final email =
+          'e2e-resend-${DateTime.now().microsecondsSinceEpoch}@example.com';
+      final address = VerificationResendRequest(email: Email(email));
+
+      await transport.call(
+        (api) => api.auth.registerAccount(
+          body: RegisterRequest(
+            email: Email(email),
+            password: const NewPassword('e2e-password-1'),
+          ),
+        ),
+      );
+      final first = await verificationToken(email);
+
+      await transport.call(
+        (api) => api.auth.resendVerificationEmail(body: address),
+      );
+      var second = first;
+      for (var attempt = 0; attempt < 50 && second == first; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        second = await verificationToken(email);
+      }
+      expect(second, isNot(first), reason: 'no new verification mail');
+
+      await expectLater(
+        transport.call(
+          (api) => api.auth.resendVerificationEmail(body: address),
+        ),
+        throwsA(
+          isA<ApiProblemException>()
+              .having((e) => e.status, 'status', 429)
+              .having((e) => e.retryAfter, 'retryAfter', isNotNull),
+        ),
+      );
+
+      await transport.call(
+        (api) => api.auth.verifyEmail(body: LinkTokenRequest(token: second)),
+      );
+      await expectLater(
+        transport.call(
+          (api) => api.auth.verifyEmail(body: LinkTokenRequest(token: first)),
+        ),
+        throwsA(
+          isA<ApiProblemException>()
+              .having((e) => e.status, 'status', 400)
+              .having((e) => e.code, 'code', 'auth.link_invalid'),
+        ),
+      );
+    },
+    skip: skip,
+  );
+
   test('register → verify → sign in → /v1/me → refresh → sign out', () async {
     final transport = ApiTransport(
       baseUrl: baseUrl,

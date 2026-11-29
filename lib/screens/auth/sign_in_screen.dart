@@ -8,6 +8,7 @@ import '../../auth/auth.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shell/router.dart';
 import 'auth_widgets.dart';
+import 'resend_verification.dart';
 
 const signInEmailKey = ValueKey('sign-in-email');
 const signInPasswordKey = ValueKey('sign-in-password');
@@ -121,6 +122,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
                 : authErrorText(l, error),
             error: true,
           ),
+        if (error case ApiProblemException(code: 'auth.email_unverified'))
+          ResendVerification(email: () => _email.text.trim()),
         AuthSubmitButton(
           key: signInSubmitKey,
           label: l.authSignInAction,

@@ -181,7 +181,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authVerifyPendingHint =>
-      'No email? Check your inbox and spam folder, or go back and sign up again.';
+      'No email? Check your inbox and spam folder, or send the email again.';
+
+  @override
+  String get authResendAction => 'Send the email again';
+
+  @override
+  String authResendCountdown(int seconds) {
+    return 'You can send it again in $seconds s';
+  }
+
+  @override
+  String get authResendSent =>
+      'If this address still needs confirming, we have sent a new email to it. Earlier links no longer work.';
 
   @override
   String get authSignUpAgain => 'Sign up again';

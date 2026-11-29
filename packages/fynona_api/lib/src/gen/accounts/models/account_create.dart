@@ -5,7 +5,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import 'account_kind.dart';
 import 'iban.dart';
 
-abstract final class _Scalar242 {
+abstract final class _Scalar244 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches3(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -51,7 +51,7 @@ class AccountCreate {
       name: json["name"] as String,
       iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
       openingBalance: json.containsKey("opening_balance")
-          ? _Scalar242.read(json["opening_balance"])
+          ? _Scalar244.read(json["opening_balance"])
           : null,
     );
   }
@@ -90,7 +90,7 @@ class AccountCreate {
     if (this.openingBalance != null)
       "opening_balance": switch (this.openingBalance) {
         null => null,
-        final item => _Scalar242.write(item),
+        final item => _Scalar244.write(item),
       },
   };
 }
