@@ -11,6 +11,7 @@ import '../screens/auth/password_screens.dart';
 import '../screens/auth/sign_in_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
 import '../screens/categories/categories_screen.dart';
+import '../screens/connections/connections_screen.dart';
 import '../screens/imports/import_screen.dart';
 import '../screens/links/reconciliation_screen.dart';
 import '../screens/links/transfers_screen.dart';
@@ -39,6 +40,11 @@ String profilePath(String id) => '$profilesPath/${Uri.encodeComponent(id)}';
 const categoriesPath = '$morePath/categories';
 const transfersPath = '$morePath/transfers';
 const reconciliationPath = '$morePath/reconciliation';
+const connectionsPath = '$morePath/connections';
+
+/// One connection on its own screen (compact windows; CLI-13).
+String connectionPath(String id) =>
+    '$connectionsPath/${Uri.encodeComponent(id)}';
 
 /// The statement import (DOM-16).
 const importPath = '$operationsPath/import';
@@ -194,6 +200,17 @@ GoRouter buildRouter({
                 GoRoute(
                   path: 'reconciliation',
                   builder: (context, state) => const ReconciliationScreen(),
+                ),
+                GoRoute(
+                  path: 'connections',
+                  builder: (context, state) => const ConnectionsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) =>
+                          ConnectionScreen(id: state.pathParameters['id']!),
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'profiles',

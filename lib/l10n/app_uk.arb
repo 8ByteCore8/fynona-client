@@ -1776,5 +1776,235 @@
   "importToOperations": "До операцій",
   "@importToOperations": {
     "description": "Import result: go to the operations."
+  },
+  "connectionsAdd": "Підключити банк",
+  "@connectionsAdd": {
+    "description": "Connections: entry that starts a new connection."
+  },
+  "connectionsEmpty": "Підключень ще немає.",
+  "@connectionsEmpty": {
+    "description": "Connections: the list is empty."
+  },
+  "connectionsSelectHint": "Оберіть підключення ліворуч.",
+  "@connectionsSelectHint": {
+    "description": "Connections, wide window: nothing chosen in the list yet."
+  },
+  "connectionsCatalogTitle": "Оберіть провайдера",
+  "@connectionsCatalogTitle": {
+    "description": "Connections: title of the connector catalog."
+  },
+  "connectionsCatalogEmpty": "Сервер поки не пропонує провайдерів.",
+  "@connectionsCatalogEmpty": {
+    "description": "Connections: the connector catalog is empty."
+  },
+  "connectTitle": "Підключення: {name}",
+  "@connectTitle": {
+    "description": "Connect form title with the provider name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectToken": "Токен",
+  "@connectToken": {
+    "description": "Connect form: the secret token field."
+  },
+  "connectRequestId": "Ідентифікатор запиту",
+  "@connectRequestId": {
+    "description": "Connect form: the request id field next to the token."
+  },
+  "connectAddress": "Публічна адреса",
+  "@connectAddress": {
+    "description": "Connect form: the public address field."
+  },
+  "connectFieldRequired": "Заповніть поле",
+  "@connectFieldRequired": {
+    "description": "Connect form: an empty required field."
+  },
+  "connectHintToken": "Створіть токен доступу в кабінеті провайдера й вставте його сюди. Він зберігається лише зашифрованим на сервері.",
+  "@connectHintToken": {
+    "description": "Connect form instruction for a token."
+  },
+  "connectHintTokenRequestId": "Вставте токен та ідентифікатор запиту з кабінету провайдера. Вони зберігаються лише зашифрованими на сервері.",
+  "@connectHintTokenRequestId": {
+    "description": "Connect form instruction for a token with a request id."
+  },
+  "connectHintAddress": "Вставте публічну адресу гаманця: вона дає змогу лише читати дані.",
+  "@connectHintAddress": {
+    "description": "Connect form instruction for a public address."
+  },
+  "connectKindUnsupported": "Ця версія застосунку не вміє підключати такого провайдера. Оновіть застосунок.",
+  "@connectKindUnsupported": {
+    "description": "Connect form: the connector needs credentials this build does not know."
+  },
+  "connectSubmit": "Підключити",
+  "@connectSubmit": {
+    "description": "Connect form: submit button."
+  },
+  "connectionMark": "підключено",
+  "@connectionMark": {
+    "description": "Mark of a money account that belongs to a connection."
+  },
+  "assignTitle": "Рахунки підключення",
+  "@assignTitle": {
+    "description": "Title of the discovered accounts of a connection."
+  },
+  "assignHint": "Оберіть для кожного рахунку профіль або не додавайте його.",
+  "@assignHint": {
+    "description": "Account assignment: what to do."
+  },
+  "assignIgnore": "Не додавати",
+  "@assignIgnore": {
+    "description": "Account assignment: ignore this account."
+  },
+  "assignProfileFor": "Профіль для «{name}»",
+  "@assignProfileFor": {
+    "description": "Account assignment: the profile field of one account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assignNone": "Провайдер не знайшов рахунків.",
+  "@assignNone": {
+    "description": "Account assignment: no accounts were discovered."
+  },
+  "assignEdit": "Рахунки",
+  "@assignEdit": {
+    "description": "Connection detail: open the account assignment."
+  },
+  "connectionStatusActive": "Працює",
+  "@connectionStatusActive": {
+    "description": "Connection status active."
+  },
+  "connectionStatusActiveHint": "Операції надходять автоматично.",
+  "@connectionStatusActiveHint": {
+    "description": "Connection status active: explanation."
+  },
+  "connectionStatusNeedsReauth": "Потрібен повторний вхід",
+  "@connectionStatusNeedsReauth": {
+    "description": "Connection status needs_reauth."
+  },
+  "connectionStatusNeedsReauthHint": "Провайдер відхилив дані входу. Синхронізацію зупинено, доки ви не підключитеся знову.",
+  "@connectionStatusNeedsReauthHint": {
+    "description": "Connection status needs_reauth: explanation."
+  },
+  "connectionStatusRateLimited": "Провайдер просить зачекати",
+  "@connectionStatusRateLimited": {
+    "description": "Connection status rate_limited."
+  },
+  "connectionStatusRateLimitedHint": "Наступна синхронізація почнеться, щойно провайдер дозволить.",
+  "@connectionStatusRateLimitedHint": {
+    "description": "Connection status rate_limited: explanation."
+  },
+  "connectionStatusError": "Помилка синхронізації",
+  "@connectionStatusError": {
+    "description": "Connection status error."
+  },
+  "connectionStatusErrorHint": "Остання синхронізація не вдалася. Спробуйте синхронізувати ще раз.",
+  "@connectionStatusErrorHint": {
+    "description": "Connection status error: explanation."
+  },
+  "connectionStatusDisabled": "Вимкнено",
+  "@connectionStatusDisabled": {
+    "description": "Connection status disabled."
+  },
+  "connectionStatusDisabledHint": "Підключення вимкнено, операції не надходять.",
+  "@connectionStatusDisabledHint": {
+    "description": "Connection status disabled: explanation."
+  },
+  "connectionStatusUnknownHint": "Цей стан незнайомий цій версії застосунку.",
+  "@connectionStatusUnknownHint": {
+    "description": "Connection status this build does not know: explanation."
+  },
+  "connectionReauth": "Ввести дані знову",
+  "@connectionReauth": {
+    "description": "Connection needs_reauth: connect again."
+  },
+  "connectionSync": "Синхронізувати",
+  "@connectionSync": {
+    "description": "Connection: start a sync now."
+  },
+  "connectionLastSync": "Остання синхронізація: {when}",
+  "@connectionLastSync": {
+    "description": "Connection: end of the last successful sync.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionNextSync": "Наступна синхронізація: {when}",
+  "@connectionNextSync": {
+    "description": "Connection: when the queued sync starts.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionNeverSynced": "Ще не синхронізовано",
+  "@connectionNeverSynced": {
+    "description": "Connection: no successful sync yet."
+  },
+  "syncQueued": "Синхронізація в черзі…",
+  "@syncQueued": {
+    "description": "Sync run state queued."
+  },
+  "syncRunning": "Синхронізація триває…",
+  "@syncRunning": {
+    "description": "Sync run state running."
+  },
+  "syncSucceeded": "Синхронізовано. Нових операцій: {posted}, уже були: {duplicates}",
+  "@syncSucceeded": {
+    "description": "Sync run state succeeded with its counters.",
+    "placeholders": {
+      "posted": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailed": "Синхронізація не вдалася ({code})",
+  "@syncFailed": {
+    "description": "Sync run state failed with its error code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionDeleteTitle": "Видалити підключення «{name}»?",
+  "@connectionDeleteTitle": {
+    "description": "Connection delete dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionDeleteQuestion": "Що зробити із завантаженими операціями?",
+  "@connectionDeleteQuestion": {
+    "description": "Connection delete dialog: the question."
+  },
+  "connectionDeleteKeep": "Залишити як архів",
+  "@connectionDeleteKeep": {
+    "description": "Connection delete: keep the accounts and operations archived."
+  },
+  "connectionDeleteKeepHint": "Рахунки й операції залишаться в архіві лише для читання.",
+  "@connectionDeleteKeepHint": {
+    "description": "Connection delete: what keeping means."
+  },
+  "connectionDeleteAll": "Видалити разом",
+  "@connectionDeleteAll": {
+    "description": "Connection delete: delete the accounts and operations too."
+  },
+  "connectionDeleteAllHint": "Рахунки підключення та всі їхні операції буде видалено.",
+  "@connectionDeleteAllHint": {
+    "description": "Connection delete: what deleting together means."
   }
 }

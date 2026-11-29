@@ -555,6 +555,8 @@ class _Accounts extends ConsumerWidget {
                             Text(
                               [
                                 kindLabel(l, a.kind),
+                                if (a.source == AccountSource.connection)
+                                  l.connectionMark,
                                 if (a.archived) l.commonArchived,
                               ].join(' · '),
                             ),

@@ -1293,4 +1293,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importToOperations => 'To operations';
+
+  @override
+  String get connectionsAdd => 'Connect a bank';
+
+  @override
+  String get connectionsEmpty => 'No connections yet.';
+
+  @override
+  String get connectionsSelectHint => 'Choose a connection on the left.';
+
+  @override
+  String get connectionsCatalogTitle => 'Choose a provider';
+
+  @override
+  String get connectionsCatalogEmpty => 'The server offers no providers yet.';
+
+  @override
+  String connectTitle(String name) {
+    return 'Connect $name';
+  }
+
+  @override
+  String get connectToken => 'Token';
+
+  @override
+  String get connectRequestId => 'Request ID';
+
+  @override
+  String get connectAddress => 'Public address';
+
+  @override
+  String get connectFieldRequired => 'Fill in this field';
+
+  @override
+  String get connectHintToken =>
+      'Create an access token in the provider\'s account and paste it here. It is stored only encrypted on the server.';
+
+  @override
+  String get connectHintTokenRequestId =>
+      'Paste the token and the request ID from the provider\'s account. They are stored only encrypted on the server.';
+
+  @override
+  String get connectHintAddress =>
+      'Paste the wallet\'s public address: it only allows reading data.';
+
+  @override
+  String get connectKindUnsupported =>
+      'This app version cannot connect this provider. Update the app.';
+
+  @override
+  String get connectSubmit => 'Connect';
+
+  @override
+  String get connectionMark => 'connected';
+
+  @override
+  String get assignTitle => 'Connection accounts';
+
+  @override
+  String get assignHint => 'Choose a profile for each account or leave it out.';
+
+  @override
+  String get assignIgnore => 'Leave out';
+
+  @override
+  String assignProfileFor(String name) {
+    return 'Profile for “$name”';
+  }
+
+  @override
+  String get assignNone => 'The provider found no accounts.';
+
+  @override
+  String get assignEdit => 'Accounts';
+
+  @override
+  String get connectionStatusActive => 'Working';
+
+  @override
+  String get connectionStatusActiveHint => 'Operations arrive automatically.';
+
+  @override
+  String get connectionStatusNeedsReauth => 'Sign-in needed again';
+
+  @override
+  String get connectionStatusNeedsReauthHint =>
+      'The provider refused the credentials. Syncing has stopped until you connect again.';
+
+  @override
+  String get connectionStatusRateLimited => 'The provider asks to wait';
+
+  @override
+  String get connectionStatusRateLimitedHint =>
+      'The next sync starts as soon as the provider allows it.';
+
+  @override
+  String get connectionStatusError => 'Sync error';
+
+  @override
+  String get connectionStatusErrorHint =>
+      'The last sync failed. Try syncing again.';
+
+  @override
+  String get connectionStatusDisabled => 'Disabled';
+
+  @override
+  String get connectionStatusDisabledHint =>
+      'The connection is disabled; no operations arrive.';
+
+  @override
+  String get connectionStatusUnknownHint =>
+      'This app version does not know this state.';
+
+  @override
+  String get connectionReauth => 'Enter credentials again';
+
+  @override
+  String get connectionSync => 'Sync';
+
+  @override
+  String connectionLastSync(String when) {
+    return 'Last sync: $when';
+  }
+
+  @override
+  String connectionNextSync(String when) {
+    return 'Next sync: $when';
+  }
+
+  @override
+  String get connectionNeverSynced => 'Not synced yet';
+
+  @override
+  String get syncQueued => 'Sync queued…';
+
+  @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String syncSucceeded(int posted, int duplicates) {
+    return 'Synced. New operations: $posted, already there: $duplicates';
+  }
+
+  @override
+  String syncFailed(String code) {
+    return 'Sync failed ($code)';
+  }
+
+  @override
+  String connectionDeleteTitle(String name) {
+    return 'Delete the connection “$name”?';
+  }
+
+  @override
+  String get connectionDeleteQuestion =>
+      'What should happen to the loaded operations?';
+
+  @override
+  String get connectionDeleteKeep => 'Keep as archive';
+
+  @override
+  String get connectionDeleteKeepHint =>
+      'The accounts and operations stay archived, read-only.';
+
+  @override
+  String get connectionDeleteAll => 'Delete together';
+
+  @override
+  String get connectionDeleteAllHint =>
+      'The connection\'s accounts and all their operations are deleted.';
 }

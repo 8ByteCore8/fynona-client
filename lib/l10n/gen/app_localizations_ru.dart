@@ -1304,4 +1304,176 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importToOperations => 'К операциям';
+
+  @override
+  String get connectionsAdd => 'Подключить банк';
+
+  @override
+  String get connectionsEmpty => 'Подключений пока нет.';
+
+  @override
+  String get connectionsSelectHint => 'Выберите подключение слева.';
+
+  @override
+  String get connectionsCatalogTitle => 'Выберите провайдера';
+
+  @override
+  String get connectionsCatalogEmpty =>
+      'Сервер пока не предлагает провайдеров.';
+
+  @override
+  String connectTitle(String name) {
+    return 'Подключение: $name';
+  }
+
+  @override
+  String get connectToken => 'Токен';
+
+  @override
+  String get connectRequestId => 'Идентификатор запроса';
+
+  @override
+  String get connectAddress => 'Публичный адрес';
+
+  @override
+  String get connectFieldRequired => 'Заполните поле';
+
+  @override
+  String get connectHintToken =>
+      'Создайте токен доступа в кабинете провайдера и вставьте его сюда. Он хранится только зашифрованным на сервере.';
+
+  @override
+  String get connectHintTokenRequestId =>
+      'Вставьте токен и идентификатор запроса из кабинета провайдера. Они хранятся только зашифрованными на сервере.';
+
+  @override
+  String get connectHintAddress =>
+      'Вставьте публичный адрес кошелька: он позволяет только читать данные.';
+
+  @override
+  String get connectKindUnsupported =>
+      'Эта версия приложения не умеет подключать такого провайдера. Обновите приложение.';
+
+  @override
+  String get connectSubmit => 'Подключить';
+
+  @override
+  String get connectionMark => 'подключено';
+
+  @override
+  String get assignTitle => 'Счета подключения';
+
+  @override
+  String get assignHint =>
+      'Выберите для каждого счёта профиль или не добавляйте его.';
+
+  @override
+  String get assignIgnore => 'Не добавлять';
+
+  @override
+  String assignProfileFor(String name) {
+    return 'Профиль для «$name»';
+  }
+
+  @override
+  String get assignNone => 'Провайдер не нашёл счетов.';
+
+  @override
+  String get assignEdit => 'Счета';
+
+  @override
+  String get connectionStatusActive => 'Работает';
+
+  @override
+  String get connectionStatusActiveHint => 'Операции поступают автоматически.';
+
+  @override
+  String get connectionStatusNeedsReauth => 'Нужен повторный вход';
+
+  @override
+  String get connectionStatusNeedsReauthHint =>
+      'Провайдер отклонил данные входа. Синхронизация остановлена, пока вы не подключитесь снова.';
+
+  @override
+  String get connectionStatusRateLimited => 'Провайдер просит подождать';
+
+  @override
+  String get connectionStatusRateLimitedHint =>
+      'Следующая синхронизация начнётся, как только провайдер позволит.';
+
+  @override
+  String get connectionStatusError => 'Ошибка синхронизации';
+
+  @override
+  String get connectionStatusErrorHint =>
+      'Последняя синхронизация не удалась. Попробуйте синхронизировать ещё раз.';
+
+  @override
+  String get connectionStatusDisabled => 'Отключено';
+
+  @override
+  String get connectionStatusDisabledHint =>
+      'Подключение отключено, операции не поступают.';
+
+  @override
+  String get connectionStatusUnknownHint =>
+      'Это состояние незнакомо этой версии приложения.';
+
+  @override
+  String get connectionReauth => 'Ввести данные снова';
+
+  @override
+  String get connectionSync => 'Синхронизировать';
+
+  @override
+  String connectionLastSync(String when) {
+    return 'Последняя синхронизация: $when';
+  }
+
+  @override
+  String connectionNextSync(String when) {
+    return 'Следующая синхронизация: $when';
+  }
+
+  @override
+  String get connectionNeverSynced => 'Ещё не синхронизировано';
+
+  @override
+  String get syncQueued => 'Синхронизация в очереди…';
+
+  @override
+  String get syncRunning => 'Синхронизация идёт…';
+
+  @override
+  String syncSucceeded(int posted, int duplicates) {
+    return 'Синхронизировано. Новых операций: $posted, уже были: $duplicates';
+  }
+
+  @override
+  String syncFailed(String code) {
+    return 'Синхронизация не удалась ($code)';
+  }
+
+  @override
+  String connectionDeleteTitle(String name) {
+    return 'Удалить подключение «$name»?';
+  }
+
+  @override
+  String get connectionDeleteQuestion =>
+      'Что сделать с загруженными операциями?';
+
+  @override
+  String get connectionDeleteKeep => 'Оставить как архив';
+
+  @override
+  String get connectionDeleteKeepHint =>
+      'Счета и операции останутся в архиве только для чтения.';
+
+  @override
+  String get connectionDeleteAll => 'Удалить вместе';
+
+  @override
+  String get connectionDeleteAllHint =>
+      'Счета подключения и все их операции будут удалены.';
 }

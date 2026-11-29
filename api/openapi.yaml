@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.12.0
+  version: 1.13.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -64,6 +64,8 @@ tags:
     description: Category trees of the profiles and the user's category rules (DOM-30...DOM-32).
   - name: links
     description: Links between operations (transfers between own accounts and between profiles) and what is left unreconciled (DOM-40...DOM-44).
+  - name: connections
+    description: Connector catalog, connections with encrypted credentials, account assignment and sync runs (DOM-20...DOM-23, INT-1...INT-15).
   - name: rates
     description: Exchange rates from the residency's rate provider (DOM-60...DOM-62, INT-1).
   - name: analytics
@@ -2165,6 +2167,271 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
+  /v1/connectors:
+    get:
+      operationId: listConnectors
+      tags: [connections]
+      summary: The catalog of connectors this server runs (INT-1, INT-2).
+      description: Local and sandbox servers also list `fake`, a made-up bank on synthetic data (INT-22).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: Every connector, by id.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConnectorList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/connections:
+    get:
+      operationId: listConnections
+      tags: [connections]
+      summary: The caller's connections, oldest first; never their credentials (SEC-32).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The connections; always one page.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConnectionList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createConnection
+      tags: [connections]
+      summary: Connect a connector with the caller's credentials (DOM-21, SEC-30).
+      description: |
+        The provider checks the credentials and lists its accounts first;
+        refused credentials are `422` `connection.credentials_invalid`, a
+        provider that does not answer or rate-limits is `503`
+        `connection.provider_unavailable`. The credentials are stored
+        encrypted and never returned. The discovered accounts wait for
+        assignment (`/v1/connections/{id}/accounts`) and the first sync is
+        queued. One beyond `connections.max`, or a business connector without
+        `connectors.business`, is `402` (MON-4); an unknown connector is
+        `422`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConnectionCreate'}
+      responses:
+        '201':
+          description: Connected.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Connection'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '402': {$ref: '#/components/responses/EntitlementExceeded'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/ProviderUnavailable'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/connections/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getConnection
+      tags: [connections]
+      summary: One of the caller's connections with its status (INT-14).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The connection.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Connection'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: deleteConnection
+      tags: [connections]
+      summary: Delete a connection; its credentials are revoked and deleted (DOM-23).
+      description: |
+        By default the connection's accounts stay as archived read-only
+        accounts with their operations; with `delete_data=true` they are
+        deleted together with every operation that posts to them.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: delete_data
+          in: query
+          required: false
+          description: Also delete the connection's accounts and their operations.
+          schema: {type: boolean, default: false}
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/connections/{id}/accounts:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: listConnectionAccounts
+      tags: [connections]
+      summary: The provider accounts a connection discovered and their assignment (DOM-21).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The discovered accounts in discovery order; always one page.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConnectionAccountList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    put:
+      operationId: assignConnectionAccounts
+      tags: [connections]
+      summary: Assign discovered accounts to profiles or ignore them (DOM-20, DOM-21).
+      description: |
+        `assign` creates a money account with `source` `connection` in the
+        profile; its operations come only from the connection (manual entry
+        and imports are refused). An assigned account stays in its profile:
+        assigning it to another one is `422`, ignore it first. `ignore`
+        stops new operations; the money account and its operations stay.
+        Accounts left out keep their state.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConnectionAccountsAssign'}
+      responses:
+        '200':
+          description: Every discovered account after the change.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConnectionAccountList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/connections/{id}/sync-runs:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      operationId: createSyncRun
+      tags: [connections]
+      summary: Synchronize a connection now (INT-12, API-33).
+      description: |
+        Answers `202` with the queued run, or with the run already queued or
+        running for the connection (a queued one is brought forward to now).
+        Each finished run queues the next one after the larger of the plan's
+        `sync.min_interval`, the connector's minimum interval and 300 s
+        (INT-13). A run re-reads the last three days; operations already
+        booked are skipped and card holds wait for their final item.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '202':
+          description: The queued or running sync run.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SyncRun'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/sync-runs/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getSyncRun
+      tags: [connections]
+      summary: A sync run of the caller with its state and counters (API-33).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The sync run.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SyncRun'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
   /v1/rates:
     get:
       operationId: getRate
@@ -2637,6 +2904,14 @@ components:
       description: 'The action is over the caller''s plan (code `entitlement.exceeded`, MON-4); `entitlement` names the entitlement, e.g. `profiles.max`.'
       headers:
         X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    ProviderUnavailable:
+      description: The connector's provider did not answer or rate-limited the request (code `connection.provider_unavailable`); `Retry-After` is set when the provider gave one.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
       content:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}
@@ -3219,7 +3494,147 @@ components:
           allOf: [{$ref: '#/components/schemas/Iban'}]
           description: The account's IBAN; the transfer matcher looks for it in the counterparty details of the other leg (DOM-41).
         archived: {type: boolean}
+        connection_id: {type: string, format: uuid, description: 'The connection of an account with `source` `connection`; absent once the connection is deleted (DOM-23).'}
         created_at: {type: string, format: date-time}
+    ConnectorManifest:
+      type: object
+      required: [id, version, name, residencies, credential_kind, capabilities, rate_limit, min_interval_seconds, business]
+      description: What a connector declares (INT-1, INT-2).
+      properties:
+        id: {type: string, pattern: '^[a-z][a-z0-9_]*$', examples: [fake]}
+        version: {type: string}
+        name: {type: string}
+        residencies:
+          type: array
+          items: {type: string}
+        credential_kind:
+          type: string
+          enum: [token, token_request_id, public_address]
+          description: 'Which `credentials` fields a connection needs: `token`; `token` and `request_id`; or `address`.'
+        capabilities:
+          type: array
+          items: {type: string}
+          description: 'E.g. `accounts`, `statements`, `balances`, `webhooks`, `acquiring_payments`, `receipts`.'
+        rate_limit:
+          type: object
+          required: [requests, per_seconds]
+          description: The provider's request limit.
+          properties:
+            requests: {type: integer, minimum: 0}
+            per_seconds: {type: integer, minimum: 0}
+        min_interval_seconds: {type: integer, minimum: 0, description: The shortest interval between two scheduled syncs the provider tolerates.}
+        business: {type: boolean, description: 'An acquiring or POS connector; connecting it needs `connectors.business` (MON-1).'}
+    ConnectorList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ConnectorManifest'}
+        next_cursor: {type: string, description: Absent on the last page; the catalog is always one page (API-31).}
+    ConnectionStatus:
+      type: string
+      enum: [active, needs_reauth, rate_limited, error, disabled]
+      description: '`needs_reauth`: the provider refused the credentials, syncing stops until the user connects again; `rate_limited`: the next sync waits for the provider (INT-14).'
+    Connection:
+      type: object
+      required: [id, connector, status, created_at]
+      description: A connection's metadata; never its credentials (SEC-32).
+      properties:
+        id: {type: string, format: uuid}
+        connector: {type: string}
+        status: {$ref: '#/components/schemas/ConnectionStatus'}
+        created_at: {type: string, format: date-time}
+        last_sync_at: {type: string, format: date-time, description: End of the last successful sync; absent before it.}
+        next_sync_at: {type: string, format: date-time, description: When the queued sync starts; absent when none is queued.}
+    ConnectionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Connection'}
+        next_cursor: {type: string, description: Absent on the last page; the list is always one page (API-31).}
+    ConnectionCreate:
+      type: object
+      additionalProperties: false
+      required: [connector, credentials]
+      properties:
+        connector: {type: string, pattern: '^[a-z][a-z0-9_]*$', maxLength: 64}
+        credentials:
+          type: object
+          additionalProperties: false
+          description: Sent once; stored encrypted and never returned (SEC-30, SEC-32).
+          properties:
+            token: {type: string, minLength: 1, maxLength: 4096}
+            request_id: {type: string, minLength: 1, maxLength: 256}
+            address: {type: string, minLength: 1, maxLength: 256}
+    ConnectionAccount:
+      type: object
+      required: [id, external_id, name, kind, currency, state]
+      description: A provider account a connection discovered (DOM-21).
+      properties:
+        id: {type: string, format: uuid}
+        external_id: {type: string, description: The provider's id of the account.}
+        name: {type: string}
+        kind: {type: string, enum: [bank, card]}
+        currency: {type: string, pattern: '^[A-Z]{3}$'}
+        iban: {type: string}
+        state:
+          type: string
+          enum: [new, assigned, ignored]
+          description: '`new` until the user assigns it to a profile or ignores it.'
+        account_id: {type: string, format: uuid, description: The money account of an assigned account.}
+        profile_id: {type: string, format: uuid, description: The profile of an assigned account.}
+    ConnectionAccountList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ConnectionAccount'}
+        next_cursor: {type: string, description: Absent on the last page; the list is always one page (API-31).}
+    ConnectionAccountsAssign:
+      type: object
+      additionalProperties: false
+      required: [accounts]
+      properties:
+        accounts:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [account_id, action]
+            properties:
+              account_id: {type: string, format: uuid, description: The id of a discovered account.}
+              action: {type: string, enum: [assign, ignore]}
+              profile_id: {type: string, format: uuid, description: 'The profile of `assign`; required with it.'}
+    SyncRun:
+      type: object
+      required: [id, connection_id, trigger, status, run_after, counts, created_at]
+      description: A sync of a connection (INT-12, API-33).
+      properties:
+        id: {type: string, format: uuid}
+        connection_id: {type: string, format: uuid}
+        trigger: {type: string, enum: [connect, manual, schedule]}
+        status: {type: string, enum: [queued, running, succeeded, failed]}
+        run_after: {type: string, format: date-time, description: When a queued run starts.}
+        window_from: {type: string, format: date-time, description: Start of the window the run read.}
+        window_to: {type: string, format: date-time, description: End of the window the run read.}
+        counts:
+          type: object
+          required: [fetched, posted, duplicates, holds]
+          properties:
+            fetched: {type: integer, minimum: 0, description: Operations the provider returned.}
+            posted: {type: integer, minimum: 0, description: New operations booked.}
+            duplicates: {type: integer, minimum: 0, description: Operations already booked (INT-5).}
+            holds: {type: integer, minimum: 0, description: Card holds left until their final item.}
+        error_code: {type: string, description: 'Why a failed run failed, e.g. `connection.needs_reauth`.'}
+        created_at: {type: string, format: date-time}
+        started_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time}
     Iban:
       type: string
       pattern: '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'

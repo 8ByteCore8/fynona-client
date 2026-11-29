@@ -31,7 +31,7 @@ class MoreScreen extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(l.comingSoon)));
     final sections = <(IconData, String, String?)>[
       (Icons.account_circle_outlined, l.moreProfiles, profilesPath),
-      (Icons.account_balance_outlined, l.moreConnections, null),
+      (Icons.account_balance_outlined, l.moreConnections, connectionsPath),
       (Icons.category_outlined, l.moreCategories, categoriesPath),
       (Icons.swap_horiz_rounded, l.moreTransfers, transfersPath),
       (Icons.fact_check_outlined, l.moreReconciliation, reconciliationPath),

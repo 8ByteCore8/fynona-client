@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'transaction_update_kind.dart';
 
-abstract final class _Scalar292 {
+abstract final class _Scalar366 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches7(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -43,7 +43,7 @@ class TransactionUpdate {
           ? TransactionUpdateKind.fromJson(json["kind"])
           : null,
       amount: json.containsKey("amount")
-          ? _Scalar292.read(json["amount"])
+          ? _Scalar366.read(json["amount"])
           : null,
       occurredAt: json.containsKey("occurred_at")
           ? DateTime.parse(json["occurred_at"] as String).toUtc()
@@ -91,7 +91,7 @@ class TransactionUpdate {
     if (this.amount != null)
       "amount": switch (this.amount) {
         null => null,
-        final item => _Scalar292.write(item),
+        final item => _Scalar366.write(item),
       },
     if (this.occurredAt != null)
       "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
