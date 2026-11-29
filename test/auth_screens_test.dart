@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fynona/app.dart';
 import 'package:fynona/auth/auth.dart';
 import 'package:fynona/screens/auth/password_screens.dart';
+import 'package:fynona/screens/auth/resend_verification.dart';
 import 'package:fynona/screens/more_screen.dart' show signOutKey;
 import 'package:fynona/screens/auth/sign_in_screen.dart';
 import 'package:fynona/screens/auth/sign_up_screen.dart';
@@ -213,9 +214,7 @@ void main() {
   });
 
   group('sign up and email confirmation', () {
-    testWidgets('sign-up leads to «check your email» without a resend', (
-      tester,
-    ) async {
+    testWidgets('sign-up leads to «check your email»', (tester) async {
       await pumpSignedOut(tester, at: signUpPath);
       await tester.enterText(find.byKey(signUpEmailKey), 'new@example.com');
       await tester.enterText(find.byKey(signUpPasswordKey), 'short');
@@ -257,6 +256,183 @@ void main() {
     testWidgets('a used link says so', (tester) async {
       await pumpSignedOut(tester, at: '$verifyEmailPath?token=used');
       expect(find.text('Посилання недійсне або застаріло'), findsOneWidget);
+    });
+  });
+
+  group('send the verification email again', () {
+    const sent =
+        'Якщо цю адресу ще треба підтвердити, ми надіслали на неї новий '
+        'лист. Попередні посилання більше не діють.';
+
+    Future<void> signUp(WidgetTester tester) async {
+      await pumpSignedOut(tester, at: signUpPath);
+      await tester.enterText(find.byKey(signUpEmailKey), 'new@example.com');
+      await tester.enterText(find.byKey(signUpPasswordKey), 'long-enough');
+      await tester.tap(find.byKey(signUpSubmitKey));
+      await tester.pumpAndSettle();
+    }
+
+    OutlinedButton button(WidgetTester tester) =>
+        tester.widget<OutlinedButton>(find.byKey(resendVerificationKey));
+
+    testWidgets('after sign-up: 202 shows a neutral note and a 60 s cooldown', (
+      tester,
+    ) async {
+      await signUp(tester);
+      await tester.tap(find.byKey(resendVerificationKey));
+      await tester.pumpAndSettle();
+
+      final resend = server.to('/v1/auth/email/verify/resend').single;
+      expect(resend.method, 'POST');
+      expect(
+        resend.headers.keys.map((k) => k.toLowerCase()),
+        isNot(contains('idempotency-key')),
+        reason: 'the contract exempts /v1/auth/* from Idempotency-Key',
+      );
+      expect(FakeAuthServer.bodyOf(resend), {'email': 'new@example.com'});
+      expect(find.text(sent), findsOneWidget);
+      expect(button(tester).onPressed, isNull);
+      expect(find.text('Надіслати ще раз можна через 60 с'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 59));
+      expect(find.text('Надіслати ще раз можна через 1 с'), findsOneWidget);
+      expect(button(tester).onPressed, isNull);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(resendCountdownKey), findsNothing);
+      expect(button(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('429 shows its text and counts down its Retry-After', (
+      tester,
+    ) async {
+      server.resendRetryAfter = 42;
+      await signUp(tester);
+      await tester.tap(find.byKey(resendVerificationKey));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Забагато спроб. Спробуйте пізніше'), findsOneWidget);
+      expect(
+        server.to('/v1/auth/email/verify/resend'),
+        hasLength(1),
+        reason: 'without Idempotency-Key the 429 is not retried',
+      );
+      expect(find.text(sent), findsNothing);
+      expect(find.text('Надіслати ще раз можна через 42 с'), findsOneWidget);
+      expect(button(tester).onPressed, isNull);
+      await tester.pump(const Duration(seconds: 42));
+      expect(button(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('an invalid link offers a resend to a typed address', (
+      tester,
+    ) async {
+      await pumpSignedOut(tester, at: '$verifyEmailPath?token=expired');
+      expect(find.text('Посилання недійсне або застаріло'), findsOneWidget);
+      await tester.tap(find.byKey(resendVerificationKey));
+      await tester.pump();
+      expect(find.text('Введіть адресу пошти'), findsOneWidget);
+      expect(server.to('/v1/auth/email/verify/resend'), isEmpty);
+
+      await tester.enterText(
+        find.byKey(resendVerificationEmailKey),
+        'late@example.com',
+      );
+      await tester.tap(find.byKey(resendVerificationKey));
+      await tester.pumpAndSettle();
+      expect(
+        FakeAuthServer.bodyOf(server.to('/v1/auth/email/verify/resend').single),
+        {'email': 'late@example.com'},
+      );
+      expect(find.text(sent), findsOneWidget);
+      await tester.pump(resendCooldown);
+    });
+
+    testWidgets('a confirmed link offers no resend', (tester) async {
+      await pumpSignedOut(tester, at: '$verifyEmailPath?token=good');
+      expect(find.byKey(resendVerificationKey), findsNothing);
+    });
+
+    testWidgets('sign-in of an unconfirmed address offers a resend', (
+      tester,
+    ) async {
+      await pumpSignedOut(tester);
+      await signIn(tester, FakeAuthServer.unverifiedEmail, 'right-password');
+      expect(
+        find.text('Спершу підтвердіть пошту за посиланням з листа'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(resendVerificationKey));
+      await tester.pumpAndSettle();
+      expect(
+        FakeAuthServer.bodyOf(server.to('/v1/auth/email/verify/resend').single),
+        {'email': FakeAuthServer.unverifiedEmail},
+      );
+      expect(find.text(sent), findsOneWidget);
+      await tester.pump(resendCooldown);
+    });
+
+    testWidgets('a wrong password offers no resend', (tester) async {
+      await pumpSignedOut(tester);
+      await signIn(tester, 'user@example.com', 'wrong-password');
+      expect(find.byKey(resendVerificationKey), findsNothing);
+    });
+
+    for (final (lang, action, countdown) in [
+      ('uk', 'Надіслати лист ще раз', 'Надіслати ще раз можна через 60 с'),
+      ('ru', 'Отправить письмо ещё раз', 'Отправить ещё раз можно через 60 с'),
+      ('en', 'Send the email again', 'You can send it again in 60 s'),
+    ]) {
+      testWidgets('button and countdown are labelled in $lang', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpSignedOut(
+          tester,
+          at: '$verifyEmailPath?token=expired',
+          locales: [Locale(lang)],
+        );
+        expect(
+          tester.getSemantics(find.byKey(resendVerificationKey)),
+          matchesSemantics(
+            label: action,
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: true,
+          ),
+        );
+        await tester.enterText(
+          find.byKey(resendVerificationEmailKey),
+          'late@example.com',
+        );
+        await tester.tap(find.byKey(resendVerificationKey));
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel(countdown), findsOneWidget);
+        expect(
+          tester.getSemantics(find.byKey(resendVerificationKey)),
+          matchesSemantics(
+            label: action,
+            value: countdown,
+            isButton: true,
+            hasEnabledState: true,
+          ),
+        );
+        expect(unlabelledInteractiveNodes(tester), isEmpty);
+        await tester.pump(resendCooldown);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('fits a small phone at text scale 2.0', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await signUp(tester);
+      await tester.ensureVisible(find.byKey(resendVerificationKey));
+      await tester.tap(find.byKey(resendVerificationKey));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(resendCountdownKey));
+      expect(tester.takeException(), isNull);
+      await tester.pump(resendCooldown);
     });
   });
 

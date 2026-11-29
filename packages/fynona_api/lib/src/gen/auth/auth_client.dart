@@ -22,6 +22,9 @@ import 'models/totp_code_request.dart' as models show TotpCodeRequest;
 import 'models/totp_disable_request.dart' as models show TotpDisableRequest;
 import 'models/totp_enrollment.dart' as models show TotpEnrollment;
 import 'models/totp_status.dart' as models show TotpStatus;
+import 'models/verification_resend_request.dart'
+    as models
+    show VerificationResendRequest;
 
 class AuthClient {
   AuthClient(this._transport);
@@ -131,6 +134,66 @@ class AuthClient {
     );
     await _transport.request<dynamic>(
       "/v1/auth/email/verify",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Email a fresh confirmation link to an unconfirmed address (SEC-3).
+  ///
+  /// Always `202`, whether the email is unconfirmed, already confirmed or
+  /// not registered: only an unconfirmed account gets a mail. The new link
+  /// replaces the earlier ones: links sent before stop working.
+  ///
+  /// Requests are limited per email and per client IP, whether or not the
+  /// email is registered: one mail per cooldown and a daily cap (server
+  /// settings; by default one a minute and five a day per email). Beyond
+  /// them the answer is `429` with `Retry-After`.
+  ///
+  /// Takes no `Idempotency-Key` (exempt from API-20, like every
+  /// `/v1/auth/*` route).
+  Future<void> resendVerificationEmail({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+    required models.VerificationResendRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 202),
+    );
+    await _transport.request<dynamic>(
+      "/v1/auth/email/verify/resend",
       options: _options,
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,

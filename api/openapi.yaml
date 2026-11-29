@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.10.0
+  version: 1.11.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -115,6 +115,36 @@ paths:
             schema: {$ref: '#/components/schemas/LinkTokenRequest'}
       responses:
         '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/auth/email/verify/resend:
+    post:
+      operationId: resendVerificationEmail
+      tags: [auth]
+      summary: Email a fresh confirmation link to an unconfirmed address (SEC-3).
+      description: |
+        Always `202`, whether the email is unconfirmed, already confirmed or
+        not registered: only an unconfirmed account gets a mail. The new link
+        replaces the earlier ones: links sent before stop working.
+
+        Requests are limited per email and per client IP, whether or not the
+        email is registered: one mail per cooldown and a daily cap (server
+        settings; by default one a minute and five a day per email). Beyond
+        them the answer is `429` with `Retry-After`.
+
+        Takes no `Idempotency-Key` (exempt from API-20, like every
+        `/v1/auth/*` route).
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VerificationResendRequest'}
+      responses:
+        '202': {$ref: '#/components/responses/Accepted'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
@@ -2660,6 +2690,12 @@ components:
         refresh_token: {type: string, minLength: 1, maxLength: 128}
         token_delivery: {$ref: '#/components/schemas/TokenDelivery'}
     PasswordResetRequest:
+      type: object
+      required: [email]
+      additionalProperties: false
+      properties:
+        email: {$ref: '#/components/schemas/Email'}
+    VerificationResendRequest:
       type: object
       required: [email]
       additionalProperties: false

@@ -430,11 +430,29 @@ abstract class AppLocalizations {
   /// **'Ми надіслали лист на {email}. Перейдіть за посиланням у ньому, щоб завершити реєстрацію.'**
   String authVerifyPendingMessage(String email);
 
-  /// Hint under «check your email»: the app cannot resend the email, so the user checks spam or signs up again.
+  /// Hint under «check your email»: the user checks spam or asks for the email again.
   ///
   /// In uk, this message translates to:
-  /// **'Листа немає? Перевірте вхідні та теку «Спам» або поверніться й зареєструйтеся ще раз.'**
+  /// **'Листа немає? Перевірте вхідні та теку «Спам» або надішліть лист ще раз.'**
   String get authVerifyPendingHint;
+
+  /// Button: ask the server to send the email confirmation letter again.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надіслати лист ще раз'**
+  String get authResendAction;
+
+  /// Countdown under the disabled resend button: seconds until the letter can be sent again.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надіслати ще раз можна через {seconds} с'**
+  String authResendCountdown(int seconds);
+
+  /// Neutral confirmation after a resend; never says whether the account exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Якщо цю адресу ще треба підтвердити, ми надіслали на неї новий лист. Попередні посилання більше не діють.'**
+  String get authResendSent;
 
   /// Button: back to the sign-up form to register again.
   ///

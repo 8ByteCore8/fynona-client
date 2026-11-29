@@ -9,6 +9,7 @@ import '../../auth/auth.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shell/router.dart';
 import 'auth_widgets.dart';
+import 'resend_verification.dart';
 
 const signUpEmailKey = ValueKey('sign-up-email');
 const signUpPasswordKey = ValueKey('sign-up-password');
@@ -106,8 +107,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
   }
 }
 
-/// «Check your email» after a sign-up. The contract has no route to send the
-/// email again, so the screen says where to look and offers a new sign-up.
+/// «Check your email» after a sign-up: says where to look, sends the email
+/// again and offers a new sign-up.
 class VerifyPendingScreen extends ConsumerWidget {
   const VerifyPendingScreen({super.key});
 
@@ -125,6 +126,7 @@ class VerifyPendingScreen extends ConsumerWidget {
       children: [
         if (email != null) AuthMessage(l.authVerifyPendingMessage(email)),
         AuthMessage(l.authVerifyPendingHint),
+        ResendVerification(email: email == null ? null : () => email),
         const SizedBox(height: FynonaTokens.space16),
         FilledButton(
           key: signUpAgainKey,
@@ -171,6 +173,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final signedIn = ref.watch(authStateProvider) == AuthState.signedIn;
+    final pendingEmail = ref.watch(pendingRegistrationProvider);
     return AuthScaffold(
       title: l.authVerifyTitle,
       children: [
@@ -186,6 +189,11 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
               );
             }
             final error = snapshot.error;
+            final linkInvalid = switch (error) {
+              ApiHttpException(status: 400) => true,
+              ApiProblemException(status: 400) => true,
+              _ => false,
+            };
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -193,11 +201,10 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                   AuthMessage(l.authVerifyDone)
                 else
                   AuthMessage(
-                    error is ApiHttpException && error.status == 400
-                        ? l.authLinkInvalid
-                        : authErrorText(l, error),
+                    linkInvalid ? l.authLinkInvalid : authErrorText(l, error),
                     error: true,
                   ),
+                if (linkInvalid) ResendVerification(initialEmail: pendingEmail),
                 const SizedBox(height: FynonaTokens.space16),
                 FilledButton(
                   onPressed: () =>

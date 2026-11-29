@@ -55,6 +55,7 @@ export 'auth/models/totp_code_request.dart';
 export 'auth/models/totp_disable_request.dart';
 export 'auth/models/totp_enrollment.dart';
 export 'auth/models/totp_status.dart';
+export 'auth/models/verification_resend_request.dart';
 export 'categories/categories_client.dart';
 export 'categories/models/category.dart';
 export 'categories/models/category_create.dart';
