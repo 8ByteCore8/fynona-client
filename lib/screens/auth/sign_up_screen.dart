@@ -97,6 +97,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
           busy: busy,
           onPressed: _signUp,
         ),
+        IdentityProviderButtons(busy: busy),
         const SizedBox(height: FynonaTokens.space16),
         TextButton(
           onPressed: () => context.go(signInPath),

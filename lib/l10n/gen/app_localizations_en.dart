@@ -141,6 +141,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPasskeySignIn => 'Sign in with a passkey';
 
   @override
+  String get authAppleSignIn => 'Sign in with Apple';
+
+  @override
+  String get authGoogleSignIn => 'Sign in with Google';
+
+  @override
+  String get authSoon => 'Coming soon';
+
+  @override
   String get authPasskeyFailed => 'Could not sign in with a passkey';
 
   @override
@@ -1115,6 +1124,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reconciliationScopeAcquiring => 'Acquiring settlements';
+
+  @override
+  String get reconciliationScopeInterProfile =>
+      'Settlements with other profiles';
 
   @override
   String get reconciliationEmpty => 'Everything is reconciled.';

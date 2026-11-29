@@ -443,12 +443,17 @@ class LinksClient {
     return models.Link.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// What is left unreconciled on «В пути» and «Расчёты с эквайрингом», oldest first (DOM-43).
+  /// What is left unreconciled on «В пути», «Расчёты с эквайрингом» and «Расчёты с другими профилями», oldest first (DOM-43).
   ///
   /// One item per posting on these service accounts that no active link
   /// settles (a posting is settled when its active link's postings on the
-  /// same account sum to zero). Nothing is hidden: an unmatched leg of a
-  /// transfer stays here until it is linked. `age_days` counts from the
+  /// same account sum to zero; on «Расчёты с другими профилями» when it is
+  /// in an active link between profiles). Nothing is hidden: an unmatched
+  /// leg of a transfer stays here until it is linked. When a profile is
+  /// deleted, each link between it and another profile of the user is
+  /// broken with reason `counterpart_deleted`; the surviving leg is listed
+  /// here with that reason until it is linked again or recategorised.
+  /// `age_days` counts from the
   /// operation's local date to today in the profile's time zone. A cursor
   /// this server did not issue is `400`.
   Future<models.ReconciliationList> listReconciliation({
@@ -474,7 +479,7 @@ class LinksClient {
     CancelToken? cancelToken,
     Options? options,
 
-    /// Only this service account; both when absent.
+    /// Only this service account; all of them when absent.
     models.ReconciliationScope? scope,
 
     /// Only this profile; all profiles when absent.

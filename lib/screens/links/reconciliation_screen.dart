@@ -34,6 +34,8 @@ String scopeLabel(AppLocalizations l, ReconciliationScope? scope) =>
       ReconciliationScopeKnown(:final value) => switch (value) {
         ReconciliationScopeValue.inTransit => l.reconciliationScopeInTransit,
         ReconciliationScopeValue.acquiring => l.reconciliationScopeAcquiring,
+        ReconciliationScopeValue.interProfile =>
+          l.reconciliationScopeInterProfile,
       },
       ReconciliationScopeUnknown(:final rawValue) => rawValue,
     };

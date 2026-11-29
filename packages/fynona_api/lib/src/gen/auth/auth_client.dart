@@ -14,6 +14,7 @@ import 'models/passkey_login.dart' as models show PasskeyLogin;
 import 'models/passkey_registration.dart' as models show PasskeyRegistration;
 import 'models/password_reset_confirm.dart' as models show PasswordResetConfirm;
 import 'models/password_reset_request.dart' as models show PasswordResetRequest;
+import 'models/provider_sign_in.dart' as models show ProviderSignIn;
 import 'models/recovery_codes.dart' as models show RecoveryCodes;
 import 'models/refresh_request.dart' as models show RefreshRequest;
 import 'models/register_request.dart' as models show RegisterRequest;
@@ -1200,5 +1201,119 @@ class AuthClient {
       cancelToken: cancelToken,
     );
     return models.TokenPair.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Sign in with Apple (SEC-1); not available yet.
+  ///
+  /// Reserved for Sign in with Apple: the client sends the identity token
+  /// or the authorization code it got from Apple. No provider is configured
+  /// in this version, so the answer is always `501` with code
+  /// `auth.provider_not_configured`, also when the `sign_in_apple` feature
+  /// of `GET /v1/meta` is on. Clients offer the button only while that
+  /// feature is `true`.
+  ///
+  /// Rate limited like `POST /v1/auth/login`. Takes no `Idempotency-Key`
+  /// (exempt from API-20, like every `/v1/auth/*` route).
+  Future<void> signInWithApple({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+    required models.ProviderSignIn body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+    );
+    await _transport.request<dynamic>(
+      "/v1/auth/oauth/apple",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Sign in with Google (SEC-1); not available yet.
+  ///
+  /// Reserved for Sign in with Google: the client sends the ID token or
+  /// the authorization code it got from Google. No provider is configured
+  /// in this version, so the answer is always `501` with code
+  /// `auth.provider_not_configured`, also when the `sign_in_google`
+  /// feature of `GET /v1/meta` is on. Clients offer the button only while
+  /// that feature is `true`.
+  ///
+  /// Rate limited like `POST /v1/auth/login`. Takes no `Idempotency-Key`
+  /// (exempt from API-20, like every `/v1/auth/*` route).
+  Future<void> signInWithGoogle({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+    required models.ProviderSignIn body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+    );
+    await _transport.request<dynamic>(
+      "/v1/auth/oauth/google",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
   }
 }

@@ -105,6 +105,25 @@ final passkeyAuthenticatorProvider = Provider<PasskeyAuthenticator?>(
   (ref) => kIsWeb && passkeysSupported ? getPasskeyAssertion : null,
 );
 
+/// A sign-in with an outside identity provider.
+enum IdentityProvider {
+  apple('sign_in_apple'),
+  google('sign_in_google');
+
+  const IdentityProvider(this.feature);
+
+  /// The `/v1/meta` feature flag that turns the provider on.
+  final String feature;
+}
+
+/// Runs a provider's sign-in and opens the session.
+typedef IdentityProviderSignIn = Future<void> Function();
+
+/// The provider sign-ins this build can run; none until M2b, so the buttons
+/// stay disabled stubs even where the server turns a provider on.
+final identityProviderSignInsProvider =
+    Provider<Map<IdentityProvider, IdentityProviderSignIn>>((ref) => const {});
+
 /// The second-factor step of a sign-in in progress, in memory only.
 final mfaChallengeProvider =
     NotifierProvider<MfaChallengeNotifier, MfaChallenge?>(

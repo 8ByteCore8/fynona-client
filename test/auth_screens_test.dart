@@ -1,10 +1,12 @@
 // CLI auth screens (SEC-1, SEC-2, SEC-3): sign up, sign in, check email,
 // email link, forgot and reset password, TOTP or recovery code, web
-// passkey; uk/ru/en and screen-reader labels.
+// passkey, Apple and Google stubs; uk/ru/en and screen-reader labels.
+import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fynona/app.dart';
 import 'package:fynona/auth/auth.dart';
+import 'package:fynona/screens/auth/auth_widgets.dart';
 import 'package:fynona/screens/auth/password_screens.dart';
 import 'package:fynona/screens/auth/resend_verification.dart';
 import 'package:fynona/screens/more_screen.dart' show signOutKey;
@@ -210,6 +212,169 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Не вдалося увійти з ключем доступу'), findsOneWidget);
       expect(server.to('/v1/auth/passkeys/login'), isEmpty);
+    });
+  });
+
+  group('Apple and Google sign-in (stubs while /v1/meta has them off)', () {
+    const apple = IdentityProvider.apple;
+    const google = IdentityProvider.google;
+
+    OutlinedButton button(WidgetTester tester, IdentityProvider provider) =>
+        tester.widget<OutlinedButton>(
+          find.byKey(identityProviderButtonKey(provider)),
+        );
+
+    List<RequestOptions> oauthRequests() => [
+      for (final r in server.requests)
+        if (r.path.startsWith('/v1/auth/oauth/')) r,
+    ];
+
+    for (final path in [signInPath, signUpPath]) {
+      for (final (lang, appleLabel, googleLabel, soon) in [
+        ('uk', 'Увійти через Apple', 'Увійти через Google', 'Скоро'),
+        ('ru', 'Войти через Apple', 'Войти через Google', 'Скоро'),
+        ('en', 'Sign in with Apple', 'Sign in with Google', 'Coming soon'),
+      ]) {
+        testWidgets('$path in $lang: disabled with «$soon», announced so', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          await pumpSignedOut(tester, at: path, locales: [Locale(lang)]);
+          for (final (provider, label) in [
+            (apple, appleLabel),
+            (google, googleLabel),
+          ]) {
+            expect(button(tester, provider).onPressed, isNull);
+            expect(
+              tester.getSemantics(
+                find.byKey(identityProviderButtonKey(provider)),
+              ),
+              matchesSemantics(
+                label: '$label\n$soon',
+                isButton: true,
+                hasEnabledState: true,
+                isEnabled: false,
+              ),
+            );
+          }
+          expect(find.text(soon), findsNWidgets(2));
+          expect(unlabelledInteractiveNodes(tester), isEmpty);
+          handle.dispose();
+        });
+      }
+
+      testWidgets('$path: tapping a stub calls no provider route', (
+        tester,
+      ) async {
+        await pumpSignedOut(tester, at: path);
+        for (final provider in IdentityProvider.values) {
+          await tester.ensureVisible(
+            find.byKey(identityProviderButtonKey(provider)),
+          );
+          await tester.tap(
+            find.byKey(identityProviderButtonKey(provider)),
+            warnIfMissed: false,
+          );
+          await tester.pumpAndSettle();
+        }
+        expect(server.to('/v1/meta'), isNotEmpty);
+        expect(oauthRequests(), isEmpty);
+        expect(find.byKey(navBarKey), findsNothing);
+      });
+
+      testWidgets('$path fits a small phone at text scale 2.0', (tester) async {
+        await pumpApp(
+          tester,
+          size: const Size(320, 568),
+          textScale: 2,
+          signedIn: false,
+          initialLocation: path,
+          transport: fakeApiTransport(server.adapter),
+          store: store,
+        );
+        for (final provider in IdentityProvider.values) {
+          await tester.ensureVisible(
+            find.byKey(identityProviderButtonKey(provider)),
+          );
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the passkey button comes first, then Apple and Google', (
+      tester,
+    ) async {
+      await pumpSignedOut(tester, passkey: (_) async => const {});
+      final passkeyTop = tester.getTopLeft(find.byKey(passkeyButtonKey)).dy;
+      final appleTop = tester
+          .getTopLeft(find.byKey(identityProviderButtonKey(apple)))
+          .dy;
+      final googleTop = tester
+          .getTopLeft(find.byKey(identityProviderButtonKey(google)))
+          .dy;
+      expect(passkeyTop, lessThan(appleTop));
+      expect(appleTop, lessThan(googleTop));
+    });
+
+    testWidgets('a server turning a provider on is not enough without a flow', (
+      tester,
+    ) async {
+      server.features = {'sign_in_apple': true, 'sign_in_google': true};
+      await pumpSignedOut(tester);
+      expect(button(tester, apple).onPressed, isNull);
+      expect(button(tester, google).onPressed, isNull);
+      expect(find.text('Скоро'), findsNWidgets(2));
+    });
+
+    testWidgets('a provider works only where /v1/meta turns it on', (
+      tester,
+    ) async {
+      server.features = {'sign_in_apple': true, 'sign_in_google': false};
+      final ran = <IdentityProvider>[];
+      await pumpApp(
+        tester,
+        signedIn: false,
+        initialLocation: signInPath,
+        transport: fakeApiTransport(server.adapter),
+        store: store,
+        overrides: [
+          passkeyAuthenticatorProvider.overrideWithValue(null),
+          identityProviderSignInsProvider.overrideWithValue({
+            apple: () async => ran.add(apple),
+            google: () async => ran.add(google),
+          }),
+        ],
+      );
+      expect(button(tester, apple).onPressed, isNotNull);
+      expect(button(tester, google).onPressed, isNull);
+      expect(find.text('Скоро'), findsOneWidget);
+      await tester.tap(find.byKey(identityProviderButtonKey(apple)));
+      await tester.pumpAndSettle();
+      expect(ran, [apple]);
+    });
+
+    testWidgets('a /v1/meta that fails leaves both disabled', (tester) async {
+      final failing = ScriptedAdapter(
+        (o) => o.path == '/v1/meta'
+            ? problem(503, 'unavailable')(o)
+            : server.adapter.respond(o),
+      );
+      await pumpApp(
+        tester,
+        signedIn: false,
+        initialLocation: signInPath,
+        transport: fakeApiTransport(failing),
+        store: store,
+        overrides: [
+          identityProviderSignInsProvider.overrideWithValue({
+            apple: () async {},
+            google: () async {},
+          }),
+        ],
+      );
+      expect(button(tester, apple).onPressed, isNull);
+      expect(button(tester, google).onPressed, isNull);
     });
   });
 

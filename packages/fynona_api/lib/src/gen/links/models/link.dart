@@ -3,6 +3,7 @@
 import 'link_kind.dart';
 import 'link_leg.dart';
 import 'link_origin.dart';
+import 'link_reason.dart';
 import 'link_status.dart';
 import 'link_type.dart';
 
@@ -19,6 +20,9 @@ class Link {
     /// `suggested` (one of several candidates; nothing moved), `auto` (linked by the matcher), `confirmed`, `rejected`, `broken` (the user's decisions, never overridden by matching, DOM-44). Only `auto` and `confirmed` links hold the counter-postings on the service account.
     required this.status,
 
+    /// Set only on a `broken` link the server broke.
+    this.reason,
+
     /// Found by the matcher or made by the user.
     required this.origin,
     required this.createdAt,
@@ -34,6 +38,9 @@ class Link {
     type: LinkType.fromJson(json["type"]),
     kind: json.containsKey("kind") ? LinkKind.fromJson(json["kind"]) : null,
     status: LinkStatus.fromJson(json["status"]),
+    reason: json.containsKey("reason")
+        ? LinkReason.fromJson(json["reason"])
+        : null,
     origin: LinkOrigin.fromJson(json["origin"]),
     createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
     updatedAt: DateTime.parse(json["updated_at"] as String).toUtc(),
@@ -57,6 +64,9 @@ class Link {
   /// `suggested` (one of several candidates; nothing moved), `auto` (linked by the matcher), `confirmed`, `rejected`, `broken` (the user's decisions, never overridden by matching, DOM-44). Only `auto` and `confirmed` links hold the counter-postings on the service account.
   final LinkStatus status;
 
+  /// Set only on a `broken` link the server broke.
+  final LinkReason? reason;
+
   /// Found by the matcher or made by the user.
   final LinkOrigin origin;
 
@@ -72,6 +82,7 @@ class Link {
     "type",
     "kind",
     "status",
+    "reason",
     "origin",
     "created_at",
     "updated_at",
@@ -87,6 +98,7 @@ class Link {
     "type": this.type.toJson(),
     if (this.kind != null) "kind": this.kind?.toJson(),
     "status": this.status.toJson(),
+    if (this.reason != null) "reason": this.reason?.toJson(),
     "origin": this.origin.toJson(),
     "created_at": this.createdAt.toUtc().toIso8601String(),
     "updated_at": this.updatedAt.toUtc().toIso8601String(),

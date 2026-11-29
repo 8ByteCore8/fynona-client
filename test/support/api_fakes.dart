@@ -26,10 +26,15 @@ final class ScriptedAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// `GET /v1/meta` of a server with contract [server] and [minimum].
+/// `GET /v1/meta` of a server with contract [server], [minimum] and
+/// [features] (Apple and Google sign-in off by default, as the server has).
 ResponseBody Function(RequestOptions) meta({
   String server = contractVersion,
   String minimum = '1.0.0',
+  Map<String, bool> features = const {
+    'sign_in_apple': false,
+    'sign_in_google': false,
+  },
 }) =>
     (_) => ResponseBody.fromString(
       jsonEncode({
@@ -38,7 +43,7 @@ ResponseBody Function(RequestOptions) meta({
         'contract_version': server,
         'min_contract_version': minimum,
         'environment': 'sandbox',
-        'features': <String, bool>{},
+        'features': features,
         'update_url': 'https://fynona.app/download',
       }),
       200,

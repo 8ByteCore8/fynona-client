@@ -36,6 +36,12 @@ final class FakeAuthServer {
   /// When set, a verification resend answers `429` with this `Retry-After`.
   int? resendRetryAfter;
 
+  /// The `/v1/meta` feature flags; Apple and Google sign-in off.
+  Map<String, bool> features = const {
+    'sign_in_apple': false,
+    'sign_in_google': false,
+  };
+
   /// An account whose right password is refused until the email is confirmed.
   static const unverifiedEmail = 'unverified@example.com';
 
@@ -84,7 +90,10 @@ final class FakeAuthServer {
 
   ResponseBody _respond(RequestOptions o) {
     requests.add(o);
-    if (o.path == '/v1/meta') return meta()(o);
+    if (o.path == '/v1/meta') return meta(features: features)(o);
+    if (o.path.startsWith('/v1/auth/oauth/')) {
+      return problem(501, 'auth.provider_not_configured')(o);
+    }
     final body = o.method == 'GET' ? const <String, Object?>{} : bodyOf(o);
     switch (o.path) {
       case '/v1/auth/login':

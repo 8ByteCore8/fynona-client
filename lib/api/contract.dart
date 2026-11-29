@@ -16,6 +16,18 @@ import 'api.dart';
 final contractStatusProvider =
     NotifierProvider<ContractStatus, ContractCompatibility>(ContractStatus.new);
 
+/// The server's feature flags from `GET /v1/meta`; empty, so every feature
+/// off, when the server cannot be asked.
+final serverFeaturesProvider = FutureProvider<Map<String, bool>>((ref) async {
+  final transport = ref.watch(apiTransportProvider);
+  try {
+    final meta = await transport.call((api) => api.meta.getMeta());
+    return meta.features;
+  } on ApiException {
+    return const {};
+  }
+});
+
 class ContractStatus extends Notifier<ContractCompatibility> {
   @override
   ContractCompatibility build() {

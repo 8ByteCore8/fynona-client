@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:fynona_ui/fynona_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../api/contract.dart';
+import '../../auth/auth.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// The text of a failed auth call. Branches on the problem `code` (API-30);
@@ -136,6 +139,94 @@ class AuthSubmitButton extends StatelessWidget {
           : Text(label),
     ),
   );
+}
+
+/// The key of the sign-in button of [provider].
+ValueKey<String> identityProviderButtonKey(IdentityProvider provider) =>
+    ValueKey('sign-in-${provider.name}');
+
+/// «Sign in with Apple» and «Sign in with Google». A button works only when
+/// the server turns its `/v1/meta` feature on and this build can run the
+/// provider's sign-in; otherwise it is disabled with a «soon» hint and the
+/// client never calls the provider's route.
+class IdentityProviderButtons extends ConsumerWidget {
+  const IdentityProviderButtons({super.key, this.busy = false});
+
+  /// Another sign-in of the form is running.
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final features = ref.watch(serverFeaturesProvider).value ?? const {};
+    final signIns = ref.watch(identityProviderSignInsProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final provider in IdentityProvider.values)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              top: FynonaTokens.space12,
+            ),
+            child: _IdentityProviderButton(
+              buttonKey: identityProviderButtonKey(provider),
+              label: switch (provider) {
+                IdentityProvider.apple => l.authAppleSignIn,
+                IdentityProvider.google => l.authGoogleSignIn,
+              },
+              icon: switch (provider) {
+                IdentityProvider.apple => Icons.apple,
+                IdentityProvider.google => Icons.g_mobiledata_rounded,
+              },
+              soon: l.authSoon,
+              signIn: features[provider.feature] == true
+                  ? signIns[provider]
+                  : null,
+              busy: busy,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _IdentityProviderButton extends StatelessWidget {
+  const _IdentityProviderButton({
+    required this.buttonKey,
+    required this.label,
+    required this.icon,
+    required this.soon,
+    required this.signIn,
+    required this.busy,
+  });
+
+  final Key buttonKey;
+  final String label;
+  final IconData icon;
+  final String soon;
+  final IdentityProviderSignIn? signIn;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final signIn = this.signIn;
+    final available = signIn != null;
+    return OutlinedButton.icon(
+      key: buttonKey,
+      onPressed: available && !busy ? signIn : null,
+      icon: Icon(icon),
+      label: available
+          ? Text(label)
+          : Wrap(
+              alignment: WrapAlignment.center,
+              spacing: FynonaTokens.space8,
+              children: [
+                Text(label),
+                Text(soon, style: FynonaTypography.caption),
+              ],
+            ),
+    );
+  }
 }
 
 /// The busy flag, error and run helper shared by the auth forms.
