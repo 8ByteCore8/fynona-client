@@ -91,7 +91,9 @@ String problemText(AppLocalizations l, Object error) => switch (error) {
   EntitlementExceededException() => l.commonPlanLimit,
   ApiProblemException(code: 'precondition.failed') => l.commonConflict,
   ApiProblemException(
-    code: 'request.unprocessable' || 'request.invalid',
+    code: 'request.unprocessable' ||
+        'request.invalid' ||
+        'connection.credentials_mismatch',
     :final problem,
   ) =>
     _serverText(problem),

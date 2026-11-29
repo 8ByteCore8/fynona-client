@@ -10,6 +10,7 @@ export 'src/circuit_breaker.dart';
 export 'src/contract.dart';
 export 'src/decimal.dart';
 export 'src/errors.dart';
+export 'src/events.dart';
 export 'src/problem.dart';
 export 'src/retry.dart';
 export 'src/transport.dart';

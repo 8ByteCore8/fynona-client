@@ -3,7 +3,8 @@
 enum SyncRunTriggerValue {
   connect("connect"),
   manual("manual"),
-  schedule("schedule");
+  schedule("schedule"),
+  webhook("webhook");
 
   const SyncRunTriggerValue(this.value);
   final String value;
@@ -14,6 +15,7 @@ sealed class SyncRunTrigger {
   static const connect = SyncRunTriggerKnown(SyncRunTriggerValue.connect);
   static const manual = SyncRunTriggerKnown(SyncRunTriggerValue.manual);
   static const schedule = SyncRunTriggerKnown(SyncRunTriggerValue.schedule);
+  static const webhook = SyncRunTriggerKnown(SyncRunTriggerValue.webhook);
   factory SyncRunTrigger.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "SyncRunTrigger");

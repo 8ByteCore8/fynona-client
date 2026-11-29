@@ -436,6 +436,7 @@ void main() {
         ('DELETE', '/v1/auth/passkeys/x'),
         ('DELETE', '/v1/me'),
         ('POST', '/v1/me/email'),
+        ('POST', '/v1/events/tickets'),
       ]) {
         await t.transport.dio.request<void>(
           path,

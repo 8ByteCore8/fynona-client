@@ -1,7 +1,7 @@
 # fynona_core
 
 Pure Dart network core of the Fynona clients (no Flutter import; runs under `dart test`;
-depends only on `dio`). It holds no API path and no generated model: each API client
+depends only on `dio` and `web_socket_channel`). It holds no API path and no generated model: each API client
 (`fynona_api` for the public API, the admin client for its own) passes its routes and
 rules. `test/no_api_paths_test.dart` fails on any real API path prefix in the package.
 
@@ -39,6 +39,27 @@ API's meta route through the consumer's `readMeta` and return a `ContractCompati
 | `compatible` | same major, client ≥ `min_contract_version`, server minor ≥ client minor |
 | `clientOutdated` | another major, client < `min_contract_version` (full SemVer), meta route 404 or 410, `426 api_version_unsupported` |
 | `serverBehind` | same major, server minor < client minor (rollback or deploy in progress) |
+
+## Live events (API-40…API-42, CLI-6)
+
+`EventStream` keeps a WebSocket open with what the API passes: `ticket` (a one-time
+ticket, fetched before every connection), `uri(since)` and `protocols(ticket)` (the
+ticket travels as a subprotocol, never in the URL). The default `connectWebSocket` uses
+`web_socket_channel` (`dart:io` on mobile and desktop, the browser's WebSocket on the
+web); tests pass their own `EventSocketConnector`.
+
+| Rule | Value |
+|---|---|
+| Reconnect | after any drop, refused ticket or refused upgrade, with a fresh ticket; full jitter base 1 s, cap 30 s; each reconnect takes a retry from the shared `RetryBudget` (`HttpTransport.retryBudget`), an exhausted budget waits the cap |
+| Resume | `since=<last event id>`; repeated or older ids are dropped (ids compared as integers) |
+| `resync` | passed on as a `LiveEvent` and clears the cursor |
+| `heartbeat` | not passed on; a socket silent for `idleTimeout` (75 s) counts as dropped |
+| Pause | `pause()` closes the socket and stops reconnecting until `resume()` |
+
+`events` emits `LiveEvent`s (type, id, profile id, kind, resource id, version: identity
+only); `connected` and `connectedChanges` say whether a socket is open, so screens poll
+while it is not. `test/events_test.dart` runs it against a local `dart:io` WebSocket
+server: drop and resume, close codes, resync, expired ticket, idle timeout, pause.
 
 ## Session (SEC-2, SEC-4, SEC-5)
 

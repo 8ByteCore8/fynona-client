@@ -2679,6 +2679,24 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Рахунки підключення та всі їхні операції буде видалено.'**
   String get connectionDeleteAllHint;
+
+  /// Sync run running with the counters a live progress event brought.
+  ///
+  /// In uk, this message translates to:
+  /// **'Синхронізація… Отримано операцій: {fetched}, нових: {posted}'**
+  String syncProgress(int fetched, int posted);
+
+  /// Re-auth form: the credentials are of another provider customer; suggests a new connection.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ці дані належать іншому клієнту банку, тож до цього підключення їх не додати. Їх можна підключити як нове підключення.'**
+  String get reauthMismatchHint;
+
+  /// Re-auth form: button that connects the other customer's credentials as a new connection.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове підключення'**
+  String get reauthConnectNew;
 }
 
 class _AppLocalizationsDelegate

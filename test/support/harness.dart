@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fynona/api/api.dart';
+import 'package:fynona/api/live.dart';
 import 'package:fynona/app.dart';
 import 'package:fynona/auth/auth.dart';
 import 'package:fynona/finance/finance.dart';
@@ -12,6 +13,7 @@ import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:material_ui/material_ui.dart';
 
 import 'api_fakes.dart';
+import 'event_fakes.dart';
 import 'ledger_fakes.dart';
 
 /// Pumps the whole app at a logical [size] (dpr 1) and [textScale].
@@ -38,6 +40,7 @@ Future<void> pumpApp(
   bool signedIn = true,
   RefreshTokenStore? store,
   ProfileChoiceStore? choices,
+  FakeLiveEvents? events,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -59,6 +62,9 @@ Future<void> pumpApp(
           choices ?? MemoryProfileChoiceStore(),
         ),
         tokenModeProvider.overrideWithValue(TokenMode.body),
+        eventStreamFactoryProvider.overrideWithValue(
+          (events ?? FakeLiveEvents()).stream,
+        ),
         if (signedIn)
           authStateProvider.overrideWithBuild((ref, _) => AuthState.signedIn),
         ...overrides,

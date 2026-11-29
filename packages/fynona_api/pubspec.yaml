@@ -26,6 +26,8 @@ swagger_parser:
     serializer: plain
     unknown_enum_values: preserve
     unknown_discriminator_values: preserve
+    operation_filters:
+      exclude_tags: [hooks]
     type_mappings:
       - type: string
         format: decimal

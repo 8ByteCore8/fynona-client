@@ -21,6 +21,7 @@ import '../screens/operations_screen.dart';
 import '../screens/overview_screen.dart';
 import '../screens/profiles/profiles_screen.dart';
 import 'app_shell.dart';
+import 'live_updates.dart';
 
 const overviewPath = '/overview';
 const operationsPath = '/operations';
@@ -128,7 +129,8 @@ GoRouter buildRouter({
           ResetPasswordScreen(token: state.uri.queryParameters['token']),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AppShell(navigationShell: shell),
+      builder: (context, state, shell) =>
+          LiveUpdates(child: AppShell(navigationShell: shell)),
       branches: [
         StatefulShellBranch(
           routes: [

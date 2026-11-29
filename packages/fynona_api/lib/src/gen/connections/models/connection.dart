@@ -8,7 +8,7 @@ class Connection {
     required this.id,
     required this.connector,
 
-    /// `needs_reauth`: the provider refused the credentials, syncing stops until the user connects again; `rate_limited`: the next sync waits for the provider (INT-14).
+    /// `needs_reauth`: the provider refused the credentials, syncing stops until the user gives new ones (`PUT /v1/connections/{id}/credentials`); `rate_limited`: the next sync waits for the provider (INT-14).
     required this.status,
     required this.createdAt,
 
@@ -41,7 +41,7 @@ class Connection {
 
   final String connector;
 
-  /// `needs_reauth`: the provider refused the credentials, syncing stops until the user connects again; `rate_limited`: the next sync waits for the provider (INT-14).
+  /// `needs_reauth`: the provider refused the credentials, syncing stops until the user gives new ones (`PUT /v1/connections/{id}/credentials`); `rate_limited`: the next sync waits for the provider (INT-14).
   final ConnectionStatus status;
 
   final DateTime createdAt;
