@@ -20,6 +20,9 @@ class Account {
     /// The account's IBAN; the transfer matcher looks for it in the counterparty details of the other leg (DOM-41).
     this.iban,
     required this.archived,
+
+    /// The connection of an account with `source` `connection`; absent once the connection is deleted (DOM-23).
+    this.connectionId,
     required this.createdAt,
     this.additionalProperties = const {},
   });
@@ -33,6 +36,9 @@ class Account {
     name: json["name"] as String,
     iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
     archived: json["archived"] as bool,
+    connectionId: json.containsKey("connection_id")
+        ? json["connection_id"] as String
+        : null,
     createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
     additionalProperties: {
       for (final entry in json.entries)
@@ -59,6 +65,9 @@ class Account {
 
   final bool archived;
 
+  /// The connection of an account with `source` `connection`; absent once the connection is deleted (DOM-23).
+  final String? connectionId;
+
   final DateTime createdAt;
 
   static const _knownKeys = <String>{
@@ -70,6 +79,7 @@ class Account {
     "name",
     "iban",
     "archived",
+    "connection_id",
     "created_at",
   };
 
@@ -86,6 +96,7 @@ class Account {
     "name": this.name,
     if (this.iban != null) "iban": this.iban?.toJson(),
     "archived": this.archived,
+    if (this.connectionId != null) "connection_id": this.connectionId,
     "created_at": this.createdAt.toUtc().toIso8601String(),
   };
 }

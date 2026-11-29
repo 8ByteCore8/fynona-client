@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'commodity_code.dart';
 
-abstract final class _Scalar355 {
+abstract final class _Scalar429 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches8(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -50,7 +50,7 @@ class RateLeg {
       base2: CommodityCode.fromJson(json["base"]),
       quote: CommodityCode.fromJson(json["quote"]),
       date: json["date"] as String,
-      rate: _Scalar355.read(json["rate"]),
+      rate: _Scalar429.read(json["rate"]),
       source: json["source"] as String,
       additionalProperties: {
         for (final entry in json.entries)
@@ -83,7 +83,7 @@ class RateLeg {
     "base": this.base2.toJson(),
     "quote": this.quote.toJson(),
     "date": this.date,
-    "rate": _Scalar355.write(this.rate),
+    "rate": _Scalar429.write(this.rate),
     "source": this.source,
   };
 }

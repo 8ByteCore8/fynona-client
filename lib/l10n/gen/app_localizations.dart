@@ -2391,6 +2391,294 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'До операцій'**
   String get importToOperations;
+
+  /// Connections: entry that starts a new connection.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключити банк'**
+  String get connectionsAdd;
+
+  /// Connections: the list is empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключень ще немає.'**
+  String get connectionsEmpty;
+
+  /// Connections, wide window: nothing chosen in the list yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть підключення ліворуч.'**
+  String get connectionsSelectHint;
+
+  /// Connections: title of the connector catalog.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть провайдера'**
+  String get connectionsCatalogTitle;
+
+  /// Connections: the connector catalog is empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сервер поки не пропонує провайдерів.'**
+  String get connectionsCatalogEmpty;
+
+  /// Connect form title with the provider name.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключення: {name}'**
+  String connectTitle(String name);
+
+  /// Connect form: the secret token field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Токен'**
+  String get connectToken;
+
+  /// Connect form: the request id field next to the token.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ідентифікатор запиту'**
+  String get connectRequestId;
+
+  /// Connect form: the public address field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Публічна адреса'**
+  String get connectAddress;
+
+  /// Connect form: an empty required field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заповніть поле'**
+  String get connectFieldRequired;
+
+  /// Connect form instruction for a token.
+  ///
+  /// In uk, this message translates to:
+  /// **'Створіть токен доступу в кабінеті провайдера й вставте його сюди. Він зберігається лише зашифрованим на сервері.'**
+  String get connectHintToken;
+
+  /// Connect form instruction for a token with a request id.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вставте токен та ідентифікатор запиту з кабінету провайдера. Вони зберігаються лише зашифрованими на сервері.'**
+  String get connectHintTokenRequestId;
+
+  /// Connect form instruction for a public address.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вставте публічну адресу гаманця: вона дає змогу лише читати дані.'**
+  String get connectHintAddress;
+
+  /// Connect form: the connector needs credentials this build does not know.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ця версія застосунку не вміє підключати такого провайдера. Оновіть застосунок.'**
+  String get connectKindUnsupported;
+
+  /// Connect form: submit button.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключити'**
+  String get connectSubmit;
+
+  /// Mark of a money account that belongs to a connection.
+  ///
+  /// In uk, this message translates to:
+  /// **'підключено'**
+  String get connectionMark;
+
+  /// Title of the discovered accounts of a connection.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунки підключення'**
+  String get assignTitle;
+
+  /// Account assignment: what to do.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть для кожного рахунку профіль або не додавайте його.'**
+  String get assignHint;
+
+  /// Account assignment: ignore this account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не додавати'**
+  String get assignIgnore;
+
+  /// Account assignment: the profile field of one account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Профіль для «{name}»'**
+  String assignProfileFor(String name);
+
+  /// Account assignment: no accounts were discovered.
+  ///
+  /// In uk, this message translates to:
+  /// **'Провайдер не знайшов рахунків.'**
+  String get assignNone;
+
+  /// Connection detail: open the account assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунки'**
+  String get assignEdit;
+
+  /// Connection status active.
+  ///
+  /// In uk, this message translates to:
+  /// **'Працює'**
+  String get connectionStatusActive;
+
+  /// Connection status active: explanation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Операції надходять автоматично.'**
+  String get connectionStatusActiveHint;
+
+  /// Connection status needs_reauth.
+  ///
+  /// In uk, this message translates to:
+  /// **'Потрібен повторний вхід'**
+  String get connectionStatusNeedsReauth;
+
+  /// Connection status needs_reauth: explanation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Провайдер відхилив дані входу. Синхронізацію зупинено, доки ви не підключитеся знову.'**
+  String get connectionStatusNeedsReauthHint;
+
+  /// Connection status rate_limited.
+  ///
+  /// In uk, this message translates to:
+  /// **'Провайдер просить зачекати'**
+  String get connectionStatusRateLimited;
+
+  /// Connection status rate_limited: explanation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наступна синхронізація почнеться, щойно провайдер дозволить.'**
+  String get connectionStatusRateLimitedHint;
+
+  /// Connection status error.
+  ///
+  /// In uk, this message translates to:
+  /// **'Помилка синхронізації'**
+  String get connectionStatusError;
+
+  /// Connection status error: explanation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Остання синхронізація не вдалася. Спробуйте синхронізувати ще раз.'**
+  String get connectionStatusErrorHint;
+
+  /// Connection status disabled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнено'**
+  String get connectionStatusDisabled;
+
+  /// Connection status disabled: explanation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключення вимкнено, операції не надходять.'**
+  String get connectionStatusDisabledHint;
+
+  /// Connection status this build does not know: explanation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей стан незнайомий цій версії застосунку.'**
+  String get connectionStatusUnknownHint;
+
+  /// Connection needs_reauth: connect again.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ввести дані знову'**
+  String get connectionReauth;
+
+  /// Connection: start a sync now.
+  ///
+  /// In uk, this message translates to:
+  /// **'Синхронізувати'**
+  String get connectionSync;
+
+  /// Connection: end of the last successful sync.
+  ///
+  /// In uk, this message translates to:
+  /// **'Остання синхронізація: {when}'**
+  String connectionLastSync(String when);
+
+  /// Connection: when the queued sync starts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наступна синхронізація: {when}'**
+  String connectionNextSync(String when);
+
+  /// Connection: no successful sync yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще не синхронізовано'**
+  String get connectionNeverSynced;
+
+  /// Sync run state queued.
+  ///
+  /// In uk, this message translates to:
+  /// **'Синхронізація в черзі…'**
+  String get syncQueued;
+
+  /// Sync run state running.
+  ///
+  /// In uk, this message translates to:
+  /// **'Синхронізація триває…'**
+  String get syncRunning;
+
+  /// Sync run state succeeded with its counters.
+  ///
+  /// In uk, this message translates to:
+  /// **'Синхронізовано. Нових операцій: {posted}, уже були: {duplicates}'**
+  String syncSucceeded(int posted, int duplicates);
+
+  /// Sync run state failed with its error code.
+  ///
+  /// In uk, this message translates to:
+  /// **'Синхронізація не вдалася ({code})'**
+  String syncFailed(String code);
+
+  /// Connection delete dialog title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити підключення «{name}»?'**
+  String connectionDeleteTitle(String name);
+
+  /// Connection delete dialog: the question.
+  ///
+  /// In uk, this message translates to:
+  /// **'Що зробити із завантаженими операціями?'**
+  String get connectionDeleteQuestion;
+
+  /// Connection delete: keep the accounts and operations archived.
+  ///
+  /// In uk, this message translates to:
+  /// **'Залишити як архів'**
+  String get connectionDeleteKeep;
+
+  /// Connection delete: what keeping means.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунки й операції залишаться в архіві лише для читання.'**
+  String get connectionDeleteKeepHint;
+
+  /// Connection delete: delete the accounts and operations too.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити разом'**
+  String get connectionDeleteAll;
+
+  /// Connection delete: what deleting together means.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунки підключення та всі їхні операції буде видалено.'**
+  String get connectionDeleteAllHint;
 }
 
 class _AppLocalizationsDelegate
