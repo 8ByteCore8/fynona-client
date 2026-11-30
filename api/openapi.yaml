@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.15.0
+  version: 1.17.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -2171,6 +2171,48 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
+  /v1/reconciliation/receipts:
+    get:
+      operationId: listUnmatchedReceipts
+      tags: [links]
+      summary: Receipts with a card payment no acquiring payment matched, oldest first (DOM-53).
+      description: |
+        A card payment of a receipt moves no money; it is attached to the
+        acquiring payment with its RRN, else to the only one of its amount
+        within 15 minutes. One that neither finds stays unmatched, and its
+        receipt is listed here until a later sync of the acquiring connector
+        brings its payment. A cursor this server did not issue is `400`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: false
+          description: Only this profile; all profiles when absent.
+          schema: {type: string, format: uuid}
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: cursor
+          in: query
+          required: false
+          description: '`next_cursor` of the previous page.'
+          schema: {type: string, maxLength: 200}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: One page of receipts with an unmatched card payment.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReceiptList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
   /v1/connectors:
     get:
       operationId: listConnectors
@@ -3483,15 +3525,24 @@ components:
         `accounts` (money accounts), `operations` (as Transaction shows them,
         plus `created_at` and `updated_at`), `categories` (a system category
         has `names` per language), `category_rules`, `imports`, `import_rows`
-        (each with its `import_id`) and `links` (each with `legs`). Amounts
-        are Money objects with decimal strings; an absent value is `null`.
+        (each with its `import_id`) and `links` (each with `legs`). From
+        `format_version` 3 `operations` also holds acquiring payments and
+        refunds, on their «Расчёты с эквайрингом» account with an `acquiring`
+        object (AcquiringDetails plus `merchant` and `connection_id`), their
+        legs are in `acquiring` links, and `service_accounts` lists the
+        profiles' service accounts (`id`, `profile_id`, `service`, `name`).
+        From `format_version` 4 `receipts` lists the cash registers' receipts
+        (Receipt fields plus `source`, `external_id`, `cash` and
+        `card_payments`, each with its attached `operation_id` or `null`).
+        Amounts are Money objects with decimal strings; an absent value is
+        `null`.
       properties:
         format: {type: string, enum: [fynona-export-v1]}
         format_version:
           type: integer
           minimum: 1
           description: Layout version of the archive; absent in archives of version 1 (identity data only).
-          examples: [2]
+          examples: [3]
         generated_at: {type: string, format: date-time}
     EntitlementValues:
       type: object
@@ -3688,8 +3739,8 @@ components:
           items: {type: string}
         credential_kind:
           type: string
-          enum: [token, token_request_id, public_address]
-          description: 'Which `credentials` fields a connection needs: `token`; `token` and `request_id`; or `address`.'
+          enum: [token, token_request_id, public_address, license_pin]
+          description: 'Which `credentials` fields a connection needs: `token`; `token` and `request_id`; `address`; or `license_key` and `pin_code` (else `login` and `password`), optionally `test_mode`.'
         capabilities:
           type: array
           items: {type: string}
@@ -3749,6 +3800,13 @@ components:
         token: {type: string, minLength: 1, maxLength: 4096}
         request_id: {type: string, minLength: 1, maxLength: 256}
         address: {type: string, minLength: 1, maxLength: 256}
+        license_key: {type: string, minLength: 1, maxLength: 256, description: A cash register's licence key (Checkbox).}
+        pin_code: {type: string, minLength: 1, maxLength: 64, description: The cashier's PIN for `license_key`.}
+        login: {type: string, minLength: 1, maxLength: 256, description: 'The cashier''s login, instead of `license_key` and `pin_code`.'}
+        password: {type: string, minLength: 1, maxLength: 256}
+        test_mode:
+          type: boolean
+          description: A connection to the provider's test environment (a test cash register); only such a connection takes the provider's test data, e.g. test receipts.
     ConnectionCredentialsUpdate:
       type: object
       additionalProperties: false
@@ -3763,10 +3821,13 @@ components:
         id: {type: string, format: uuid}
         external_id: {type: string, description: The provider's id of the account.}
         name: {type: string}
-        kind: {type: string, enum: [bank, card]}
+        kind:
+          type: string
+          enum: [bank, card, acquiring, cash]
+          description: '`acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile''s «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile''s cash account «Каса», moved by the register''s cash receipts (DOM-54).'
         currency: {type: string, pattern: '^[A-Z]{3}$'}
         iban: {type: string}
-        provider_type: {type: string, description: 'The provider''s own type of the account, e.g. a card tier, `fop` or `jar` for monobank.'}
+        provider_type: {type: string, description: 'The provider''s own type of the account, e.g. a card tier, `fop` or `jar` for monobank; `qr:<n>` for a monobank QR merchant with n cash desks.'}
         masked_pan: {type: string, description: The masked card number of a card account.}
         balance:
           allOf: [{$ref: '#/components/schemas/Money'}]
@@ -3926,14 +3987,17 @@ components:
       properties:
         id: {type: string, format: uuid}
         profile_id: {type: string, format: uuid}
-        account_id: {type: string, format: uuid, description: The money account the amount is on.}
+        account_id:
+          type: string
+          format: uuid
+          description: The money account the amount is on; for an acquiring payment or refund, which moves no money yet, the profile's «Расчёты с эквайрингом» (DOM-50).
         kind: {$ref: '#/components/schemas/OperationKind'}
         status: {$ref: '#/components/schemas/OperationStatus'}
         occurred_at: {type: string, format: date-time}
         local_date: {type: string, format: date, description: The date by the profile's residency (DOM-12).}
         amount:
           allOf: [{$ref: '#/components/schemas/Money'}]
-          description: Signed amount on the account with the currency's scale; negative is an outflow.
+          description: Signed amount on the account with the currency's scale; negative is an outflow. An acquiring payment shows its full amount, a refund its negative.
         category_id: {type: string, format: uuid, description: Absent when the operation has no category (an opening balance).}
         category_source: {$ref: '#/components/schemas/CategorySource'}
         description: {type: string, maxLength: 500}
@@ -3944,6 +4008,62 @@ components:
           type: string
           description: '`manual` or the connector the operation came from.'
           examples: [manual]
+        acquiring: {$ref: '#/components/schemas/AcquiringDetails'}
+        receipt:
+          allOf: [{$ref: '#/components/schemas/Receipt'}]
+          description: The fiscal receipt of a cash operation on «Каса», or the receipt a card payment of which describes this acquiring payment (DOM-53, DOM-55); absent otherwise.
+    Receipt:
+      type: object
+      description: A fiscal receipt of a cash register (DOM-55). Amounts are signed like the money they move, so a return and a service withdrawal are negative.
+      required: [id, profile_id, type, fiscal_code, occurred_at, total, payments]
+      properties:
+        id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        connection_id: {type: string, format: uuid, description: The connection that brought it; absent once that connection is deleted.}
+        type:
+          type: string
+          enum: [sell, return, service_in, service_out]
+          description: '`service_in` is a service deposit (Дт «Каса» / Кт «В пути»), `service_out` a service withdrawal (Кт «Каса», «Неразобранное» until categorized; matched as a transfer «Каса → банк»), DOM-54.'
+        fiscal_code: {type: string, maxLength: 64, description: The fiscal number of the receipt; empty when the provider gave none.}
+        occurred_at: {type: string, format: date-time}
+        total:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+        operation_id: {type: string, format: uuid, description: The operation of the cash part on «Каса»; absent when the receipt was paid only by card.}
+        payments:
+          type: array
+          items: {$ref: '#/components/schemas/ReceiptPayment'}
+    ReceiptPayment:
+      type: object
+      description: One payment of a receipt. A card payment moves no money (DOM-53); it describes the acquiring payment it is attached to.
+      required: [method, amount]
+      properties:
+        method: {type: string, enum: [cash, card]}
+        amount: {$ref: '#/components/schemas/Decimal'}
+        rrn: {type: string, maxLength: 40, description: 'The card network''s retrieval reference number, when the terminal gave one.'}
+        auth_code: {type: string, maxLength: 40}
+        card_mask: {type: string, maxLength: 32}
+        operation_id: {type: string, format: uuid, description: 'The acquiring payment a card payment is attached to: the one with its RRN, else the only one of its amount within 15 minutes; absent while unmatched.'}
+    ReceiptList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Receipt'}
+        next_cursor: {type: string, description: Absent on the last page (API-31).}
+    AcquiringDetails:
+      type: object
+      description: An acquiring payment or refund (DOM-50, DOM-51); absent on other operations. Amounts are signed like the operation, so net = gross − fee.
+      required: [gross, fee, net, rrn, approval_code, short_qr_id]
+      properties:
+        gross: {$ref: '#/components/schemas/Decimal'}
+        fee: {$ref: '#/components/schemas/Decimal'}
+        net: {$ref: '#/components/schemas/Decimal'}
+        rrn: {type: string, maxLength: 40, description: The card network's retrieval reference number; empty when the acquirer gave none.}
+        approval_code: {type: string, maxLength: 40}
+        short_qr_id: {type: string, maxLength: 40, description: The QR cash desk the payment came through.}
+        settlement_link_id: {type: string, format: uuid, description: The active settlement link (type `acquiring`) that pays the payment out; absent while it is unsettled.}
+        settlement_operation_id: {type: string, format: uuid, description: The bank inflow of that settlement.}
     TransactionCreate:
       type: object
       additionalProperties: false
@@ -4249,8 +4369,8 @@ components:
               category_id: {type: string, format: uuid}
     LinkType:
       type: string
-      enum: [transfer, inter_profile]
-      description: '`transfer` between money accounts of one profile through «В пути» (DOM-40), `inter_profile` between profiles through «Расчёты с другими профилями» (DOM-42).'
+      enum: [transfer, inter_profile, acquiring]
+      description: '`transfer` between money accounts of one profile through «В пути» (DOM-40), `inter_profile` between profiles through «Расчёты с другими профилями» (DOM-42), `acquiring` a settlement: the acquiring payments and refunds one bank inflow from the acquirer pays out through «Расчёты с эквайрингом» (DOM-51); only matching makes it, the user confirms, rejects or breaks it.'
     LinkKind:
       type: string
       enum: [profit_withdrawal, dividends, salary, other]

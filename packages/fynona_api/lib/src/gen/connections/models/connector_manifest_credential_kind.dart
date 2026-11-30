@@ -3,7 +3,8 @@
 enum ConnectorManifestCredentialKindValue {
   token("token"),
   tokenRequestId("token_request_id"),
-  publicAddress("public_address");
+  publicAddress("public_address"),
+  licensePin("license_pin");
 
   const ConnectorManifestCredentialKindValue(this.value);
   final String value;
@@ -19,6 +20,9 @@ sealed class ConnectorManifestCredentialKind {
   );
   static const publicAddress = ConnectorManifestCredentialKindKnown(
     ConnectorManifestCredentialKindValue.publicAddress,
+  );
+  static const licensePin = ConnectorManifestCredentialKindKnown(
+    ConnectorManifestCredentialKindValue.licensePin,
   );
   factory ConnectorManifestCredentialKind.fromJson(Object? json) {
     if (!(json is String)) {

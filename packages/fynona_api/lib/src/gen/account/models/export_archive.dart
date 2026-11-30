@@ -8,8 +8,17 @@ import 'export_archive_format.dart';
 /// `accounts` (money accounts), `operations` (as Transaction shows them,
 /// plus `created_at` and `updated_at`), `categories` (a system category
 /// has `names` per language), `category_rules`, `imports`, `import_rows`
-/// (each with its `import_id`) and `links` (each with `legs`). Amounts
-/// are Money objects with decimal strings; an absent value is `null`.
+/// (each with its `import_id`) and `links` (each with `legs`). From
+/// `format_version` 3 `operations` also holds acquiring payments and
+/// refunds, on their «Расчёты с эквайрингом» account with an `acquiring`
+/// object (AcquiringDetails plus `merchant` and `connection_id`), their
+/// legs are in `acquiring` links, and `service_accounts` lists the
+/// profiles' service accounts (`id`, `profile_id`, `service`, `name`).
+/// From `format_version` 4 `receipts` lists the cash registers' receipts
+/// (Receipt fields plus `source`, `external_id`, `cash` and
+/// `card_payments`, each with its attached `operation_id` or `null`).
+/// Amounts are Money objects with decimal strings; an absent value is
+/// `null`.
 class ExportArchive {
   const ExportArchive({
     required this.format,

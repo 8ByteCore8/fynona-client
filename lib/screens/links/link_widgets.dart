@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:fynona_ui/fynona_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../account/account.dart' show newIdempotencyKey;
@@ -12,12 +13,16 @@ import '../../finance/links.dart';
 import '../../finance/operations.dart';
 import '../../finance/overview.dart' show noRetry;
 import '../../l10n/gen/app_localizations.dart';
+import '../../shell/router.dart';
 import '../account/account_widgets.dart';
 import '../auth/auth_widgets.dart';
+import '../operations/operation_labels.dart';
 import '../profiles/profile_labels.dart';
 
 ValueKey<String> linkTileKey(String id) => ValueKey('link-$id');
 ValueKey<String> linkMenuKey(String id) => ValueKey('link-menu-$id');
+ValueKey<String> linkLegKey(String operationId) =>
+    ValueKey('link-leg-$operationId');
 ValueKey<String> linkActionKey(LinkAction action) =>
     ValueKey('link-action-${action.name}');
 
@@ -62,6 +67,7 @@ String linkStatusLabel(AppLocalizations l, LinkStatus status) =>
 /// its kind.
 String linkTitle(AppLocalizations l, Link link) {
   if (link.type == LinkType.transfer) return l.linkTypeTransfer;
+  if (link.type == LinkType.acquiring) return l.linkTypeAcquiring;
   final kind = link.kind;
   return kind == null
       ? l.linkTypeInterProfile
@@ -119,11 +125,11 @@ class LinkTile extends ConsumerWidget {
     return MergeSemantics(
       child: ListTile(
         key: linkTileKey(link.id),
-        leading: Icon(
-          link.type == LinkType.transfer
-              ? Icons.swap_horiz_rounded
-              : Icons.compare_arrows_rounded,
-        ),
+        leading: Icon(switch (link.type) {
+          LinkType.transfer => Icons.swap_horiz_rounded,
+          LinkType.acquiring => Icons.qr_code_2_rounded,
+          _ => Icons.compare_arrows_rounded,
+        }),
         title: Text(linkTitle(l, link)),
         subtitle: Text(
           [legs, linkStatusLabel(l, link.status)].join('\n'),
@@ -145,6 +151,39 @@ class LinkTile extends ConsumerWidget {
                     ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// One linked operation of a link, e.g. an acquiring payment of a
+/// settlement (DOM-51): its amount and account; opens the operation.
+class LinkLegTile extends ConsumerWidget {
+  const LinkLegTile({super.key, required this.leg});
+
+  final LinkLeg leg;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final account = (ref.watch(allAccountsProvider).value ?? const <Account>[])
+        .where((a) => a.id == leg.accountId)
+        .firstOrNull;
+    return Semantics(
+      onTapHint: l.linkLegOpen,
+      child: ListTile(
+        key: linkLegKey(leg.operationId),
+        leading: const Icon(Icons.subdirectory_arrow_right_rounded),
+        title: Text(
+          formatMoney(leg.amount),
+          style: FynonaTypography.rowTitle.copyWith(
+            color: amountColor(context.fynonaColors, leg.amount),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        subtitle: account == null ? null : Text(account.name),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => context.go(operationPath(leg.operationId)),
       ),
     );
   }

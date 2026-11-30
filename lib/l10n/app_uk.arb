@@ -2026,5 +2026,145 @@
   "reauthConnectNew": "Нове підключення",
   "@reauthConnectNew": {
     "description": "Re-auth form: button that connects the other customer's credentials as a new connection."
+  },
+  "connectHintPrivat24": "У Приват24 для бізнесу відкрийте «Інтеграція (Автоклієнт)» → «Підключити API». У «Обмеження по сервісам» залиште лише «Отримання балансів і транзакцій за рахунками», тоді токен дає змогу лише читати. Вставте токен сюди: він зберігається лише зашифрованим на сервері.",
+  "@connectHintPrivat24": {
+    "description": "Connect form instruction for Privat24 Business: how to create a read-only token. The quoted names are Privat24's own menu labels."
+  },
+  "connectHintMonobankQr": "Створіть токен в особистому кабінеті monobank для бізнесу (web.monobank.ua) і вставте його сюди. Fynona лише читає платежі еквайрингу; токен зберігається лише зашифрованим на сервері.",
+  "@connectHintMonobankQr": {
+    "description": "Connect form instruction for monobank QR acquiring."
+  },
+  "connectHintLicensePin": "Вкажіть ключ ліцензії каси й PIN-код касира з кабінету Checkbox або логін і пароль касира. Fynona лише читає чеки; дані зберігаються лише зашифрованими на сервері.",
+  "@connectHintLicensePin": {
+    "description": "Connect form instruction for a cash register (Checkbox): licence key and PIN, or login and password."
+  },
+  "connectByLicense": "Ключ і PIN",
+  "@connectByLicense": {
+    "description": "Cash register connect form: sign in with the licence key and the cashier's PIN."
+  },
+  "connectByLogin": "Логін і пароль",
+  "@connectByLogin": {
+    "description": "Cash register connect form: sign in with the cashier's login and password."
+  },
+  "connectLicenseKey": "Ключ ліцензії каси",
+  "@connectLicenseKey": {
+    "description": "Cash register connect form: the licence key field."
+  },
+  "connectPinCode": "PIN-код касира",
+  "@connectPinCode": {
+    "description": "Cash register connect form: the cashier's PIN field."
+  },
+  "connectLogin": "Логін касира",
+  "@connectLogin": {
+    "description": "Cash register connect form: the cashier's login field."
+  },
+  "connectPassword": "Пароль касира",
+  "@connectPassword": {
+    "description": "Cash register connect form: the cashier's password field."
+  },
+  "connectTestMode": "Тестова каса",
+  "@connectTestMode": {
+    "description": "Cash register connect form: switch for the provider's test environment."
+  },
+  "connectTestModeHint": "Лише для тестового середовища провайдера: тоді завантажуються й тестові чеки.",
+  "@connectTestModeHint": {
+    "description": "Cash register connect form: what the test switch does."
+  },
+  "acquiringTitle": "Еквайринг",
+  "@acquiringTitle": {
+    "description": "Operation detail: section of an acquiring payment or refund."
+  },
+  "acquiringGross": "Сума платежу",
+  "@acquiringGross": {
+    "description": "Acquiring payment: the full amount the customer paid."
+  },
+  "acquiringFee": "Комісія",
+  "@acquiringFee": {
+    "description": "Acquiring payment: the acquirer's fee."
+  },
+  "acquiringNet": "До виплати",
+  "@acquiringNet": {
+    "description": "Acquiring payment: the amount the acquirer pays out (gross minus fee)."
+  },
+  "acquiringRrn": "RRN",
+  "@acquiringRrn": {
+    "description": "Acquiring payment: the card network's retrieval reference number."
+  },
+  "acquiringApprovalCode": "Код авторизації",
+  "@acquiringApprovalCode": {
+    "description": "Acquiring payment: the approval code."
+  },
+  "acquiringQrDesk": "Каса QR",
+  "@acquiringQrDesk": {
+    "description": "Acquiring payment: the QR cash desk it came through."
+  },
+  "acquiringSettlement": "Виплата",
+  "@acquiringSettlement": {
+    "description": "Acquiring payment: the bank inflow that pays it out."
+  },
+  "acquiringSettlementOpen": "Відкрити операцію виплати",
+  "@acquiringSettlementOpen": {
+    "description": "Acquiring payment: hint of the tile that opens the settlement operation."
+  },
+  "acquiringUnsettled": "Ще не виплачено",
+  "@acquiringUnsettled": {
+    "description": "Acquiring payment: no settlement links it yet."
+  },
+  "linkTypeAcquiring": "Виплата еквайрингу",
+  "@linkTypeAcquiring": {
+    "description": "Link type: the acquiring payments one bank inflow pays out."
+  },
+  "linkLegOpen": "Відкрити операцію",
+  "@linkLegOpen": {
+    "description": "Link: hint of a linked operation's tile that opens it."
+  },
+  "receiptTitle": "Чек",
+  "@receiptTitle": {
+    "description": "Operation detail: section of the attached fiscal receipt."
+  },
+  "receiptTotal": "Сума чека",
+  "@receiptTotal": {
+    "description": "Receipt: its total."
+  },
+  "receiptFiscalCode": "Фіскальний номер",
+  "@receiptFiscalCode": {
+    "description": "Receipt: its fiscal number."
+  },
+  "receiptPayments": "Оплата",
+  "@receiptPayments": {
+    "description": "Receipt: the payments it was paid with."
+  },
+  "receiptMethodCash": "Готівка",
+  "@receiptMethodCash": {
+    "description": "Receipt payment method: cash."
+  },
+  "receiptMethodCard": "Картка",
+  "@receiptMethodCard": {
+    "description": "Receipt payment method: card."
+  },
+  "receiptTypeSell": "Продаж",
+  "@receiptTypeSell": {
+    "description": "Receipt type: a sale."
+  },
+  "receiptTypeReturn": "Повернення",
+  "@receiptTypeReturn": {
+    "description": "Receipt type: a return."
+  },
+  "receiptTypeServiceIn": "Службове внесення",
+  "@receiptTypeServiceIn": {
+    "description": "Receipt type: a service deposit into the cash register."
+  },
+  "receiptTypeServiceOut": "Службова видача",
+  "@receiptTypeServiceOut": {
+    "description": "Receipt type: a service withdrawal from the cash register."
+  },
+  "reconciliationScopeReceipts": "Чеки без платежу",
+  "@reconciliationScopeReceipts": {
+    "description": "Reconciliation filter: card receipts no acquiring payment matched yet."
+  },
+  "reconciliationReceiptsEmpty": "Усі чеки з карткою знайшли свої платежі.",
+  "@reconciliationReceiptsEmpty": {
+    "description": "Reconciliation: no unmatched card receipts."
   }
 }

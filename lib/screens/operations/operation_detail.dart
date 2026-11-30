@@ -17,6 +17,7 @@ import '../links/link_widgets.dart';
 import '../profiles/profile_labels.dart';
 import 'operation_dialogs.dart';
 import 'operation_labels.dart';
+import 'receipt_widgets.dart';
 
 const operationDetailKey = ValueKey('operation-detail');
 const operationAmountKey = ValueKey('operation-amount');
@@ -27,6 +28,14 @@ const operationDeleteKey = ValueKey('operation-delete');
 const operationNoteFieldKey = ValueKey('operation-note-field');
 const operationTransfersKey = ValueKey('operation-transfers');
 const operationLinkProfileKey = ValueKey('operation-link-profile');
+const acquiringKey = ValueKey('acquiring');
+const acquiringGrossKey = ValueKey('acquiring-gross');
+const acquiringFeeKey = ValueKey('acquiring-fee');
+const acquiringNetKey = ValueKey('acquiring-net');
+const acquiringRrnKey = ValueKey('acquiring-rrn');
+const acquiringCodeKey = ValueKey('acquiring-approval-code');
+const acquiringQrKey = ValueKey('acquiring-qr');
+const acquiringSettlementKey = ValueKey('acquiring-settlement');
 
 /// One operation on its own screen (compact windows; CLI-13).
 class OperationScreen extends StatelessWidget {
@@ -266,6 +275,10 @@ class _Details extends ConsumerWidget {
           onTap: () => _editNote(context, ref),
         ),
         field(l.operationSource, operationSourceLabel(l, operation.source)),
+        if (operation.acquiring case final details?)
+          _Acquiring(operation: operation, details: details),
+        if (operation.receipt case final receipt?)
+          ReceiptSection(receipt: receipt),
         _Transfers(operation: operation),
         if (manual)
           SectionBody(
@@ -300,6 +313,77 @@ class _Details extends ConsumerWidget {
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// An acquiring payment or refund (DOM-50, DOM-51): gross, fee and net as
+/// the server wrote them in the operation's currency, the card references,
+/// and the settlement that pays it out, which opens on tap.
+class _Acquiring extends ConsumerWidget {
+  const _Acquiring({required this.operation, required this.details});
+
+  final Transaction operation;
+  final AcquiringDetails details;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final currency = operation.amount.currency;
+    final settlementId = details.settlementOperationId;
+    final settlement = settlementId == null
+        ? null
+        : ref.watch(transactionProvider(settlementId)).value?.value;
+    Widget field(String label, String value, Key key) => ListTile(
+      key: key,
+      title: Text(label),
+      subtitle: Text(value.isEmpty ? l.operationNoValue : value),
+    );
+    return Column(
+      key: acquiringKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(l.acquiringTitle),
+        field(
+          l.acquiringGross,
+          '${details.gross} $currency',
+          acquiringGrossKey,
+        ),
+        field(l.acquiringFee, '${details.fee} $currency', acquiringFeeKey),
+        field(l.acquiringNet, '${details.net} $currency', acquiringNetKey),
+        field(l.acquiringRrn, details.rrn, acquiringRrnKey),
+        if (details.approvalCode.isNotEmpty)
+          field(
+            l.acquiringApprovalCode,
+            details.approvalCode,
+            acquiringCodeKey,
+          ),
+        if (details.shortQrId.isNotEmpty)
+          field(l.acquiringQrDesk, details.shortQrId, acquiringQrKey),
+        Semantics(
+          onTapHint: settlementId == null ? null : l.acquiringSettlementOpen,
+          child: ListTile(
+            key: acquiringSettlementKey,
+            leading: const Icon(Icons.account_balance_rounded),
+            title: Text(l.acquiringSettlement),
+            subtitle: Text(switch ((settlementId, settlement)) {
+              (null, _) => l.acquiringUnsettled,
+              (_, final t?) => [
+                formatMoney(t.amount),
+                formatDay(context, t.localDate),
+                if (t.counterparty.isNotEmpty) t.counterparty,
+              ].join(' · '),
+              _ => l.linkLegOpen,
+            }),
+            trailing: settlementId == null
+                ? null
+                : const Icon(Icons.chevron_right_rounded),
+            onTap: settlementId == null
+                ? null
+                : () => context.go(operationPath(settlementId)),
+          ),
+        ),
       ],
     );
   }
@@ -340,7 +424,12 @@ class _Transfers extends ConsumerWidget {
               ),
             ),
           ),
-        for (final link in items) LinkTile(link: link),
+        for (final link in items) ...[
+          LinkTile(link: link),
+          if (link.type == LinkType.acquiring)
+            for (final leg in link.legs)
+              if (leg.operationId != operation.id) LinkLegTile(leg: leg),
+        ],
         if (linkable)
           SectionBody(
             child: Align(

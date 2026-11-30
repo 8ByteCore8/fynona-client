@@ -2,7 +2,24 @@
 
 /// Sent once; stored encrypted and never returned (SEC-30, SEC-32).
 class ConnectionCredentials {
-  const ConnectionCredentials({this.token, this.requestId, this.address});
+  const ConnectionCredentials({
+    this.token,
+    this.requestId,
+    this.address,
+
+    /// A cash register's licence key (Checkbox).
+    this.licenseKey,
+
+    /// The cashier's PIN for `license_key`.
+    this.pinCode,
+
+    /// The cashier's login, instead of `license_key` and `pin_code`.
+    this.login,
+    this.password,
+
+    /// A connection to the provider's test environment (a test cash register); only such a connection takes the provider's test data, e.g. test receipts.
+    this.testMode,
+  });
 
   factory ConnectionCredentials.fromJson(Map<String, Object?> json) {
     if (json.keys.any((key) => !_knownKeys.contains(key))) {
@@ -14,6 +31,17 @@ class ConnectionCredentials {
           ? json["request_id"] as String
           : null,
       address: json.containsKey("address") ? json["address"] as String : null,
+      licenseKey: json.containsKey("license_key")
+          ? json["license_key"] as String
+          : null,
+      pinCode: json.containsKey("pin_code") ? json["pin_code"] as String : null,
+      login: json.containsKey("login") ? json["login"] as String : null,
+      password: json.containsKey("password")
+          ? json["password"] as String
+          : null,
+      testMode: json.containsKey("test_mode")
+          ? json["test_mode"] as bool
+          : null,
     );
   }
 
@@ -23,11 +51,39 @@ class ConnectionCredentials {
 
   final String? address;
 
-  static const _knownKeys = <String>{"token", "request_id", "address"};
+  /// A cash register's licence key (Checkbox).
+  final String? licenseKey;
+
+  /// The cashier's PIN for `license_key`.
+  final String? pinCode;
+
+  /// The cashier's login, instead of `license_key` and `pin_code`.
+  final String? login;
+
+  final String? password;
+
+  /// A connection to the provider's test environment (a test cash register); only such a connection takes the provider's test data, e.g. test receipts.
+  final bool? testMode;
+
+  static const _knownKeys = <String>{
+    "token",
+    "request_id",
+    "address",
+    "license_key",
+    "pin_code",
+    "login",
+    "password",
+    "test_mode",
+  };
 
   Map<String, Object?> toJson() => {
     if (this.token != null) "token": this.token,
     if (this.requestId != null) "request_id": this.requestId,
     if (this.address != null) "address": this.address,
+    if (this.licenseKey != null) "license_key": this.licenseKey,
+    if (this.pinCode != null) "pin_code": this.pinCode,
+    if (this.login != null) "login": this.login,
+    if (this.password != null) "password": this.password,
+    if (this.testMode != null) "test_mode": this.testMode,
   };
 }

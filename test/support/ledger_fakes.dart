@@ -14,6 +14,15 @@ const incomeId = 'op-income';
 const suggestedLinkId = 'link-suggested';
 const confirmedLinkId = 'link-confirmed';
 const importId = 'import-1';
+const kasaId = 'acc-kasa';
+const acquiringServiceId = 'svc-acquiring';
+const acqPaymentId = 'op-acq-1';
+const acqSecondId = 'op-acq-2';
+const acqUnsettledId = 'op-acq-3';
+const settlementId = 'op-settle';
+const suggestedSettlementId = 'op-settle-2';
+const settlementLinkId = 'link-acq';
+const acqSuggestionId = 'link-acq-suggested';
 
 /// [FakeOperationsServer] with the rest of the ledger: the capital of
 /// `/v1/analytics/capital` (or `503 rates.unavailable` with
@@ -32,6 +41,7 @@ final class FakeLedgerServer extends FakeOperationsServer {
     super.count,
     bool transfers = false,
     int unreconciled = 0,
+    bool business = false,
     this.ratesUnavailable = false,
   }) {
     if (transfers) {
@@ -66,6 +76,7 @@ final class FakeLedgerServer extends FakeOperationsServer {
           ]),
         );
     }
+    if (business) _addBusiness();
     for (var n = 1; n <= unreconciled; n++) {
       postings.add({
         'posting_id': 'posting-$n',
@@ -86,6 +97,139 @@ final class FakeLedgerServer extends FakeOperationsServer {
 
   final links = <Map<String, Object?>>[];
   final postings = <Map<String, Object?>>[];
+
+  /// Receipts with an unmatched card payment (`/v1/reconciliation/receipts`).
+  final unmatchedReceipts = <Map<String, Object?>>[];
+
+  static Map<String, Object?> _acquiring(
+    String id,
+    String gross,
+    String fee,
+    String net, {
+    String rrn = '',
+    String? settlementLinkId,
+    String? settlementOperationId,
+  }) => {
+    ..._op(id, acquiringServiceId, fopId, gross, 'income', 'QR'),
+    'source': 'monobank_qr',
+    'acquiring': {
+      'gross': gross,
+      'fee': fee,
+      'net': net,
+      'rrn': rrn,
+      'approval_code': rrn.isEmpty ? '' : 'A$rrn',
+      'short_qr_id': 'QR01',
+      'settlement_link_id': ?settlementLinkId,
+      'settlement_operation_id': ?settlementOperationId,
+    },
+  };
+
+  static Map<String, Object?> _receipt(
+    String id,
+    String total,
+    List<Map<String, Object?>> payments, {
+    String? operationId,
+  }) => {
+    'id': id,
+    'profile_id': fopId,
+    'connection_id': 'conn-checkbox',
+    'type': 'sell',
+    'fiscal_code': 'FN-$id',
+    'occurred_at': '2026-10-01T10:00:00Z',
+    'total': {'amount': total, 'currency': 'UAH'},
+    'operation_id': ?operationId,
+    'payments': payments,
+  };
+
+  /// The business details of DOM-50…DOM-55 in the ФОП profile: «Каса» with
+  /// its balance; two monobank QR payments a bank inflow pays out under an
+  /// automatic `acquiring` link, the first with a Checkbox receipt paid half
+  /// in cash and half by card; a third payment only suggested for a second
+  /// inflow; and one receipt whose card payment nothing matched.
+  void _addBusiness() {
+    accounts
+      ..add({
+        'id': fopAccountId,
+        'profile_id': fopId,
+        'kind': 'bank',
+        'currency': 'UAH',
+        'source': 'connection',
+        'name': 'Рахунок ФОП',
+        'archived': false,
+        'created_at': '2026-11-27T12:00:00Z',
+      })
+      ..add({
+        'id': kasaId,
+        'profile_id': fopId,
+        'kind': 'cash',
+        'currency': 'UAH',
+        'source': 'connection',
+        'name': 'Каса',
+        'archived': false,
+        'created_at': '2026-11-27T12:00:00Z',
+      });
+    operations.addAll([
+      {
+        ..._acquiring(
+          acqPaymentId,
+          '1000.00',
+          '13.00',
+          '987.00',
+          rrn: '123456789012',
+          settlementLinkId: settlementLinkId,
+          settlementOperationId: settlementId,
+        ),
+        'receipt': _receipt('rcpt-1', '1000.00', [
+          {'method': 'cash', 'amount': '400.00'},
+          {
+            'method': 'card',
+            'amount': '600.00',
+            'rrn': '123456789012',
+            'card_mask': '4444****1111',
+            'operation_id': acqPaymentId,
+          },
+        ], operationId: 'op-kasa-1'),
+      },
+      _acquiring(
+        acqSecondId,
+        '500.00',
+        '6.50',
+        '493.50',
+        settlementLinkId: settlementLinkId,
+        settlementOperationId: settlementId,
+      ),
+      _acquiring(acqUnsettledId, '200.00', '2.60', '197.40'),
+      {
+        ..._op(settlementId, fopAccountId, fopId, '1480.50', 'transfer', ''),
+        'counterparty': 'Universal Bank',
+      },
+      _op(suggestedSettlementId, fopAccountId, fopId, '197.40', 'transfer', ''),
+    ]);
+    links
+      ..add(
+        _link(settlementLinkId, 'auto', type: 'acquiring', [
+          (acqPaymentId, acquiringServiceId, '987.00'),
+          (acqSecondId, acquiringServiceId, '493.50'),
+          (settlementId, fopAccountId, '1480.50'),
+        ]),
+      )
+      ..add(
+        _link(acqSuggestionId, 'suggested', type: 'acquiring', [
+          (acqUnsettledId, acquiringServiceId, '197.40'),
+          (suggestedSettlementId, fopAccountId, '197.40'),
+        ]),
+      );
+    unmatchedReceipts.add(
+      _receipt('rcpt-2', '350.00', [
+        {
+          'method': 'card',
+          'amount': '350.00',
+          'rrn': '999',
+          'card_mask': '5555****2222',
+        },
+      ]),
+    );
+  }
 
   /// Uploads as the server got them: the form fields by name.
   final uploads = <Map<String, String>>[];
@@ -321,6 +465,8 @@ final class FakeLedgerServer extends FakeOperationsServer {
         );
         links.insert(0, created);
         return _store(o, 201, created);
+      case ('GET', '/v1/reconciliation/receipts'):
+        return _paged(o, unmatchedReceipts);
       case ('GET', '/v1/reconciliation'):
         return _paged(o, [
           for (final p in postings)
@@ -362,7 +508,11 @@ final class FakeLedgerServer extends FakeOperationsServer {
         return _ok(200, {
           'items': [
             {
-              'amount': id == monoId ? '50.00' : '-7260.00',
+              'amount': switch (id) {
+                monoId => '50.00',
+                kasaId => '1250.50',
+                _ => '-7260.00',
+              },
               'currency': id == monoId ? 'USD' : 'UAH',
             },
           ],
