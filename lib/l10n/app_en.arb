@@ -429,5 +429,8 @@
   "connectionDeleteKeep": "Keep as archive",
   "connectionDeleteKeepHint": "The accounts and operations stay archived, read-only.",
   "connectionDeleteAll": "Delete together",
-  "connectionDeleteAllHint": "The connection's accounts and all their operations are deleted."
+  "connectionDeleteAllHint": "The connection's accounts and all their operations are deleted.",
+  "syncProgress": "Syncing… Operations fetched: {fetched}, new: {posted}",
+  "reauthMismatchHint": "These credentials belong to another customer of the bank, so they cannot be added to this connection. You can connect them as a new connection.",
+  "reauthConnectNew": "New connection"
 }

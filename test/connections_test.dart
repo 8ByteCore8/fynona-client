@@ -24,6 +24,7 @@ import 'semantics_test.dart' show unlabelledInteractiveNodes;
 import 'support/api_fakes.dart';
 import 'support/auth_fakes.dart';
 import 'support/connections_fakes.dart';
+import 'support/event_fakes.dart';
 import 'support/harness.dart';
 
 late FakeConnectionsServer server;
@@ -38,6 +39,7 @@ Future<void> pumpAt(
   List<Locale> locales = const [Locale('uk')],
   MemoryRefreshTokenStore? store,
   ProfileChoiceStore? choices,
+  FakeLiveEvents? events,
 }) => pumpApp(
   tester,
   initialLocation: at,
@@ -47,7 +49,27 @@ Future<void> pumpAt(
   transport: fakeApiTransport(server.adapter),
   store: store,
   choices: choices,
+  events: events,
 );
+
+/// The live socket is down: screens fall back to polling.
+FakeLiveEvents socketDown() => FakeLiveEvents(available: false);
+
+/// A few frames and the coalescing window: settling never ends while a
+/// run's progress indicator spins.
+Future<void> pumpFrames(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// Starts a sync without settling.
+Future<void> startSync(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(connectionSyncKey));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(connectionSyncKey));
+  await pumpFrames(tester);
+}
 
 Future<void> tapKey(WidgetTester tester, Key key) async {
   await tester.ensureVisible(find.byKey(key).first);
@@ -345,12 +367,138 @@ void main() {
       expect(find.text('Підключення: Fake Bank'), findsOneWidget);
       expect(find.byKey(connectTokenFieldKey), findsOneWidget);
     });
+
+    testWidgets('re-auth renews the same connection by PUT credentials', (
+      tester,
+    ) async {
+      server = FakeConnectionsServer(statuses: ['needs_reauth']);
+      final id = connectionId('needs_reauth');
+      await pumpAt(tester, connectionPath(id));
+      await tapKey(tester, connectionReauthKey);
+      await tester.enterText(find.byKey(connectTokenFieldKey), secret);
+      await tapKey(tester, connectSubmitKey);
+      final put = server.to('PUT', '/v1/connections/$id/credentials').single;
+      expect(bodyOf(put), {
+        'credentials': {'token': secret},
+      });
+      expect(put.headers['Idempotency-Key'], isNotNull);
+      expect(server.to('POST', '/v1/connections'), isEmpty);
+      expect(server.connections.map((c) => c['id']), [id]);
+      // No assignment dialog: the accounts stay as they were.
+      expect(find.byKey(assignSubmitKey), findsNothing);
+      expect(find.byKey(connectSubmitKey), findsNothing);
+      expect(find.text('Працює'), findsWidgets);
+      expect(find.byKey(connectionReauthKey), findsNothing);
+    });
+
+    testWidgets('credentials of another customer: the server text and a new '
+        'connection offered', (tester) async {
+      server = FakeConnectionsServer(statuses: ['needs_reauth']);
+      final id = connectionId('needs_reauth');
+      await pumpAt(tester, connectionPath(id));
+      await tapKey(tester, connectionReauthKey);
+      await tester.enterText(find.byKey(connectTokenFieldKey), 'other');
+      await tapKey(tester, connectSubmitKey);
+      expect(find.text(FakeConnectionsServer.mismatchDetail), findsOneWidget);
+      expect(
+        find.textContaining('належать іншому клієнту банку'),
+        findsOneWidget,
+      );
+      expect(editable(tester, connectTokenFieldKey).controller.text, isEmpty);
+      expect(server.connections.single['status'], 'needs_reauth');
+
+      await tapKey(tester, reauthConnectNewKey);
+      // The connect form of the same connector, for a new connection.
+      expect(find.text('Підключення: Fake Bank'), findsOneWidget);
+      await tester.enterText(find.byKey(connectTokenFieldKey), 'other');
+      await tapKey(tester, connectSubmitKey);
+      expect(server.to('POST', '/v1/connections'), hasLength(1));
+      expect(server.connections, hasLength(2));
+    });
   });
 
   group('sync (INT-12, API-33)', () {
-    testWidgets('creates a run and polls it until it succeeds', (tester) async {
+    testWidgets('progress and result come from events, without polling', (
+      tester,
+    ) async {
+      server = FakeConnectionsServer(
+        statuses: ['active'],
+        reportProgress: true,
+      );
+      final events = FakeLiveEvents();
+      await pumpAt(
+        tester,
+        connectionPath(connectionId('active')),
+        events: events,
+      );
+      expect(events.open, isNotNull);
+      await startSync(tester);
+      expect(find.text('Синхронізація в черзі…'), findsOneWidget);
+      // The socket is open: nothing is read again without an event.
+      await tester.pump(syncPollInterval * 3);
+      expect(server.to('GET', '/v1/sync-runs/run-1'), isEmpty);
+
+      events.send('sync_run', 'run-1', type: 'sync_run.running');
+      await flushSocket(tester);
+      await pumpFrames(tester);
+      expect(server.to('GET', '/v1/sync-runs/run-1'), hasLength(1));
+      expect(
+        find.text('Синхронізація… Отримано операцій: 5, нових: 4'),
+        findsOneWidget,
+      );
+      // Another run's event is not this one.
+      events.send('sync_run', 'run-other', type: 'sync_run.progress');
+      await flushSocket(tester);
+      await pumpFrames(tester);
+      expect(server.to('GET', '/v1/sync-runs/run-1'), hasLength(1));
+
+      events.send('sync_run', 'run-1', type: 'sync_run.succeeded');
+      await flushSocket(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Синхронізовано. Нових операцій: 2, уже були: 1'),
+        findsOneWidget,
+      );
+      expect(server.to('GET', '/v1/sync-runs/run-1'), hasLength(2));
+    });
+
+    testWidgets('a socket that drops mid-run falls back to polling', (
+      tester,
+    ) async {
       server = FakeConnectionsServer(statuses: ['active']);
-      await pumpAt(tester, connectionPath(connectionId('active')));
+      final events = FakeLiveEvents();
+      await pumpAt(
+        tester,
+        connectionPath(connectionId('active')),
+        events: events,
+      );
+      await startSync(tester);
+      events.available = false;
+      events.open!.drop();
+      await flushSocket(tester);
+      await tester.pump();
+      expect(liveStream(tester).connected, isFalse);
+      await tester.pump(syncPollInterval);
+      await tester.pump();
+      expect(server.to('GET', '/v1/sync-runs/run-1'), hasLength(1));
+      expect(find.text('Синхронізація триває…'), findsOneWidget);
+      await tester.pump(syncPollInterval);
+      await tester.pump();
+      expect(
+        find.text('Синхронізовано. Нових операцій: 2, уже були: 1'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('socket down: creates a run and polls it until it succeeds', (
+      tester,
+    ) async {
+      server = FakeConnectionsServer(statuses: ['active']);
+      await pumpAt(
+        tester,
+        connectionPath(connectionId('active')),
+        events: socketDown(),
+      );
       // Pumped by hand: settling would run the polls to the end.
       await tester.tap(find.byKey(connectionSyncKey));
       const path = '/v1/connections/conn-active/sync-runs';
@@ -382,7 +530,11 @@ void main() {
         statuses: ['active'],
         syncError: 'connection.needs_reauth',
       );
-      await pumpAt(tester, connectionPath(connectionId('active')));
+      await pumpAt(
+        tester,
+        connectionPath(connectionId('active')),
+        events: socketDown(),
+      );
       await tapKey(tester, connectionSyncKey);
       await tester.pump(syncPollInterval);
       await tester.pump();

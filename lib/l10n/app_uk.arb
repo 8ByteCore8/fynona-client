@@ -2006,5 +2006,25 @@
   "connectionDeleteAllHint": "Рахунки підключення та всі їхні операції буде видалено.",
   "@connectionDeleteAllHint": {
     "description": "Connection delete: what deleting together means."
+  },
+  "syncProgress": "Синхронізація… Отримано операцій: {fetched}, нових: {posted}",
+  "@syncProgress": {
+    "description": "Sync run running with the counters a live progress event brought.",
+    "placeholders": {
+      "fetched": {
+        "type": "int"
+      },
+      "posted": {
+        "type": "int"
+      }
+    }
+  },
+  "reauthMismatchHint": "Ці дані належать іншому клієнту банку, тож до цього підключення їх не додати. Їх можна підключити як нове підключення.",
+  "@reauthMismatchHint": {
+    "description": "Re-auth form: the credentials are of another provider customer; suggests a new connection."
+  },
+  "reauthConnectNew": "Нове підключення",
+  "@reauthConnectNew": {
+    "description": "Re-auth form: button that connects the other customer's credentials as a new connection."
   }
 }

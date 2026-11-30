@@ -1463,4 +1463,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get connectionDeleteAllHint =>
       'The connection\'s accounts and all their operations are deleted.';
+
+  @override
+  String syncProgress(int fetched, int posted) {
+    return 'Syncing… Operations fetched: $fetched, new: $posted';
+  }
+
+  @override
+  String get reauthMismatchHint =>
+      'These credentials belong to another customer of the bank, so they cannot be added to this connection. You can connect them as a new connection.';
+
+  @override
+  String get reauthConnectNew => 'New connection';
 }

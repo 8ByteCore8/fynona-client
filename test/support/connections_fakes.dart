@@ -23,13 +23,16 @@ String discoveredBankId(String id) => '$id-bank';
 /// UAH card and a USD bank account; assigning one adds a money account with
 /// `source` `connection` to the ledger. The token `bad` is `422
 /// connection.credentials_invalid`; a connection beyond [connectionsMax] is
-/// `402 entitlement.exceeded`. A sync run moves queued → running →
+/// `402 entitlement.exceeded`. New credentials of an existing connection
+/// make it `active` under the same id; the token `other` is `422
+/// connection.credentials_mismatch`. A sync run moves queued → running →
 /// succeeded (or failed with [syncError]) one step per read.
 final class FakeConnectionsServer {
   FakeConnectionsServer({
     List<String> statuses = const [],
     this.connectionsMax = 2,
     this.syncError,
+    this.reportProgress = false,
   }) {
     for (final (i, s) in statuses.indexed) {
       final id = statuses.indexOf(s) == i ? connectionId(s) : 'conn-$s-$i';
@@ -40,6 +43,12 @@ final class FakeConnectionsServer {
   final ledger = FakeLedgerServer(count: 3);
   int connectionsMax;
   String? syncError;
+
+  /// A running run already reports counters (as `sync_run.progress` does).
+  bool reportProgress;
+
+  /// The server's text of `422 connection.credentials_mismatch`.
+  static const mismatchDetail = 'Ці дані належать іншому клієнту провайдера';
 
   final connections = <Map<String, Object?>>[];
   final discovered = <String, List<Map<String, Object?>>>{};
@@ -98,22 +107,26 @@ final class FakeConnectionsServer {
     },
   );
 
-  ResponseBody _problem(int status, String code, {String? entitlement}) =>
-      ResponseBody.fromString(
-        jsonEncode({
-          'type': 'urn:fynona:problem:$code',
-          'title': 'Problem',
-          'status': status,
-          'code': code,
-          'detail': 'Провайдер відхилив дані',
-          'request_id': 'req-$status',
-          'entitlement': ?entitlement,
-        }),
-        status,
-        headers: {
-          Headers.contentTypeHeader: ['application/problem+json'],
-        },
-      );
+  ResponseBody _problem(
+    int status,
+    String code, {
+    String? entitlement,
+    String detail = 'Провайдер відхилив дані',
+  }) => ResponseBody.fromString(
+    jsonEncode({
+      'type': 'urn:fynona:problem:$code',
+      'title': 'Problem',
+      'status': status,
+      'code': code,
+      'detail': detail,
+      'request_id': 'req-$status',
+      'entitlement': ?entitlement,
+    }),
+    status,
+    headers: {
+      Headers.contentTypeHeader: ['application/problem+json'],
+    },
+  );
 
   ResponseBody _respond(RequestOptions o) {
     final segments = o.path.split('/');
@@ -216,6 +229,23 @@ final class FakeConnectionsServer {
           }
         }
         return _json(200, {'items': discovered[id]});
+      case ('PUT', 'connections', 'credentials'):
+        ledger.requests.add(o);
+        final body = FakeAuthServer.bodyOf(o);
+        final token = (body['credentials']! as Map)['token'];
+        if (token == 'bad') {
+          return _problem(422, 'connection.credentials_invalid');
+        }
+        if (token == 'other') {
+          return _problem(
+            422,
+            'connection.credentials_mismatch',
+            detail: mismatchDetail,
+          );
+        }
+        final c = connections.firstWhere((c) => c['id'] == id);
+        c['status'] = 'active';
+        return _json(200, c);
       case ('POST', 'connections', 'sync-runs'):
         ledger.requests.add(o);
         final run = {
@@ -237,6 +267,14 @@ final class FakeConnectionsServer {
         switch (run['status']) {
           case 'queued':
             run['status'] = 'running';
+            if (reportProgress) {
+              run['counts'] = {
+                'fetched': 5,
+                'posted': 4,
+                'duplicates': 0,
+                'holds': 0,
+              };
+            }
           case 'running' when error != null:
             run
               ..['status'] = 'failed'

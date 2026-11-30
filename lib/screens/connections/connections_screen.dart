@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:fynona_ui/fynona_ui.dart';
@@ -6,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../account/account.dart' show newIdempotencyKey;
 import '../../api/api.dart';
+import '../../api/live.dart';
 import '../../finance/connections.dart';
 import '../../finance/finance.dart';
 import '../../finance/links.dart';
@@ -39,8 +42,8 @@ ValueKey<String> connectionTileKey(String id) => ValueKey('connection-$id');
 ValueKey<String> discoveredAccountKey(String id) =>
     ValueKey('discovered-account-$id');
 
-/// How often an open sync run is read again (API-33); live events come with
-/// the WebSocket stage.
+/// How often an open sync run is read again while the live socket is down
+/// (API-33); with the socket open, its events say when.
 const syncPollInterval = Duration(seconds: 2);
 
 /// The name of a connection status (INT-14); an unknown one shows its code.
@@ -346,16 +349,27 @@ class ConnectionDetails extends ConsumerStatefulWidget {
 class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
   SyncRun? _run;
   Object? _syncError;
+  _RunWatch? _watch;
 
   void _refresh() {
     ref.invalidate(connectionProvider(widget.id));
     ref.invalidate(connectionsProvider);
   }
 
-  /// Starts a sync and reads the run until it finishes.
+  @override
+  void dispose() {
+    _watch?.cancel();
+    super.dispose();
+  }
+
+  /// Starts a sync and reads the run whenever a live event says it changed;
+  /// while the socket is down it reads it every [syncPollInterval] instead
+  /// (INT-12, API-33, CLI-6).
   Future<void> _sync() async {
     final transport = ref.read(apiTransportProvider);
     setState(() => _syncError = null);
+    // Listen before the run exists, so none of its events is missed.
+    final watch = _watch = _RunWatch(ref.read(liveEventsProvider));
     try {
       var run = await transport.call(
         (api) => api.connections.createSyncRun(
@@ -366,7 +380,7 @@ class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
       if (!mounted) return;
       setState(() => _run = run);
       while (syncRunOpen(run)) {
-        await Future<void>.delayed(syncPollInterval);
+        await watch.changed(run.id);
         if (!mounted) return;
         final id = run.id;
         run = await transport.call((api) => api.connections.getSyncRun(id: id));
@@ -377,17 +391,27 @@ class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
     } on Object catch (e) {
       if (mounted) setState(() => _syncError = e);
     } finally {
+      watch.cancel();
       if (mounted) _refresh();
     }
   }
 
+  /// New credentials for the same connection (INT-14); credentials of
+  /// another customer can become a new connection instead.
   Future<void> _reauth(Connection connection) async {
     final catalog = await ref.read(connectorsProvider.future);
     final connector = catalog
         .where((c) => c.id == connection.connector)
         .firstOrNull;
     if (connector == null || !mounted) return;
-    await connectFlow(context, ref, connector: connector);
+    final result = await showReauthDialog(context, connector, connection.id);
+    if (result == null || !mounted) return;
+    if (result.connectNew) {
+      await connectFlow(context, ref, connector: connector);
+      return;
+    }
+    _refresh();
+    ref.invalidate(connectionAccountsProvider(widget.id));
   }
 
   Future<void> _assign() async {
@@ -468,7 +492,11 @@ class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
               ),
             ),
           ),
-          subtitle: Text(connectionStatusLabel(l, c.status)),
+          // Status changes arrive live (INT-14); screen readers hear them.
+          subtitle: Semantics(
+            liveRegion: true,
+            child: Text(connectionStatusLabel(l, c.status)),
+          ),
         ),
         SectionBody(
           child: Column(
@@ -544,6 +572,61 @@ class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
   }
 }
 
+/// Tells when a sync run may have changed: a live event of the run (or a
+/// `resync`), or, while the socket is down, the next poll.
+final class _RunWatch {
+  _RunWatch(this._live) {
+    _events = _live?.events.listen((event) {
+      if (event.isResync) {
+        _resynced = true;
+      } else if (event.kind == 'sync_run' && event.resourceId != null) {
+        _touched.add(event.resourceId!);
+      } else {
+        return;
+      }
+      _wake();
+    });
+    _connection = _live?.connectedChanges.listen((_) => _wake());
+  }
+
+  final EventStream? _live;
+  StreamSubscription<LiveEvent>? _events;
+  StreamSubscription<bool>? _connection;
+  final _touched = <String>{};
+  bool _resynced = false;
+  Completer<void>? _signal;
+
+  void _wake() {
+    final signal = _signal;
+    if (signal != null && !signal.isCompleted) signal.complete();
+  }
+
+  /// Completes once run [id] may have changed.
+  Future<void> changed(String id) async {
+    while (true) {
+      if (_touched.remove(id) || _resynced) {
+        _resynced = false;
+        return;
+      }
+      final live = _live;
+      if (live == null || !live.connected) {
+        await Future<void>.delayed(syncPollInterval);
+        return;
+      }
+      final signal = _signal = Completer<void>();
+      await signal.future;
+      if (_events == null) return;
+    }
+  }
+
+  void cancel() {
+    unawaited(_events?.cancel());
+    unawaited(_connection?.cancel());
+    _events = null;
+    _wake();
+  }
+}
+
 class _SyncRunView extends StatelessWidget {
   const _SyncRunView({required this.run, required this.error});
 
@@ -559,6 +642,10 @@ class _SyncRunView extends StatelessWidget {
     final open = syncRunOpen(run);
     final text = switch (run.status) {
       SyncRunStatus.queued => l.syncQueued,
+      SyncRunStatus.running when run.counts.fetched > 0 => l.syncProgress(
+        run.counts.fetched,
+        run.counts.posted,
+      ),
       SyncRunStatus.running => l.syncRunning,
       SyncRunStatus.succeeded => l.syncSucceeded(
         run.counts.posted,

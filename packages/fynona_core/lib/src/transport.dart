@@ -121,6 +121,10 @@ final class HttpTransport {
   ApiException exceptionOf(DioException error) =>
       apiExceptionOf(error, classify: _classify);
 
+  /// The retry budget of every request; an [EventStream] of the same API
+  /// takes its reconnects from it too (API-62).
+  RetryBudget get retryBudget => _adapter.retryBudget;
+
   /// Whether a circuit breaker is not closed: the UI shows «no connection».
   bool get isOffline => _adapter.isOffline;
 

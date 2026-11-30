@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.13.0
+  version: 1.15.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -66,6 +66,10 @@ tags:
     description: Links between operations (transfers between own accounts and between profiles) and what is left unreconciled (DOM-40...DOM-44).
   - name: connections
     description: Connector catalog, connections with encrypted credentials, account assignment and sync runs (DOM-20...DOM-23, INT-1...INT-15).
+  - name: events
+    description: Live events over WebSocket from the transactional outbox (API-40...API-42, CLI-6).
+  - name: hooks
+    description: Provider-facing webhook ingress (INT-11, SEC-33); not for API clients, client generators exclude this tag.
   - name: rates
     description: Exchange rates from the residency's rate provider (DOM-60...DOM-62, INT-1).
   - name: analytics
@@ -2304,6 +2308,53 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
+  /v1/connections/{id}/credentials:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    put:
+      operationId: updateConnectionCredentials
+      tags: [connections]
+      summary: Give a connection new credentials, e.g. when it needs re-authentication (INT-14, SEC-30).
+      description: |
+        The provider checks the new credentials first; refused ones are
+        `422` `connection.credentials_invalid` and change nothing, a provider
+        that does not answer or rate-limits is `503`
+        `connection.provider_unavailable`. They must renew access to the
+        same provider customer: credentials that list none of the
+        connection's accounts are `422` `connection.credentials_mismatch`
+        and change nothing. Accepted ones are stored
+        encrypted and never returned; the connection keeps its id, accounts
+        and history, becomes `active` and a sync is queued. A connector with
+        webhooks gets a new webhook URL registered with them.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConnectionCredentialsUpdate'}
+      responses:
+        '200':
+          description: The connection with its new status.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Connection'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/ProviderUnavailable'}
+        default: {$ref: '#/components/responses/Problem'}
   /v1/connections/{id}/accounts:
     parameters:
       - name: id
@@ -2431,6 +2482,134 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/events/tickets:
+    post:
+      operationId: createEventTicket
+      tags: [events]
+      summary: A one-time ticket to open the event stream (API-41).
+      description: |
+        The ticket opens `GET /v1/events` once, within 30 s, for the caller's
+        session, so no access token travels in a WebSocket URL. It takes no
+        `Idempotency-Key`: a replayed answer would hand out a used ticket.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '201':
+          description: The ticket.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EventTicket'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/events:
+    get:
+      operationId: openEventStream
+      tags: [events]
+      summary: The caller's live events over WebSocket (API-40...API-42, CLI-6).
+      description: |
+        A WebSocket upgrade. The client offers two subprotocols in
+        `Sec-WebSocket-Protocol`: `fynona.events.v1` and
+        `fynona.ticket.<ticket>` with a ticket from `POST /v1/events/tickets`;
+        the server selects `fynona.events.v1`. An unknown, used or expired
+        ticket, or one whose session has ended, is refused with 401 before
+        the upgrade; a session revoked later closes the socket (code 1008).
+
+        Every text message is an `EventEnvelope`. Resource events have the
+        types `<kind>.created`, `<kind>.updated` and `<kind>.deleted` for the
+        kinds `profile`, `account`, `transaction`, `import`, `link`,
+        `connection` and `sync_run`; a connection whose status changed sends
+        `connection.status_changed` (INT-14); a sync run sends its status as
+        its type (`sync_run.queued`, `sync_run.running`, `sync_run.succeeded`,
+        `sync_run.failed`) and `sync_run.progress` when only its counters
+        changed (INT-12). An event names the resource only: re-read it by
+        REST (SEC-32). Control messages carry no `id`: `heartbeat` every
+        30 s, and `resync` when `since` is older than the 24 h retention or
+        too far behind: reload every visible resource then.
+
+        Delivery is at least once and in order per user; deduplicate by
+        `id`. The server closes the socket with 1001 when it shuts down and
+        with 1013 when the client falls behind; reconnect with `since`.
+      security: []
+      parameters:
+        - name: since
+          in: query
+          required: false
+          description: The `id` of the last event received; the events after it within the retention are replayed first.
+          schema: {type: string, pattern: '^[0-9]{1,19}$'}
+        - name: Sec-WebSocket-Protocol
+          in: header
+          required: true
+          schema: {type: string}
+      responses:
+        '101':
+          description: Switched to WebSocket; messages are EventEnvelope JSON.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EventEnvelope'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/hooks/{connector}/{secret}:
+    parameters:
+      - name: connector
+        in: path
+        required: true
+        schema: {type: string, pattern: '^[a-z][a-z0-9_]*$'}
+      - name: secret
+        in: path
+        required: true
+        description: The connection's random webhook secret; it is stored hashed and never logged.
+        schema: {type: string}
+    get:
+      operationId: answerWebhookValidation
+      tags: [hooks]
+      summary: A provider's validation call of a webhook URL (INT-11).
+      security: []
+      responses:
+        '200':
+          description: The connector's answer to its provider.
+        '404': {$ref: '#/components/responses/NotFound'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: receiveWebhook
+      tags: [hooks]
+      summary: A provider's push about a connection (INT-11, SEC-33).
+      description: |
+        The connector checks the provider's signature where the provider
+        signs; a valid push only queues a sync of the connection (or finds
+        the one queued or running) and never writes the ledger itself. An
+        unknown secret is 404; the body is limited to 64 KiB.
+      security: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: The sync is queued; the answer to a provider that takes only 200 (monobank).
+        '202':
+          description: The sync is queued.
+        '401':
+          description: The provider signature does not match.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413':
+          description: The body is larger than 64 KiB.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
         default: {$ref: '#/components/responses/Problem'}
   /v1/rates:
     get:
@@ -3535,7 +3714,7 @@ components:
     ConnectionStatus:
       type: string
       enum: [active, needs_reauth, rate_limited, error, disabled]
-      description: '`needs_reauth`: the provider refused the credentials, syncing stops until the user connects again; `rate_limited`: the next sync waits for the provider (INT-14).'
+      description: '`needs_reauth`: the provider refused the credentials, syncing stops until the user gives new ones (`PUT /v1/connections/{id}/credentials`); `rate_limited`: the next sync waits for the provider (INT-14).'
     Connection:
       type: object
       required: [id, connector, status, created_at]
@@ -3561,14 +3740,21 @@ components:
       required: [connector, credentials]
       properties:
         connector: {type: string, pattern: '^[a-z][a-z0-9_]*$', maxLength: 64}
-        credentials:
-          type: object
-          additionalProperties: false
-          description: Sent once; stored encrypted and never returned (SEC-30, SEC-32).
-          properties:
-            token: {type: string, minLength: 1, maxLength: 4096}
-            request_id: {type: string, minLength: 1, maxLength: 256}
-            address: {type: string, minLength: 1, maxLength: 256}
+        credentials: {$ref: '#/components/schemas/ConnectionCredentials'}
+    ConnectionCredentials:
+      type: object
+      additionalProperties: false
+      description: Sent once; stored encrypted and never returned (SEC-30, SEC-32).
+      properties:
+        token: {type: string, minLength: 1, maxLength: 4096}
+        request_id: {type: string, minLength: 1, maxLength: 256}
+        address: {type: string, minLength: 1, maxLength: 256}
+    ConnectionCredentialsUpdate:
+      type: object
+      additionalProperties: false
+      required: [credentials]
+      properties:
+        credentials: {$ref: '#/components/schemas/ConnectionCredentials'}
     ConnectionAccount:
       type: object
       required: [id, external_id, name, kind, currency, state]
@@ -3580,6 +3766,12 @@ components:
         kind: {type: string, enum: [bank, card]}
         currency: {type: string, pattern: '^[A-Z]{3}$'}
         iban: {type: string}
+        provider_type: {type: string, description: 'The provider''s own type of the account, e.g. a card tier, `fop` or `jar` for monobank.'}
+        masked_pan: {type: string, description: The masked card number of a card account.}
+        balance:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The balance the provider last reported (its own money, credit limit excluded), for reconciliation; absent when the provider reports none.
+        balance_at: {type: string, format: date-time, description: When the provider reported `balance`.}
         state:
           type: string
           enum: [new, assigned, ignored]
@@ -3611,6 +3803,35 @@ components:
               account_id: {type: string, format: uuid, description: The id of a discovered account.}
               action: {type: string, enum: [assign, ignore]}
               profile_id: {type: string, format: uuid, description: 'The profile of `assign`; required with it.'}
+    EventTicket:
+      type: object
+      required: [ticket, expires_at]
+      description: A one-time ticket of the event stream (API-41).
+      properties:
+        ticket: {type: string, description: 'Offered as the subprotocol `fynona.ticket.<ticket>`; base64url.'}
+        expires_at: {type: string, format: date-time}
+    EventEnvelope:
+      type: object
+      required: [type, occurred_at]
+      description: |
+        One message of the event stream (API-41, API-42). Resource events
+        carry `id` and `data`; control messages (`heartbeat`, `resync`) do
+        not. Nothing but the resource's identity travels (SEC-32).
+      properties:
+        id: {type: string, pattern: '^[0-9]{1,19}$', description: 'The cursor to pass as `since` on reconnect.'}
+        type: {type: string, description: 'For example `transaction.created`, `connection.status_changed`, `sync_run.succeeded`, `heartbeat`, `resync`.'}
+        occurred_at: {type: string, format: date-time}
+        profile_id: {type: string, format: uuid, description: 'The profile of the resource, where it has one.'}
+        data:
+          type: object
+          required: [kind, id, version]
+          properties:
+            kind: {type: string, enum: [profile, account, transaction, import, link, connection, sync_run]}
+            id: {type: string, format: uuid}
+            version:
+              type: [integer, 'null']
+              format: int64
+              description: The resource's version (its ETag) after the change; null for resources without one.
     SyncRun:
       type: object
       required: [id, connection_id, trigger, status, run_after, counts, created_at]
@@ -3618,7 +3839,7 @@ components:
       properties:
         id: {type: string, format: uuid}
         connection_id: {type: string, format: uuid}
-        trigger: {type: string, enum: [connect, manual, schedule]}
+        trigger: {type: string, enum: [connect, manual, schedule, webhook]}
         status: {type: string, enum: [queued, running, succeeded, failed]}
         run_after: {type: string, format: date-time, description: When a queued run starts.}
         window_from: {type: string, format: date-time, description: Start of the window the run read.}

@@ -46,6 +46,14 @@ reload button on web; a server whose contract minor is behind the client's gets 
 blocking «the service is updating» screen with a retry button. No connection or a
 malformed server version never blocks.
 
+Live updates (API-40…API-42, CLI-6): while signed in and in the foreground the app
+keeps the event stream open (`lib/api/live.dart`, `ApiTransport.eventStream()`); it
+pauses in the background and resumes after the last event. `lib/shell/live_updates.dart`
+turns each event's resource kind into provider invalidations (gathered for 300 ms), so
+Огляд, Операції, Профілі, Підключення and balances re-read their data by REST; nothing
+is taken from the event (CLI-1), and `resync` reloads everything. «Синхронізувати»
+follows its run by events and polls every 2 s only while the socket is down.
+
 ## Sign-in (SEC-1…SEC-5)
 
 `lib/auth/` holds the session, `lib/screens/auth/` the screens: sign up, «check

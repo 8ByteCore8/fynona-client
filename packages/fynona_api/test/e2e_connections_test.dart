@@ -97,7 +97,7 @@ void main() {
             idempotencyKey: UuidV7().next(),
             body: const ConnectionCreate(
               connector: 'fake',
-              credentials: ConnectionCreateCredentials(token: 'not-fake'),
+              credentials: ConnectionCredentials(token: 'not-fake'),
             ),
           ),
         ),
@@ -114,7 +114,7 @@ void main() {
           idempotencyKey: UuidV7().next(),
           body: const ConnectionCreate(
             connector: 'fake',
-            credentials: ConnectionCreateCredentials(token: 'fake-e2e-client'),
+            credentials: ConnectionCredentials(token: 'fake-e2e-client'),
           ),
         ),
       );

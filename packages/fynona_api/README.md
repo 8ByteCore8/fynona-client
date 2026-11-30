@@ -27,10 +27,23 @@ timeouts, typed errors: see the `fynona_core` README) plus the generated clients
 
 - `X-Fynona-API` declares `contractVersion` (below);
 - `Idempotency-Key` is left out on the routes exempt from API-20: every `/v1/auth/*`
-  route, `DELETE /v1/me` and `POST /v1/me/email` (`takesNoIdempotencyKey`); like any
-  POST without a key, they are never retried;
+  route, `DELETE /v1/me`, `POST /v1/me/email` and `POST /v1/events/tickets`
+  (`takesNoIdempotencyKey`); like any POST without a key, they are never retried;
 - a `402` with code `entitlement.exceeded` is an `EntitlementExceededException` and is
   also emitted on `entitlementRejections` (MON-4).
+
+The `/v1/hooks/*` routes (tag `hooks`, provider webhooks) are left out of the generated
+clients by `operation_filters.exclude_tags` in `pubspec.yaml`.
+
+## Live events (API-40…API-42)
+
+`ApiTransport.eventStream()` is the core's `EventStream` on the public routes
+(`lib/src/events.dart`): before every connection it takes a ticket from
+`POST /v1/events/tickets` through this transport (so with its session), opens
+`GET /v1/events` (`eventStreamUri`: `ws`/`wss` of the base URL, the page's origin when the
+base is empty, `since=<last id>` on reconnect) and offers the subprotocols
+`fynona.events.v1` and `fynona.ticket.<ticket>` (`eventProtocols`). Reconnects share this
+transport's retry budget. Call `resume()` to start it.
 
 ## Session (SEC-4, SEC-5)
 
@@ -58,6 +71,10 @@ dart test                                            # unit tests; the e2e is sk
 FYNONA_API_URL=http://127.0.0.1:8080 dart test       # plus the contract checks against a server
 FYNONA_API_URL=http://127.0.0.1:8080 FYNONA_SERVER_LOG=server.log dart test   # plus the auth flow
 ```
+
+The events e2e (`test/e2e_events_test.dart`) opens the stream, syncs a `fake`
+connection, waits for its `sync_run.succeeded` event and then reads the synced
+operations; it also renews the connection's credentials and checks the id stays.
 
 The auth and account e2e (`test/e2e_auth_test.dart`, `test/e2e_account_test.dart`)
 read the verification link from the server log, where the sandbox mailer writes every

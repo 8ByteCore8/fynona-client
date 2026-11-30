@@ -1476,4 +1476,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get connectionDeleteAllHint =>
       'Счета подключения и все их операции будут удалены.';
+
+  @override
+  String syncProgress(int fetched, int posted) {
+    return 'Синхронизация… Получено операций: $fetched, новых: $posted';
+  }
+
+  @override
+  String get reauthMismatchHint =>
+      'Эти данные принадлежат другому клиенту банка, поэтому к этому подключению их не добавить. Их можно подключить как новое подключение.';
+
+  @override
+  String get reauthConnectNew => 'Новое подключение';
 }

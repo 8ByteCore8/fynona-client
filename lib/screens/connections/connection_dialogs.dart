@@ -19,6 +19,11 @@ const assignSubmitKey = ValueKey('assign-submit');
 const deleteKeepKey = ValueKey('connection-delete-keep');
 const deleteAllKey = ValueKey('connection-delete-all');
 const deleteConfirmKey = ValueKey('connection-delete-confirm');
+const reauthConnectNewKey = ValueKey('reauth-connect-new');
+
+/// The refusal of credentials that belong to another provider customer
+/// than the connection's (INT-14).
+const credentialsMismatchCode = 'connection.credentials_mismatch';
 
 ValueKey<String> connectorTileKey(String id) => ValueKey('connector-$id');
 ValueKey<String> assignFieldKey(String id) => ValueKey('assign-$id');
@@ -113,15 +118,47 @@ class _ConnectorPicker extends ConsumerWidget {
 Future<Connection?> showConnectDialog(
   BuildContext context,
   ConnectorManifest connector,
-) => showDialog<Connection>(
-  context: context,
-  builder: (_) => _ConnectDialog(connector: connector),
-);
+) async {
+  final result = await showDialog<_ConnectResult>(
+    context: context,
+    builder: (_) => _ConnectDialog(connector: connector),
+  );
+  return result?.connection;
+}
+
+/// What «Ввести дані знову» ended with: the same connection with new
+/// credentials, or the user's choice to connect the other customer's
+/// credentials as a new connection.
+typedef ReauthResult = ({Connection? updated, bool connectNew});
+
+/// The same form for new credentials of connection [connectionId]
+/// (`PUT /v1/connections/{id}/credentials`, INT-14): the connection keeps
+/// its id, accounts and history. Credentials of another provider customer
+/// (`422 connection.credentials_mismatch`) show the server's text and offer
+/// a new connection instead.
+Future<ReauthResult?> showReauthDialog(
+  BuildContext context,
+  ConnectorManifest connector,
+  String connectionId,
+) async {
+  final result = await showDialog<_ConnectResult>(
+    context: context,
+    builder: (_) =>
+        _ConnectDialog(connector: connector, connectionId: connectionId),
+  );
+  if (result == null) return null;
+  return (updated: result.connection, connectNew: result.connectNew);
+}
+
+typedef _ConnectResult = ({Connection? connection, bool connectNew});
 
 class _ConnectDialog extends ConsumerStatefulWidget {
-  const _ConnectDialog({required this.connector});
+  const _ConnectDialog({required this.connector, this.connectionId});
 
   final ConnectorManifest connector;
+
+  /// The connection that gets new credentials; null connects a new one.
+  final String? connectionId;
 
   @override
   ConsumerState<_ConnectDialog> createState() => _ConnectDialogState();
@@ -143,33 +180,49 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     super.dispose();
   }
 
-  ConnectionCreateCredentials _credentials() => switch (_kind) {
-    ConnectorManifestCredentialKind.tokenRequestId =>
-      ConnectionCreateCredentials(
-        token: _token.text,
-        requestId: _requestId.text.trim(),
-      ),
-    ConnectorManifestCredentialKind.publicAddress =>
-      ConnectionCreateCredentials(address: _address.text.trim()),
-    _ => ConnectionCreateCredentials(token: _token.text),
+  ConnectionCredentials _credentials() => switch (_kind) {
+    ConnectorManifestCredentialKind.tokenRequestId => ConnectionCredentials(
+      token: _token.text,
+      requestId: _requestId.text.trim(),
+    ),
+    ConnectorManifestCredentialKind.publicAddress => ConnectionCredentials(
+      address: _address.text.trim(),
+    ),
+    _ => ConnectionCredentials(token: _token.text),
   };
 
   Future<void> _connect() => submit(() async {
-    final body = ConnectionCreate(
-      connector: widget.connector.id,
-      credentials: _credentials(),
-    );
+    final credentials = _credentials();
     _token.clear();
-    final connection = await ref
-        .read(apiTransportProvider)
-        .call(
-          (api) => api.connections.createConnection(
-            idempotencyKey: newIdempotencyKey(),
-            body: body,
-          ),
-        );
-    if (mounted) Navigator.pop(context, connection);
+    final transport = ref.read(apiTransportProvider);
+    final id = widget.connectionId;
+    final connection = await transport.call(
+      (api) => id == null
+          ? api.connections.createConnection(
+              idempotencyKey: newIdempotencyKey(),
+              body: ConnectionCreate(
+                connector: widget.connector.id,
+                credentials: credentials,
+              ),
+            )
+          : api.connections.updateConnectionCredentials(
+              id: id,
+              idempotencyKey: newIdempotencyKey(),
+              body: ConnectionCredentialsUpdate(credentials: credentials),
+            ),
+    );
+    if (mounted) {
+      Navigator.pop<_ConnectResult>(context, (
+        connection: connection,
+        connectNew: false,
+      ));
+    }
   });
+
+  bool get _mismatch => switch (error) {
+    ApiProblemException(code: credentialsMismatchCode) => true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +282,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
               ...fields,
               if (error != null)
                 AuthMessage(problemText(l, error), error: true),
+              if (_mismatch) Text(l.reauthMismatchHint),
             ],
           ),
         ),
@@ -238,6 +292,17 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
           onPressed: busy ? null : () => Navigator.pop(context),
           child: Text(l.commonCancel),
         ),
+        if (_mismatch)
+          TextButton(
+            key: reauthConnectNewKey,
+            onPressed: busy
+                ? null
+                : () => Navigator.pop<_ConnectResult>(context, (
+                    connection: null,
+                    connectNew: true,
+                  )),
+            child: Text(l.reauthConnectNew),
+          ),
         FilledButton(
           key: connectSubmitKey,
           onPressed: busy || fields.isEmpty ? null : _connect,
