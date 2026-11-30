@@ -754,6 +754,44 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String moneyAccountReported(String reported, String difference) {
+    return 'Банк: $reported · різниця $difference';
+  }
+
+  @override
+  String get moneyAccountMoreCurrencies => 'Інші валюти рахунку';
+
+  @override
+  String get moneyAccountCurrencies => 'Валюти';
+
+  @override
+  String moneyAccountPrimaryCurrency(String currency) {
+    return 'Основна валюта $currency лишається завжди';
+  }
+
+  @override
+  String get moneyAccountCommodityInUse =>
+      'Цю валюту не можна прибрати: на рахунку є операції в ній.';
+
+  @override
+  String get moneyAccountExchange => 'Обмін валют';
+
+  @override
+  String get exchangeFromCurrency => 'Віддаю';
+
+  @override
+  String get exchangeFromAmount => 'Сума списання';
+
+  @override
+  String get exchangeToCurrency => 'Отримую';
+
+  @override
+  String get exchangeToAmount => 'Сума зарахування';
+
+  @override
+  String get exchangeSameCurrency => 'Оберіть дві різні валюти';
+
+  @override
   String get operationsFilterNone => 'Усі операції · Фільтри';
 
   @override
@@ -1266,6 +1304,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get importReasonCurrencyMismatch => 'валюта не збігається з рахунком';
+
+  @override
+  String get importReasonCurrencyMissing => 'не вказано валюту рядка';
+
+  @override
+  String get importCurrency => 'Валюта рядків';
+
+  @override
+  String get importCurrencyFromFile => 'Зі стовпця «Валюта» файлу';
 
   @override
   String get importReasonScaleExceeded => 'забагато знаків після коми';

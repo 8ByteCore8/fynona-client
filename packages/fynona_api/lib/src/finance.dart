@@ -34,7 +34,9 @@ extension FinanceCalls on ApiTransport {
       _versioned((dio) => dio.get<Object?>(_accountPath(id)), Account.fromJson);
 
   /// `PATCH /v1/accounts/{id}` against the version [etag]: rename, archive
-  /// or unarchive; `412 precondition.failed` when it changed since.
+  /// or unarchive, or the commodity set of a manual account; `412
+  /// precondition.failed` when it changed since, `409
+  /// account.commodity_in_use` when a removed commodity has postings.
   Future<Versioned<Account>> updateMoneyAccount(
     String id,
     AccountUpdate update, {

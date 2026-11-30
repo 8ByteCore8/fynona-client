@@ -7,6 +7,9 @@ class AccountUpdate {
     /// The account's IBAN; an empty string removes it.
     this.iban,
     this.archived,
+
+    /// The whole new commodity set of a manual account; it keeps the primary currency.
+    this.commodities,
   });
 
   factory AccountUpdate.fromJson(Map<String, Object?> json) {
@@ -17,6 +20,11 @@ class AccountUpdate {
       name: json.containsKey("name") ? json["name"] as String : null,
       iban: json.containsKey("iban") ? json["iban"] as String : null,
       archived: json.containsKey("archived") ? json["archived"] as bool : null,
+      commodities: json.containsKey("commodities")
+          ? (json["commodities"] as List<Object?>)
+                .map((item) => item as String)
+                .toList()
+          : null,
     );
   }
 
@@ -27,11 +35,16 @@ class AccountUpdate {
 
   final bool? archived;
 
-  static const _knownKeys = <String>{"name", "iban", "archived"};
+  /// The whole new commodity set of a manual account; it keeps the primary currency.
+  final List<String>? commodities;
+
+  static const _knownKeys = <String>{"name", "iban", "archived", "commodities"};
 
   Map<String, Object?> toJson() => {
     if (this.name != null) "name": this.name,
     if (this.iban != null) "iban": this.iban,
     if (this.archived != null) "archived": this.archived,
+    if (this.commodities != null)
+      "commodities": this.commodities?.map((item) => item).toList(),
   };
 }

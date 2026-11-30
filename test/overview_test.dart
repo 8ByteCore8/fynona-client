@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fynona/finance/finance.dart';
 import 'package:fynona/finance/imports.dart';
 import 'package:fynona/finance/links.dart';
+import 'package:fynona/l10n/gen/app_localizations.dart';
 import 'package:fynona/screens/account/account_widgets.dart';
 import 'package:fynona/screens/imports/import_screen.dart';
 import 'package:fynona/screens/links/link_widgets.dart';
@@ -20,6 +21,7 @@ import 'package:fynona/screens/operations_screen.dart';
 import 'package:fynona/screens/overview_screen.dart';
 import 'package:fynona/shell/app_shell.dart';
 import 'package:fynona/shell/router.dart';
+import 'package:fynona_api/fynona_api.dart' show ImportRow;
 import 'package:fynona_ui/fynona_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -286,6 +288,80 @@ void main() {
       expect(find.text('Проведено 1 операцію'), findsOneWidget);
       await tapKey(tester, importDoneKey);
       expect(find.byKey(operationsListKey), findsOneWidget);
+    });
+
+    testWidgets('a multi-currency account asks for the rows\' currency', (
+      tester,
+    ) async {
+      server.accounts.add({
+        'id': 'acc-zen',
+        'profile_id': personalId,
+        'kind': 'card',
+        'currency': 'UAH',
+        'commodities': ['UAH', 'USD', 'EUR'],
+        'source': 'manual',
+        'name': 'Zen',
+        'archived': false,
+        'created_at': '2026-11-27T12:00:00Z',
+      });
+      await pumpAt(tester, importPath, files: [file('statement.csv')]);
+      // A single-currency account is read as before: no question.
+      expect(find.byKey(importCurrencyKey), findsNothing);
+      await choose(tester, importAccountKey, 'Zen · UAH, USD, EUR');
+      expect(find.byKey(importCurrencyKey), findsOneWidget);
+      expect(find.text('Зі стовпця «Валюта» файлу'), findsOneWidget);
+      await choose(tester, importCurrencyKey, 'USD');
+      await tapKey(tester, importPickKey);
+      await tapKey(tester, importUploadKey);
+      final upload = server.uploads.single;
+      expect(upload['account_id'], 'acc-zen');
+      expect(upload['currency'], 'USD');
+    });
+
+    testWidgets('a multi-currency account can map a currency column instead', (
+      tester,
+    ) async {
+      server.accounts.add({
+        'id': 'acc-zen',
+        'profile_id': personalId,
+        'kind': 'card',
+        'currency': 'UAH',
+        'commodities': ['UAH', 'USD'],
+        'source': 'manual',
+        'name': 'Zen',
+        'archived': false,
+        'created_at': '2026-11-27T12:00:00Z',
+      });
+      await pumpAt(tester, importPath, files: [file('statement.csv')]);
+      await choose(tester, importAccountKey, 'Zen · UAH, USD');
+      await tapKey(tester, importPickKey);
+      await tapKey(tester, importUploadKey);
+      expect(server.uploads.single.containsKey('currency'), isFalse);
+      await choose(
+        tester,
+        importMappingKey(MappingColumn.currency),
+        'Контрагент',
+      );
+      await tapKey(tester, importRereadKey);
+      expect(server.uploads.last['currency_column'], 'Контрагент');
+      expect(server.uploads.last.containsKey('currency'), isFalse);
+    });
+
+    test('a row without the currency a multi-currency account needs', () {
+      final row = ImportRow.fromJson({
+        'line': 2,
+        'status': 'invalid',
+        'reason': 'currency_missing',
+        'description': '',
+        'counterparty': '',
+      });
+      for (final (lang, text) in [
+        ('uk', 'не вказано валюту рядка'),
+        ('ru', 'не указана валюта строки'),
+        ('en', 'no currency in the row'),
+      ]) {
+        expect(rowReasonLabel(lookupAppLocalizations(Locale(lang)), row), text);
+      }
     });
 
     testWidgets('CSV: a changed column is sent when reading again', (

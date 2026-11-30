@@ -4,10 +4,11 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'account_kind.dart';
 import 'iban.dart';
+import 'money.dart';
 
-abstract final class _Scalar346 {
+abstract final class _Scalar365 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches3(value) || value == null) {
+    if (!_matches7(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -15,7 +16,7 @@ abstract final class _Scalar346 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches3(wire)) {
+    if (!_matches7(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -31,6 +32,9 @@ class AccountCreate {
 
     /// A currency the server knows (UAH, USD, EUR).
     required this.currency,
+
+    /// Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`.
+    this.commodities,
     required this.name,
 
     /// An IBAN in capitals without spaces.
@@ -38,6 +42,9 @@ class AccountCreate {
 
     /// The balance on creation, at most the currency's scale; posted against «Начальный остаток».
     this.openingBalance,
+
+    /// Opening balances in other commodities of the set, one per commodity (DOM-17).
+    this.openingBalances,
   });
 
   factory AccountCreate.fromJson(Map<String, Object?> json) {
@@ -48,10 +55,20 @@ class AccountCreate {
       profileId: json["profile_id"] as String,
       kind: AccountKind.fromJson(json["kind"]),
       currency: json["currency"] as String,
+      commodities: json.containsKey("commodities")
+          ? (json["commodities"] as List<Object?>)
+                .map((item) => item as String)
+                .toList()
+          : null,
       name: json["name"] as String,
       iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
       openingBalance: json.containsKey("opening_balance")
-          ? _Scalar346.read(json["opening_balance"])
+          ? _Scalar365.read(json["opening_balance"])
+          : null,
+      openingBalances: json.containsKey("opening_balances")
+          ? (json["opening_balances"] as List<Object?>)
+                .map((item) => Money.fromJson(item as Map<String, Object?>))
+                .toList()
           : null,
     );
   }
@@ -64,6 +81,9 @@ class AccountCreate {
   /// A currency the server knows (UAH, USD, EUR).
   final String currency;
 
+  /// Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`.
+  final List<String>? commodities;
+
   final String name;
 
   /// An IBAN in capitals without spaces.
@@ -72,31 +92,42 @@ class AccountCreate {
   /// The balance on creation, at most the currency's scale; posted against «Начальный остаток».
   final mapped1.WireDecimal? openingBalance;
 
+  /// Opening balances in other commodities of the set, one per commodity (DOM-17).
+  final List<Money>? openingBalances;
+
   static const _knownKeys = <String>{
     "profile_id",
     "kind",
     "currency",
+    "commodities",
     "name",
     "iban",
     "opening_balance",
+    "opening_balances",
   };
 
   Map<String, Object?> toJson() => {
     "profile_id": this.profileId,
     "kind": this.kind.toJson(),
     "currency": this.currency,
+    if (this.commodities != null)
+      "commodities": this.commodities?.map((item) => item).toList(),
     "name": this.name,
     if (this.iban != null) "iban": this.iban?.toJson(),
     if (this.openingBalance != null)
       "opening_balance": switch (this.openingBalance) {
         null => null,
-        final item => _Scalar346.write(item),
+        final item => _Scalar365.write(item),
       },
+    if (this.openingBalances != null)
+      "opening_balances": this.openingBalances
+          ?.map((item) => item.toJson())
+          .toList(),
   };
 }
 
-bool _matches3(Object? value) => (_matches4(value));
-bool _matches4(Object? value) => (_matches1(value));
+bool _matches7(Object? value) => (_matches8(value));
+bool _matches8(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

@@ -108,6 +108,9 @@ class ImportsClient {
     String? descriptionColumn,
     String? counterpartyColumn,
     String? externalIdColumn,
+
+    /// The commodity of the account's set the rows are booked in; absent takes each row's own currency when the account holds it, else the primary currency. Into a multi-currency account a row without a currency needs it (else `currency_missing`).
+    String? currency,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "POST",
@@ -212,6 +215,9 @@ class ImportsClient {
       formData.fields.add(
         MapEntry("external_id_column", externalIdColumn.toString()),
       );
+    }
+    if (currency != null) {
+      formData.fields.add(MapEntry("currency", currency.toString()));
     }
     final response = await _transport.request<dynamic>(
       "/v1/imports",

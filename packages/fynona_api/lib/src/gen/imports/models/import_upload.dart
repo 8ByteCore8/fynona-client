@@ -27,6 +27,9 @@ class ImportUpload {
     this.descriptionColumn,
     this.counterpartyColumn,
     this.externalIdColumn,
+
+    /// The commodity of the account's set the rows are booked in; absent takes each row's own currency when the account holds it, else the primary currency. Into a multi-currency account a row without a currency needs it (else `currency_missing`).
+    this.currency,
     this.additionalProperties = const {},
   });
 
@@ -70,6 +73,7 @@ class ImportUpload {
     externalIdColumn: json.containsKey("external_id_column")
         ? json["external_id_column"] as String
         : null,
+    currency: json.containsKey("currency") ? json["currency"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -108,6 +112,9 @@ class ImportUpload {
 
   final String? externalIdColumn;
 
+  /// The commodity of the account's set the rows are booked in; absent takes each row's own currency when the account holds it, else the primary currency. Into a multi-currency account a row without a currency needs it (else `currency_missing`).
+  final String? currency;
+
   static const _knownKeys = <String>{
     "file",
     "account_id",
@@ -124,6 +131,7 @@ class ImportUpload {
     "description_column",
     "counterparty_column",
     "external_id_column",
+    "currency",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -150,5 +158,6 @@ class ImportUpload {
       "counterparty_column": this.counterpartyColumn,
     if (this.externalIdColumn != null)
       "external_id_column": this.externalIdColumn,
+    if (this.currency != null) "currency": this.currency,
   };
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:fynona_ui/fynona_ui.dart';
@@ -8,6 +10,8 @@ import '../../api/api.dart';
 import '../../finance/finance.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/auth_widgets.dart';
+import '../operations/operation_dialogs.dart' show amountWire;
+import '../operations/operation_labels.dart' show wireDay;
 import 'profile_labels.dart';
 
 const editorSubmitKey = ValueKey('editor-submit');
@@ -21,10 +25,20 @@ const accountKindFieldKey = ValueKey('money-account-kind');
 const accountCurrencyFieldKey = ValueKey('money-account-currency');
 const accountNameFieldKey = ValueKey('money-account-name');
 const accountOpeningFieldKey = ValueKey('money-account-opening');
+const exchangeFromCurrencyKey = ValueKey('exchange-from-currency');
+const exchangeFromAmountKey = ValueKey('exchange-from-amount');
+const exchangeToCurrencyKey = ValueKey('exchange-to-currency');
+const exchangeToAmountKey = ValueKey('exchange-to-amount');
+const exchangeDateKey = ValueKey('exchange-date');
+
+/// The chip of [code] in an account's currency set.
+ValueKey<String> accountCommodityKey(String code) =>
+    ValueKey('money-account-commodity-$code');
 
 final _day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 final _currency = RegExp(r'^[A-Z0-9]{2,16}$');
 final _decimal = RegExp(r'^-?[0-9]+(\.[0-9]+)?$');
+final _positiveDecimal = RegExp(r'^[0-9]+(\.[0-9]+)?$');
 
 String? _required(AppLocalizations l, String? value) =>
     (value?.trim() ?? '').isEmpty ? l.commonNameRequired : null;
@@ -316,6 +330,11 @@ class _CreateAccountState extends ConsumerState<_CreateAccount>
   final _name = TextEditingController();
   final _opening = TextEditingController();
 
+  /// Further currencies of the set besides the primary one.
+  final _extra = <String>{};
+
+  String get _primary => _currencyField.text.trim().toUpperCase();
+
   @override
   void dispose() {
     _currencyField.dispose();
@@ -332,6 +351,8 @@ class _CreateAccountState extends ConsumerState<_CreateAccount>
 
   Future<void> _create() => submit(() async {
     final opening = _openingWire;
+    final primary = _primary;
+    final extra = orderedCommodities(primary, _extra).skip(1).toList();
     final key = newIdempotencyKey();
     final account = await ref
         .read(apiTransportProvider)
@@ -341,7 +362,8 @@ class _CreateAccountState extends ConsumerState<_CreateAccount>
             body: AccountCreate(
               profileId: widget.profile.id,
               kind: _kind,
-              currency: _currencyField.text.trim().toUpperCase(),
+              currency: primary,
+              commodities: extra.isEmpty ? null : extra,
               name: _name.text.trim(),
               openingBalance: opening == null
                   ? null
@@ -386,9 +408,20 @@ class _CreateAccountState extends ConsumerState<_CreateAccount>
           controller: _currencyField,
           textCapitalization: TextCapitalization.characters,
           decoration: InputDecoration(labelText: l.moneyAccountCurrency),
+          onChanged: (_) => setState(() {}),
           validator: (v) => _currency.hasMatch(v?.trim().toUpperCase() ?? '')
               ? null
               : l.moneyAccountCurrencyInvalid,
+        ),
+        _CommodityChips(
+          label: l.moneyAccountMoreCurrencies,
+          codes: [
+            for (final c in manualCurrencies)
+              if (c != _primary) c,
+          ],
+          selected: _extra,
+          onChanged: (code, on) =>
+              setState(() => on ? _extra.add(code) : _extra.remove(code)),
         ),
         TextFormField(
           key: accountOpeningFieldKey,
@@ -403,6 +436,309 @@ class _CreateAccountState extends ConsumerState<_CreateAccount>
             return wire == null || _decimal.hasMatch(wire)
                 ? null
                 : l.moneyAccountOpeningInvalid;
+          },
+        ),
+        const SizedBox(height: FynonaTokens.space4),
+      ],
+    );
+  }
+}
+
+/// Chips of the currencies an account's set can hold: [fixed] is always in
+/// it and cannot be taken out; the others toggle through [onChanged].
+class _CommodityChips extends StatelessWidget {
+  const _CommodityChips({
+    required this.label,
+    required this.codes,
+    required this.selected,
+    required this.onChanged,
+    this.fixed,
+  });
+
+  final String label;
+  final List<String> codes;
+  final Set<String> selected;
+  final String? fixed;
+  final void Function(String code, bool on) onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(top: FynonaTokens.space8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: FynonaTypography.body.copyWith(
+            color: context.fynonaColors.contentSecondary,
+          ),
+        ),
+        const SizedBox(height: FynonaTokens.space4),
+        Wrap(
+          spacing: FynonaTokens.space8,
+          runSpacing: FynonaTokens.space4,
+          children: [
+            for (final code in codes)
+              FilterChip(
+                key: accountCommodityKey(code),
+                label: Text(code),
+                selected: code == fixed || selected.contains(code),
+                onSelected: code == fixed ? null : (on) => onChanged(code, on),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+/// Changes the currency set of a manual [account] (DOM-20) and returns
+/// true once saved. Its primary currency always stays; taking out a
+/// currency the account has operations in is the server's `409`
+/// `account.commodity_in_use`, shown in the dialog in words.
+Future<bool?> showCommoditiesDialog(
+  BuildContext context, {
+  required Account account,
+}) => showDialog<bool>(
+  context: context,
+  builder: (_) => _CommoditiesDialog(account: account),
+);
+
+class _CommoditiesDialog extends ConsumerStatefulWidget {
+  const _CommoditiesDialog({required this.account});
+
+  final Account account;
+
+  @override
+  ConsumerState<_CommoditiesDialog> createState() => _CommoditiesDialogState();
+}
+
+class _CommoditiesDialogState extends ConsumerState<_CommoditiesDialog>
+    with AuthFormState {
+  late final _set = {...widget.account.commodities};
+
+  Future<void> _save() => submit(() async {
+    final transport = ref.read(apiTransportProvider);
+    final current = await transport.getMoneyAccount(widget.account.id);
+    await transport.updateMoneyAccount(
+      widget.account.id,
+      AccountUpdate(
+        commodities: orderedCommodities(current.value.currency, _set),
+      ),
+      etag: current.etag,
+    );
+    if (mounted) Navigator.pop(context, true);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final primary = widget.account.currency;
+    return _Editor(
+      title: l.moneyAccountCurrencies,
+      formKey: formKey,
+      error: error,
+      busy: busy,
+      action: l.commonSave,
+      onSubmit: _save,
+      children: [
+        _CommodityChips(
+          label: l.moneyAccountPrimaryCurrency(primary),
+          codes: orderedCommodities(primary, {
+            ...manualCurrencies,
+            ...widget.account.commodities,
+          }),
+          selected: _set,
+          fixed: primary,
+          onChanged: (code, on) =>
+              setState(() => on ? _set.add(code) : _set.remove(code)),
+        ),
+        const SizedBox(height: FynonaTokens.space8),
+      ],
+    );
+  }
+}
+
+/// «Обмін валют» inside one manual multi-currency [account] (DOM-14): what
+/// leaves it, what arrives, both amounts as typed, and the day. The server
+/// checks them; its refusal of an amount shows under that amount, anything
+/// else under the form. Returns the booked operation.
+Future<Transaction?> showExchangeDialog(
+  BuildContext context, {
+  required Account account,
+}) => showDialog<Transaction>(
+  context: context,
+  builder: (_) => _ExchangeDialog(account: account),
+);
+
+class _ExchangeDialog extends ConsumerStatefulWidget {
+  const _ExchangeDialog({required this.account});
+
+  final Account account;
+
+  @override
+  ConsumerState<_ExchangeDialog> createState() => _ExchangeDialogState();
+}
+
+class _ExchangeDialogState extends ConsumerState<_ExchangeDialog>
+    with AuthFormState {
+  late final List<String> _codes = widget.account.commodities;
+  late String _from = _codes.first;
+  late String _to = _codes.length > 1 ? _codes[1] : _codes.first;
+  final _fromAmount = TextEditingController();
+  final _toAmount = TextEditingController();
+  final _date = TextEditingController(text: wireDay(DateTime.now()));
+
+  /// The server's refusals of `from` and `to`, by field.
+  Map<String, String> _refused = const {};
+  String? _sentBody;
+  String _key = newIdempotencyKey();
+
+  @override
+  void dispose() {
+    _fromAmount.dispose();
+    _toAmount.dispose();
+    _date.dispose();
+    super.dispose();
+  }
+
+  /// The key for [body]: the one already sent when the body is the same,
+  /// so a repeat is a replay (API-20).
+  String _keyFor(Map<String, Object?> body) {
+    final encoded = jsonEncode(body);
+    if (encoded != _sentBody) {
+      _sentBody = encoded;
+      _key = newIdempotencyKey();
+    }
+    return _key;
+  }
+
+  Future<void> _save() => submit(() async {
+    setState(() => _refused = const {});
+    final day = DateTime.parse(_date.text.trim());
+    final body = AccountExchangeCreate(
+      from: Money(
+        amount: WireDecimal.parse(amountWire(_fromAmount.text)),
+        currency: _from,
+      ),
+      to: Money(
+        amount: WireDecimal.parse(amountWire(_toAmount.text)),
+        currency: _to,
+      ),
+      occurredAt: DateTime.utc(day.year, day.month, day.day, 12),
+    );
+    final key = _keyFor(body.toJson());
+    try {
+      final booked = await ref
+          .read(apiTransportProvider)
+          .call(
+            (api) => api.accounts.createAccountExchange(
+              id: widget.account.id,
+              idempotencyKey: key,
+              body: body,
+            ),
+          );
+      if (mounted) Navigator.pop(context, booked);
+    } on ApiProblemException catch (e) {
+      final refused = _byLeg(e);
+      if (refused == null) rethrow;
+      if (mounted) setState(() => _refused = refused);
+    }
+  });
+
+  /// The field errors of a `422` that all name `from` or `to`, by leg; null
+  /// for any other failure.
+  static Map<String, String>? _byLeg(ApiProblemException e) {
+    final errors = e.problem.errors ?? const <ProblemFieldError>[];
+    if (e.code != 'request.unprocessable' || errors.isEmpty) return null;
+    final refused = <String, String>{};
+    for (final error in errors) {
+      final leg = error.field.split('/').where((s) => s.isNotEmpty).firstOrNull;
+      if (leg == null || (leg != 'from' && leg != 'to')) return null;
+      refused[leg] = [?refused[leg], error.detail].join('\n');
+    }
+    return refused;
+  }
+
+  Widget _currency(Key key, String label, String value, bool from) =>
+      DropdownButtonFormField<String>(
+        key: key,
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: [
+          for (final c in _codes) DropdownMenuItem(value: c, child: Text(c)),
+        ],
+        onChanged: (v) => setState(() {
+          if (v == null) return;
+          from ? _from = v : _to = v;
+        }),
+        validator: (_) => !from && _from == _to
+            ? AppLocalizations.of(context).exchangeSameCurrency
+            : null,
+      );
+
+  Widget _amount(
+    AppLocalizations l,
+    Key key,
+    TextEditingController controller,
+    String label,
+    String currency,
+    String? refused,
+  ) => TextFormField(
+    key: key,
+    controller: controller,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(
+      labelText: label,
+      suffixText: currency,
+      errorText: refused,
+      errorMaxLines: 3,
+    ),
+    validator: (v) => _positiveDecimal.hasMatch(amountWire(v ?? ''))
+        ? null
+        : l.operationAmountInvalid,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return _Editor(
+      title: l.moneyAccountExchange,
+      formKey: formKey,
+      error: error,
+      busy: busy,
+      action: l.commonSave,
+      onSubmit: _save,
+      children: [
+        _currency(exchangeFromCurrencyKey, l.exchangeFromCurrency, _from, true),
+        _amount(
+          l,
+          exchangeFromAmountKey,
+          _fromAmount,
+          l.exchangeFromAmount,
+          _from,
+          _refused['from'],
+        ),
+        _currency(exchangeToCurrencyKey, l.exchangeToCurrency, _to, false),
+        _amount(
+          l,
+          exchangeToAmountKey,
+          _toAmount,
+          l.exchangeToAmount,
+          _to,
+          _refused['to'],
+        ),
+        TextFormField(
+          key: exchangeDateKey,
+          controller: _date,
+          keyboardType: TextInputType.datetime,
+          decoration: InputDecoration(labelText: l.operationDate),
+          validator: (v) {
+            final text = v?.trim() ?? '';
+            return _day.hasMatch(text) && DateTime.tryParse(text) != null
+                ? null
+                : l.regimeDateInvalid;
           },
         ),
         const SizedBox(height: FynonaTokens.space4),

@@ -42,7 +42,10 @@ final class FakeFinanceServer {
 
   final accounts = <Map<String, Object?>>[
     _account(cashId, personalId, 'cash', 'Готівка'),
-    _account(cardId, personalId, 'card', 'Картка'),
+    {
+      ..._account(cardId, personalId, 'card', 'Картка'),
+      'commodities': ['UAH', 'USD'],
+    },
   ];
 
   /// Balances per account, as the server formats them.
@@ -134,16 +137,76 @@ final class FakeFinanceServer {
   /// new version and gets `412`.
   final changedElsewhere = <String>{};
 
-  /// Applies a PATCH to [item] when `If-Match` is its version.
-  ResponseBody _patch(RequestOptions o, Map<String, Object?> item) {
+  /// Commodities with postings, by account: taking one out of the set is
+  /// `409 account.commodity_in_use`.
+  final commoditiesInUse = <String, Set<String>>{};
+
+  /// Exchanges booked inside an account, by account id.
+  final exchanges = <String, List<Map<String, Object?>>>{};
+
+  /// Applies a PATCH to [item] when `If-Match` is its version; [json] is
+  /// what the item reads as.
+  ResponseBody _patch(
+    RequestOptions o,
+    Map<String, Object?> item, [
+    Map<String, Object?> Function(Map<String, Object?> item)? json,
+  ]) {
     final id = item['id']! as String;
     if (changedElsewhere.remove(id)) versions[id] = (versions[id] ?? 1) + 1;
     if (o.headers['If-Match'] != _etag(id)) {
       return problem(412, 'precondition.failed')(o);
     }
-    item.addAll(FakeAuthServer.bodyOf(o));
+    final body = FakeAuthServer.bodyOf(o);
+    if (body['commodities'] case final List<Object?> next) {
+      final old = (item['commodities'] as List?) ?? [item['currency']];
+      if (old.any(
+        (c) => !next.contains(c) && (commoditiesInUse[id] ?? {}).contains(c),
+      )) {
+        return problem(409, 'account.commodity_in_use')(o);
+      }
+    }
+    item.addAll(body);
     versions[id] = (versions[id] ?? 1) + 1;
-    return _json(200, item, etag: _etag(id));
+    return _json(200, json == null ? item : json(item), etag: _etag(id));
+  }
+
+  ResponseBody _exchange(RequestOptions o, Map<String, Object?> account) {
+    final body = FakeAuthServer.bodyOf(o);
+    final from = body['from']! as Map;
+    final to = body['to']! as Map;
+    final set = (account['commodities'] as List?) ?? [account['currency']];
+    for (final (field, leg) in [('from', from), ('to', to)]) {
+      if (!set.contains(leg['currency'])) {
+        return _unprocessable(
+          '/$field',
+          'Рахунок не тримає ${leg['currency']}',
+        );
+      }
+      if ('${leg['amount']}'.contains('.') &&
+          '${leg['amount']}'.split('.').last.length > 2) {
+        return _unprocessable(
+          '/$field',
+          '${leg['currency']} має не більше 2 знаків після коми',
+        );
+      }
+    }
+    final id = account['id']! as String;
+    (exchanges[id] ??= []).add(body);
+    return _json(201, {
+      'id': 'exchange-${_next++}',
+      'profile_id': account['profile_id'],
+      'account_id': id,
+      'kind': 'transfer',
+      'status': 'posted',
+      'occurred_at': body['occurred_at'],
+      'local_date': '${body['occurred_at']}'.substring(0, 10),
+      'amount': {'amount': '-${from['amount']}', 'currency': from['currency']},
+      'category_source': 'default',
+      'description': '',
+      'counterparty': '',
+      'note': '',
+      'source': 'manual',
+    });
   }
 
   ResponseBody _respond(RequestOptions o) {
@@ -186,7 +249,8 @@ final class FakeFinanceServer {
         return _json(200, {
           'items': [
             for (final a in accounts)
-              if (profileId == null || a['profile_id'] == profileId) a,
+              if (profileId == null || a['profile_id'] == profileId)
+                accountJson(a, balances[a['id']]),
           ],
         });
       case ('POST', '/v1/accounts'):
@@ -205,14 +269,25 @@ final class FakeFinanceServer {
           body['name']! as String,
           currency: body['currency']! as String,
         );
+        final commodities = [
+          body['currency'],
+          ...(body['commodities'] as List?) ?? const [],
+        ];
+        created['commodities'] = commodities;
         accounts.add(created);
         balances[created['id']! as String] = [
           {
             'amount': body['opening_balance'] ?? '0.00',
             'currency': body['currency'],
           },
+          for (final c in commodities.skip(1))
+            {'amount': '0.00', 'currency': c},
         ];
-        return _json(201, created, etag: _etag(created['id']! as String));
+        return _json(
+          201,
+          accountJson(created, balances[created['id']]),
+          etag: _etag(created['id']! as String),
+        );
     }
     if (segments.length >= 4 && segments[2] == 'profiles') {
       final profile = _find(profiles, segments[3]);
@@ -261,11 +336,18 @@ final class FakeFinanceServer {
       if (segments.length == 5 && segments[4] == 'balances') {
         return _json(200, {'items': balances[id] ?? const []});
       }
+      if (segments.length == 5 && segments[4] == 'exchanges') {
+        return _exchange(o, account);
+      }
       switch (o.method) {
         case 'GET':
-          return _json(200, account, etag: _etag(id));
+          return _json(
+            200,
+            accountJson(account, balances[id]),
+            etag: _etag(id),
+          );
         case 'PATCH':
-          return _patch(o, account);
+          return _patch(o, account, (a) => accountJson(a, balances[id]));
         case 'DELETE':
           accounts.remove(account);
           return FakeAuthServer.empty(204);

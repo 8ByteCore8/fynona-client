@@ -84,12 +84,31 @@ String formatDay(BuildContext context, String day) {
 /// rounding, no arithmetic.
 String formatMoney(Money money) => '${money.amount} ${money.currency}';
 
+/// The ledger [amount] minus the balance the provider [reported], exact at
+/// the larger scale of the two, as a wire string: the reconciliation
+/// difference DOM-17 shows. Both values are the server's; nothing is rounded.
+String balanceDifference(WireDecimal amount, WireDecimal reported) {
+  final scale = amount.scale > reported.scale ? amount.scale : reported.scale;
+  BigInt at(WireDecimal d) =>
+      d.unscaledValue * BigInt.from(10).pow(scale - d.scale);
+  final difference = at(amount) - at(reported);
+  final digits = difference.abs().toString().padLeft(scale + 1, '0');
+  final point = digits.length - scale;
+  return [
+    if (difference.isNegative) '-',
+    digits.substring(0, point),
+    if (scale > 0) '.${digits.substring(point)}',
+  ].join();
+}
+
 /// The text of a failed profile or account call: the server's own texts of
 /// a refused request (field errors, else detail, else title; API-30), the
 /// plan limit of a `402`, the usual texts for the rest.
 String problemText(AppLocalizations l, Object error) => switch (error) {
   EntitlementExceededException() => l.commonPlanLimit,
   ApiProblemException(code: 'precondition.failed') => l.commonConflict,
+  ApiProblemException(code: 'account.commodity_in_use') =>
+    l.moneyAccountCommodityInUse,
   ApiProblemException(
     code: 'request.unprocessable' ||
         'request.invalid' ||

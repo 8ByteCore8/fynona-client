@@ -28,7 +28,7 @@ final class FynonaApi {
   static const String title = "Fynona public API";
 
   /// API version from info.version.
-  static const String apiVersion = "1.17.0";
+  static const String apiVersion = "1.18.0";
 
   /// Exact Swagger or OpenAPI version.
   static const String specVersion = "3.1.0";

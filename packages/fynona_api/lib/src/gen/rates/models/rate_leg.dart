@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'commodity_code.dart';
 
-abstract final class _Scalar489 {
+abstract final class _Scalar513 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches12(value) || value == null) {
+    if (!_matches16(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,7 +14,7 @@ abstract final class _Scalar489 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches12(wire)) {
+    if (!_matches16(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -50,7 +50,7 @@ class RateLeg {
       base2: CommodityCode.fromJson(json["base"]),
       quote: CommodityCode.fromJson(json["quote"]),
       date: json["date"] as String,
-      rate: _Scalar489.read(json["rate"]),
+      rate: _Scalar513.read(json["rate"]),
       source: json["source"] as String,
       additionalProperties: {
         for (final entry in json.entries)
@@ -83,12 +83,12 @@ class RateLeg {
     "base": this.base2.toJson(),
     "quote": this.quote.toJson(),
     "date": this.date,
-    "rate": _Scalar489.write(this.rate),
+    "rate": _Scalar513.write(this.rate),
     "source": this.source,
   };
 }
 
-bool _matches12(Object? value) => (_matches1(value));
+bool _matches16(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

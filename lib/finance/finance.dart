@@ -135,6 +135,20 @@ final balancesProvider = FutureProvider.autoDispose.family<List<Money>, String>(
   },
 );
 
+/// The currencies a manual account's set can hold: those the server knows
+/// (AccountCreate.commodities).
+const manualCurrencies = ['UAH', 'USD', 'EUR'];
+
+/// A commodity [set] with its [primary] currency first, the rest in
+/// [manualCurrencies] order, then any other code the set holds.
+List<String> orderedCommodities(String primary, Iterable<String> set) => [
+  primary,
+  for (final c in manualCurrencies)
+    if (c != primary && set.contains(c)) c,
+  for (final c in set)
+    if (c != primary && !manualCurrencies.contains(c)) c,
+];
+
 /// The regimes a profile of [template] can have (DOM-3); none for the
 /// templates without a tax regime.
 List<RegimeCode> regimesOf(ProfileTemplate template) => switch (template) {

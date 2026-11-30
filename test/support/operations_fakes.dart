@@ -379,7 +379,7 @@ base class FakeOperationsServer {
       case ('GET', '/v1/profiles'):
         return _json(200, {'items': profiles});
       case ('GET', '/v1/accounts'):
-        return _json(200, {'items': accounts});
+        return _json(200, {'items': accounts.map(accountJson).toList()});
       case ('GET', '/v1/transactions'):
         return _list(o);
       case ('POST', '/v1/transactions'):
