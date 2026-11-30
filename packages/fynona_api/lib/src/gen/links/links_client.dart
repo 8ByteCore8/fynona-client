@@ -8,6 +8,7 @@ import 'models/link.dart' as models show Link;
 import 'models/link_create.dart' as models show LinkCreate;
 import 'models/link_list.dart' as models show LinkList;
 import 'models/link_status.dart' as models show LinkStatus;
+import 'models/receipt_list.dart' as models show ReceiptList;
 import 'models/reconciliation_list.dart' as models show ReconciliationList;
 import 'models/reconciliation_scope.dart' as models show ReconciliationScope;
 
@@ -525,5 +526,77 @@ class LinksClient {
     return models.ReconciliationList.fromJson(
       response.data as Map<String, Object?>,
     );
+  }
+
+  /// Receipts with a card payment no acquiring payment matched, oldest first (DOM-53).
+  ///
+  /// A card payment of a receipt moves no money; it is attached to the
+  /// acquiring payment with its RRN, else to the only one of its amount
+  /// within 15 minutes. One that neither finds stays unmatched, and its
+  /// receipt is listed here until a later sync of the acquiring connector
+  /// brings its payment. A cursor this server did not issue is `400`.
+  Future<models.ReceiptList> listUnmatchedReceipts({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Only this profile; all profiles when absent.
+    String? profileId,
+    int? limit,
+
+    /// `next_cursor` of the previous page.
+    String? cursor,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/reconciliation/receipts",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (profileId != null) "profile_id": profileId,
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.ReceiptList.fromJson(response.data as Map<String, Object?>);
   }
 }

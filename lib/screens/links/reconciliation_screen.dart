@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shell/profile_switcher.dart';
 import '../../shell/router.dart';
 import '../operations/operation_labels.dart';
+import '../operations/receipt_widgets.dart';
 import '../profiles/profile_labels.dart';
 import 'paged_footer.dart';
 
@@ -23,6 +24,9 @@ const reconciliationScopeKey = ValueKey('reconciliation-scope');
 
 ValueKey<String> unreconciledKey(String postingId) =>
     ValueKey('unreconciled-$postingId');
+
+/// The choice of Звірка that lists unmatched card receipts (DOM-53).
+const receiptsChoice = 'receipts';
 
 ValueKey<String> reconciliationScopeChoiceKey(String? scope) =>
     ValueKey('reconciliation-scope-${scope ?? 'all'}');
@@ -51,31 +55,42 @@ class ReconciliationScreen extends ConsumerWidget {
   Future<void> _chooseScope(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     final current = ref.read(reconciliationScopeProvider);
+    final receipts = ref.read(reconciliationReceiptsProvider);
     final choices = <ReconciliationScope?>[
       null,
       ReconciliationScope.inTransit,
       ReconciliationScope.acquiring,
     ];
-    final picked = await showModalBottomSheet<(ReconciliationScope?,)>(
+    final picked = await showModalBottomSheet<(ReconciliationScope?, bool)>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final s in choices)
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final s in choices)
+                ListTile(
+                  key: reconciliationScopeChoiceKey(s?.toJson()),
+                  title: Text(scopeLabel(l, s)),
+                  selected: !receipts && s?.toJson() == current?.toJson(),
+                  onTap: () => Navigator.pop(context, (s, false)),
+                ),
               ListTile(
-                key: reconciliationScopeChoiceKey(s?.toJson()),
-                title: Text(scopeLabel(l, s)),
-                selected: s?.toJson() == current?.toJson(),
-                onTap: () => Navigator.pop(context, (s,)),
+                key: reconciliationScopeChoiceKey(receiptsChoice),
+                title: Text(l.reconciliationScopeReceipts),
+                selected: receipts,
+                onTap: () => Navigator.pop(context, (current, true)),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
     if (picked != null) {
       ref.read(reconciliationScopeProvider.notifier).set(picked.$1);
+      ref.read(reconciliationReceiptsProvider.notifier).set(picked.$2);
     }
   }
 
@@ -85,7 +100,13 @@ class ReconciliationScreen extends ConsumerWidget {
     final c = context.fynonaColors;
     final wide = !WindowSizeClass.of(MediaQuery.sizeOf(context).width)
         .usesBottomBar;
-    final page = ref.watch(reconciliationProvider);
+    final receipts = ref.watch(reconciliationReceiptsProvider);
+    final Paged<Object> page = receipts
+        ? ref.watch(unmatchedReceiptsProvider)
+        : ref.watch(reconciliationProvider);
+    PagedNotifier<Object> notifier() => receipts
+        ? ref.read(unmatchedReceiptsProvider.notifier)
+        : ref.read(reconciliationProvider.notifier);
     final scope = ref.watch(reconciliationScopeProvider);
     final style = FynonaTypography.headerLabel.copyWith(
       color: c.contentSecondary,
@@ -93,7 +114,7 @@ class ReconciliationScreen extends ConsumerWidget {
     void loadMore() {
       if (!page.loading && page.hasMore && page.error == null) {
         WidgetsBinding.instance.addPostFrameCallback(
-          (_) => ref.read(reconciliationProvider.notifier).loadMore(),
+          (_) => notifier().loadMore(),
         );
       }
     }
@@ -125,7 +146,12 @@ class ReconciliationScreen extends ConsumerWidget {
                   const SizedBox(width: FynonaTokens.space4),
                   Flexible(
                     child: Text(
-                      [l.moreReconciliation, scopeLabel(l, scope)].join(' · '),
+                      [
+                        l.moreReconciliation,
+                        receipts
+                            ? l.reconciliationScopeReceipts
+                            : scopeLabel(l, scope),
+                      ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: style,
@@ -143,12 +169,18 @@ class ReconciliationScreen extends ConsumerWidget {
             if (i == page.items.length) {
               return PagedFooter(
                 page: page,
-                onRetry: ref.read(reconciliationProvider.notifier).loadMore,
-                empty: l.reconciliationEmpty,
+                onRetry: notifier().loadMore,
+                empty: receipts
+                    ? l.reconciliationReceiptsEmpty
+                    : l.reconciliationEmpty,
                 emptyKey: reconciliationEmptyKey,
               );
             }
-            return UnreconciledRow(item: page.items[i]);
+            return switch (page.items[i]) {
+              final Receipt receipt => UnmatchedReceiptRow(receipt: receipt),
+              final Unreconciled item => UnreconciledRow(item: item),
+              _ => const SizedBox.shrink(),
+            };
           },
         ),
         SliverPadding(

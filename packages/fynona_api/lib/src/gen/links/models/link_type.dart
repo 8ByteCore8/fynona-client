@@ -2,7 +2,8 @@
 
 enum LinkTypeValue {
   transfer("transfer"),
-  interProfile("inter_profile");
+  interProfile("inter_profile"),
+  acquiring("acquiring");
 
   const LinkTypeValue(this.value);
   final String value;
@@ -12,6 +13,7 @@ sealed class LinkType {
   const LinkType();
   static const transfer = LinkTypeKnown(LinkTypeValue.transfer);
   static const interProfile = LinkTypeKnown(LinkTypeValue.interProfile);
+  static const acquiring = LinkTypeKnown(LinkTypeValue.acquiring);
   factory LinkType.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "LinkType");

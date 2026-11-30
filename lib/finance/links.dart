@@ -178,6 +178,46 @@ final reconciliationProvider =
       ReconciliationNotifier.new,
     );
 
+/// Whether Звірка shows the receipts whose card payment no acquiring
+/// payment matched (DOM-53) instead of the service accounts.
+class ReconciliationReceiptsNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool receipts) => state = receipts;
+}
+
+final reconciliationReceiptsProvider =
+    NotifierProvider<ReconciliationReceiptsNotifier, bool>(
+      ReconciliationReceiptsNotifier.new,
+    );
+
+/// Звірка → «Чеки без платежу»: receipts with an unmatched card payment in
+/// the selected profile context, oldest first (DOM-53).
+class UnmatchedReceiptsNotifier extends PagedNotifier<Receipt> {
+  @override
+  void watchContext() => ref.watch(selectedProfileProvider);
+
+  @override
+  Future<(List<Receipt>, String?)> fetch(String? cursor) async {
+    final page = await ref
+        .read(apiTransportProvider)
+        .call(
+          (api) => api.links.listUnmatchedReceipts(
+            profileId: ref.read(selectedProfileProvider),
+            limit: linksPageSize,
+            cursor: cursor,
+          ),
+        );
+    return (page.items, page.nextCursor);
+  }
+}
+
+final unmatchedReceiptsProvider =
+    NotifierProvider<UnmatchedReceiptsNotifier, Paged<Receipt>>(
+      UnmatchedReceiptsNotifier.new,
+    );
+
 /// The links of one operation, suggestions included (DOM-41).
 final operationLinksProvider = FutureProvider.autoDispose
     .family<List<Link>, String>((ref, operationId) async {

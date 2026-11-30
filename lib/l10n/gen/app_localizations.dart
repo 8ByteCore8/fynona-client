@@ -2697,6 +2697,216 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Нове підключення'**
   String get reauthConnectNew;
+
+  /// Connect form instruction for Privat24 Business: how to create a read-only token. The quoted names are Privat24's own menu labels.
+  ///
+  /// In uk, this message translates to:
+  /// **'У Приват24 для бізнесу відкрийте «Інтеграція (Автоклієнт)» → «Підключити API». У «Обмеження по сервісам» залиште лише «Отримання балансів і транзакцій за рахунками», тоді токен дає змогу лише читати. Вставте токен сюди: він зберігається лише зашифрованим на сервері.'**
+  String get connectHintPrivat24;
+
+  /// Connect form instruction for monobank QR acquiring.
+  ///
+  /// In uk, this message translates to:
+  /// **'Створіть токен в особистому кабінеті monobank для бізнесу (web.monobank.ua) і вставте його сюди. Fynona лише читає платежі еквайрингу; токен зберігається лише зашифрованим на сервері.'**
+  String get connectHintMonobankQr;
+
+  /// Connect form instruction for a cash register (Checkbox): licence key and PIN, or login and password.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть ключ ліцензії каси й PIN-код касира з кабінету Checkbox або логін і пароль касира. Fynona лише читає чеки; дані зберігаються лише зашифрованими на сервері.'**
+  String get connectHintLicensePin;
+
+  /// Cash register connect form: sign in with the licence key and the cashier's PIN.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ключ і PIN'**
+  String get connectByLicense;
+
+  /// Cash register connect form: sign in with the cashier's login and password.
+  ///
+  /// In uk, this message translates to:
+  /// **'Логін і пароль'**
+  String get connectByLogin;
+
+  /// Cash register connect form: the licence key field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ключ ліцензії каси'**
+  String get connectLicenseKey;
+
+  /// Cash register connect form: the cashier's PIN field.
+  ///
+  /// In uk, this message translates to:
+  /// **'PIN-код касира'**
+  String get connectPinCode;
+
+  /// Cash register connect form: the cashier's login field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Логін касира'**
+  String get connectLogin;
+
+  /// Cash register connect form: the cashier's password field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пароль касира'**
+  String get connectPassword;
+
+  /// Cash register connect form: switch for the provider's test environment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тестова каса'**
+  String get connectTestMode;
+
+  /// Cash register connect form: what the test switch does.
+  ///
+  /// In uk, this message translates to:
+  /// **'Лише для тестового середовища провайдера: тоді завантажуються й тестові чеки.'**
+  String get connectTestModeHint;
+
+  /// Operation detail: section of an acquiring payment or refund.
+  ///
+  /// In uk, this message translates to:
+  /// **'Еквайринг'**
+  String get acquiringTitle;
+
+  /// Acquiring payment: the full amount the customer paid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума платежу'**
+  String get acquiringGross;
+
+  /// Acquiring payment: the acquirer's fee.
+  ///
+  /// In uk, this message translates to:
+  /// **'Комісія'**
+  String get acquiringFee;
+
+  /// Acquiring payment: the amount the acquirer pays out (gross minus fee).
+  ///
+  /// In uk, this message translates to:
+  /// **'До виплати'**
+  String get acquiringNet;
+
+  /// Acquiring payment: the card network's retrieval reference number.
+  ///
+  /// In uk, this message translates to:
+  /// **'RRN'**
+  String get acquiringRrn;
+
+  /// Acquiring payment: the approval code.
+  ///
+  /// In uk, this message translates to:
+  /// **'Код авторизації'**
+  String get acquiringApprovalCode;
+
+  /// Acquiring payment: the QR cash desk it came through.
+  ///
+  /// In uk, this message translates to:
+  /// **'Каса QR'**
+  String get acquiringQrDesk;
+
+  /// Acquiring payment: the bank inflow that pays it out.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виплата'**
+  String get acquiringSettlement;
+
+  /// Acquiring payment: hint of the tile that opens the settlement operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити операцію виплати'**
+  String get acquiringSettlementOpen;
+
+  /// Acquiring payment: no settlement links it yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще не виплачено'**
+  String get acquiringUnsettled;
+
+  /// Link type: the acquiring payments one bank inflow pays out.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виплата еквайрингу'**
+  String get linkTypeAcquiring;
+
+  /// Link: hint of a linked operation's tile that opens it.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити операцію'**
+  String get linkLegOpen;
+
+  /// Operation detail: section of the attached fiscal receipt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чек'**
+  String get receiptTitle;
+
+  /// Receipt: its total.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума чека'**
+  String get receiptTotal;
+
+  /// Receipt: its fiscal number.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фіскальний номер'**
+  String get receiptFiscalCode;
+
+  /// Receipt: the payments it was paid with.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оплата'**
+  String get receiptPayments;
+
+  /// Receipt payment method: cash.
+  ///
+  /// In uk, this message translates to:
+  /// **'Готівка'**
+  String get receiptMethodCash;
+
+  /// Receipt payment method: card.
+  ///
+  /// In uk, this message translates to:
+  /// **'Картка'**
+  String get receiptMethodCard;
+
+  /// Receipt type: a sale.
+  ///
+  /// In uk, this message translates to:
+  /// **'Продаж'**
+  String get receiptTypeSell;
+
+  /// Receipt type: a return.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернення'**
+  String get receiptTypeReturn;
+
+  /// Receipt type: a service deposit into the cash register.
+  ///
+  /// In uk, this message translates to:
+  /// **'Службове внесення'**
+  String get receiptTypeServiceIn;
+
+  /// Receipt type: a service withdrawal from the cash register.
+  ///
+  /// In uk, this message translates to:
+  /// **'Службова видача'**
+  String get receiptTypeServiceOut;
+
+  /// Reconciliation filter: card receipts no acquiring payment matched yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чеки без платежу'**
+  String get reconciliationScopeReceipts;
+
+  /// Reconciliation: no unmatched card receipts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі чеки з карткою знайшли свої платежі.'**
+  String get reconciliationReceiptsEmpty;
 }
 
 class _AppLocalizationsDelegate

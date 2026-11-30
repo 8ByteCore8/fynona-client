@@ -11,7 +11,7 @@ class ConnectorManifest {
     required this.name,
     required this.residencies,
 
-    /// Which `credentials` fields a connection needs: `token`; `token` and `request_id`; or `address`.
+    /// Which `credentials` fields a connection needs: `token`; `token` and `request_id`; `address`; or `license_key` and `pin_code` (else `login` and `password`), optionally `test_mode`.
     required this.credentialKind,
 
     /// E.g. `accounts`, `statements`, `balances`, `webhooks`, `acquiring_payments`, `receipts`.
@@ -61,7 +61,7 @@ class ConnectorManifest {
 
   final List<String> residencies;
 
-  /// Which `credentials` fields a connection needs: `token`; `token` and `request_id`; or `address`.
+  /// Which `credentials` fields a connection needs: `token`; `token` and `request_id`; `address`; or `license_key` and `pin_code` (else `login` and `password`), optionally `test_mode`.
   final ConnectorManifestCredentialKind credentialKind;
 
   /// E.g. `accounts`, `statements`, `balances`, `webhooks`, `acquiring_payments`, `receipts`.

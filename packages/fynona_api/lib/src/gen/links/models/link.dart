@@ -11,7 +11,7 @@ class Link {
   const Link({
     required this.id,
 
-    /// `transfer` between money accounts of one profile through «В пути» (DOM-40), `inter_profile` between profiles through «Расчёты с другими профилями» (DOM-42).
+    /// `transfer` between money accounts of one profile through «В пути» (DOM-40), `inter_profile` between profiles through «Расчёты с другими профилями» (DOM-42), `acquiring` a settlement: the acquiring payments and refunds one bank inflow from the acquirer pays out through «Расчёты с эквайрингом» (DOM-51); only matching makes it, the user confirms, rejects or breaks it.
     required this.type,
 
     /// What a transfer between profiles is (DOM-42).
@@ -55,7 +55,7 @@ class Link {
 
   final String id;
 
-  /// `transfer` between money accounts of one profile through «В пути» (DOM-40), `inter_profile` between profiles through «Расчёты с другими профилями» (DOM-42).
+  /// `transfer` between money accounts of one profile through «В пути» (DOM-40), `inter_profile` between profiles through «Расчёты с другими профилями» (DOM-42), `acquiring` a settlement: the acquiring payments and refunds one bank inflow from the acquirer pays out through «Расчёты с эквайрингом» (DOM-51); only matching makes it, the user confirms, rejects or breaks it.
   final LinkType type;
 
   /// What a transfer between profiles is (DOM-42).

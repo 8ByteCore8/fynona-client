@@ -1488,4 +1488,114 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reauthConnectNew => 'Новое подключение';
+
+  @override
+  String get connectHintPrivat24 =>
+      'В Приват24 для бизнеса откройте «Інтеграція (Автоклієнт)» → «Підключити API». В «Обмеження по сервісам» оставьте только «Отримання балансів і транзакцій за рахунками», тогда токен позволяет только читать. Вставьте токен сюда: он хранится только зашифрованным на сервере.';
+
+  @override
+  String get connectHintMonobankQr =>
+      'Создайте токен в личном кабинете monobank для бизнеса (web.monobank.ua) и вставьте его сюда. Fynona только читает платежи эквайринга; токен хранится только зашифрованным на сервере.';
+
+  @override
+  String get connectHintLicensePin =>
+      'Укажите ключ лицензии кассы и PIN-код кассира из кабинета Checkbox или логин и пароль кассира. Fynona только читает чеки; данные хранятся только зашифрованными на сервере.';
+
+  @override
+  String get connectByLicense => 'Ключ и PIN';
+
+  @override
+  String get connectByLogin => 'Логин и пароль';
+
+  @override
+  String get connectLicenseKey => 'Ключ лицензии кассы';
+
+  @override
+  String get connectPinCode => 'PIN-код кассира';
+
+  @override
+  String get connectLogin => 'Логин кассира';
+
+  @override
+  String get connectPassword => 'Пароль кассира';
+
+  @override
+  String get connectTestMode => 'Тестовая касса';
+
+  @override
+  String get connectTestModeHint =>
+      'Только для тестовой среды провайдера: тогда загружаются и тестовые чеки.';
+
+  @override
+  String get acquiringTitle => 'Эквайринг';
+
+  @override
+  String get acquiringGross => 'Сумма платежа';
+
+  @override
+  String get acquiringFee => 'Комиссия';
+
+  @override
+  String get acquiringNet => 'К выплате';
+
+  @override
+  String get acquiringRrn => 'RRN';
+
+  @override
+  String get acquiringApprovalCode => 'Код авторизации';
+
+  @override
+  String get acquiringQrDesk => 'Касса QR';
+
+  @override
+  String get acquiringSettlement => 'Выплата';
+
+  @override
+  String get acquiringSettlementOpen => 'Открыть операцию выплаты';
+
+  @override
+  String get acquiringUnsettled => 'Ещё не выплачено';
+
+  @override
+  String get linkTypeAcquiring => 'Выплата эквайринга';
+
+  @override
+  String get linkLegOpen => 'Открыть операцию';
+
+  @override
+  String get receiptTitle => 'Чек';
+
+  @override
+  String get receiptTotal => 'Сумма чека';
+
+  @override
+  String get receiptFiscalCode => 'Фискальный номер';
+
+  @override
+  String get receiptPayments => 'Оплата';
+
+  @override
+  String get receiptMethodCash => 'Наличные';
+
+  @override
+  String get receiptMethodCard => 'Карта';
+
+  @override
+  String get receiptTypeSell => 'Продажа';
+
+  @override
+  String get receiptTypeReturn => 'Возврат';
+
+  @override
+  String get receiptTypeServiceIn => 'Служебное внесение';
+
+  @override
+  String get receiptTypeServiceOut => 'Служебная выдача';
+
+  @override
+  String get reconciliationScopeReceipts => 'Чеки без платежа';
+
+  @override
+  String get reconciliationReceiptsEmpty =>
+      'Все чеки с картой нашли свои платежи.';
 }

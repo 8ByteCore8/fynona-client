@@ -87,6 +87,7 @@ void _refreshLedger(WidgetRef ref) {
   ref.read(operationsProvider.notifier).reload();
   ref.read(linksProvider.notifier).reload();
   ref.read(reconciliationProvider.notifier).reload();
+  ref.invalidate(unmatchedReceiptsProvider);
   refreshOverview(ref);
 }
 
@@ -699,11 +700,12 @@ class _DiscoveredAccounts extends ConsumerWidget {
           for (final a in value)
             ListTile(
               key: discoveredAccountKey(a.id),
-              leading: Icon(
-                a.kind == ConnectionAccountKind.card
-                    ? Icons.credit_card_rounded
-                    : Icons.account_balance_rounded,
-              ),
+              leading: Icon(switch (a.kind) {
+                ConnectionAccountKind.card => Icons.credit_card_rounded,
+                ConnectionAccountKind.acquiring => Icons.qr_code_2_rounded,
+                ConnectionAccountKind.cash => Icons.point_of_sale_rounded,
+                _ => Icons.account_balance_rounded,
+              }),
               title: Text(a.name),
               subtitle: Text([a.currency, state(a)].join(' · ')),
             ),

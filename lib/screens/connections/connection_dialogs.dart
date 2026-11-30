@@ -14,6 +14,12 @@ import '../profiles/profile_labels.dart';
 const connectTokenFieldKey = ValueKey('connect-token');
 const connectRequestIdFieldKey = ValueKey('connect-request-id');
 const connectAddressFieldKey = ValueKey('connect-address');
+const connectLicenseKeyFieldKey = ValueKey('connect-license-key');
+const connectPinCodeFieldKey = ValueKey('connect-pin-code');
+const connectLoginFieldKey = ValueKey('connect-login');
+const connectPasswordFieldKey = ValueKey('connect-password');
+const connectByLoginKey = ValueKey('connect-by-login');
+const connectTestModeKey = ValueKey('connect-test-mode');
 const connectSubmitKey = ValueKey('connect-submit');
 const assignSubmitKey = ValueKey('assign-submit');
 const deleteKeepKey = ValueKey('connection-delete-keep');
@@ -111,8 +117,10 @@ class _ConnectorPicker extends ConsumerWidget {
 }
 
 /// The connect form of [connector], driven by its credential kind (INT-2):
-/// a token, a token with a request id, or a public address. The secret is
-/// obscured, lives only in the field and is cleared after every submit; a
+/// a token, a token with a request id, a public address, or a cash
+/// register's licence key with the cashier's PIN (else login and password)
+/// and its test switch. Secrets are obscured, live only in the fields and
+/// are cleared after every submit; a
 /// `402 entitlement.exceeded` stays in the form while the app shows the plan
 /// offer (MON-4). Returns the new connection.
 Future<Connection?> showConnectDialog(
@@ -169,6 +177,15 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
   final _token = TextEditingController();
   final _requestId = TextEditingController();
   final _address = TextEditingController();
+  final _licenseKey = TextEditingController();
+  final _pinCode = TextEditingController();
+  final _login = TextEditingController();
+  final _password = TextEditingController();
+
+  /// A cash register signs in with the cashier's login and password instead
+  /// of the licence key and PIN.
+  bool _byLogin = false;
+  bool _testMode = false;
 
   ConnectorManifestCredentialKind get _kind => widget.connector.credentialKind;
 
@@ -177,6 +194,10 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     _token.dispose();
     _requestId.dispose();
     _address.dispose();
+    _licenseKey.dispose();
+    _pinCode.dispose();
+    _login.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -188,12 +209,32 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     ConnectorManifestCredentialKind.publicAddress => ConnectionCredentials(
       address: _address.text.trim(),
     ),
+    ConnectorManifestCredentialKind.licensePin when _byLogin =>
+      ConnectionCredentials(
+        login: _login.text.trim(),
+        password: _password.text,
+        testMode: _testMode ? true : null,
+      ),
+    ConnectorManifestCredentialKind.licensePin => ConnectionCredentials(
+      licenseKey: _licenseKey.text.trim(),
+      pinCode: _pinCode.text.trim(),
+      testMode: _testMode ? true : null,
+    ),
     _ => ConnectionCredentials(token: _token.text),
+  };
+
+  /// The connector's own how-to where it has one, else the kind's.
+  String _tokenHint(AppLocalizations l) => switch (widget.connector.id) {
+    'privat24_business' => l.connectHintPrivat24,
+    'monobank_qr' => l.connectHintMonobankQr,
+    _ => l.connectHintToken,
   };
 
   Future<void> _connect() => submit(() async {
     final credentials = _credentials();
-    _token.clear();
+    for (final secret in [_token, _licenseKey, _pinCode, _password]) {
+      secret.clear();
+    }
     final transport = ref.read(apiTransportProvider);
     final id = widget.connectionId;
     final connection = await transport.call(
@@ -240,8 +281,23 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
       decoration: InputDecoration(labelText: l.connectToken),
       validator: required,
     );
+    Widget field(
+      Key key,
+      TextEditingController controller,
+      String label, {
+      bool secret = false,
+    }) => TextFormField(
+      key: key,
+      controller: controller,
+      obscureText: secret,
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: !secret,
+      decoration: InputDecoration(labelText: label),
+      validator: required,
+    );
     final (hint, fields) = switch (_kind) {
-      ConnectorManifestCredentialKind.token => (l.connectHintToken, [token()]),
+      ConnectorManifestCredentialKind.token => (_tokenHint(l), [token()]),
       ConnectorManifestCredentialKind.tokenRequestId => (
         l.connectHintTokenRequestId,
         [
@@ -264,6 +320,56 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
             autocorrect: false,
             decoration: InputDecoration(labelText: l.connectAddress),
             validator: required,
+          ),
+        ],
+      ),
+      ConnectorManifestCredentialKind.licensePin => (
+        l.connectHintLicensePin,
+        [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: FynonaTokens.space8),
+            child: SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(value: false, label: Text(l.connectByLicense)),
+                ButtonSegment(
+                  value: true,
+                  label: Text(l.connectByLogin, key: connectByLoginKey),
+                ),
+              ],
+              selected: {_byLogin},
+              showSelectedIcon: false,
+              onSelectionChanged: (v) => setState(() => _byLogin = v.single),
+            ),
+          ),
+          if (_byLogin) ...[
+            field(connectLoginFieldKey, _login, l.connectLogin),
+            field(
+              connectPasswordFieldKey,
+              _password,
+              l.connectPassword,
+              secret: true,
+            ),
+          ] else ...[
+            field(
+              connectLicenseKeyFieldKey,
+              _licenseKey,
+              l.connectLicenseKey,
+              secret: true,
+            ),
+            field(
+              connectPinCodeFieldKey,
+              _pinCode,
+              l.connectPinCode,
+              secret: true,
+            ),
+          ],
+          SwitchListTile(
+            key: connectTestModeKey,
+            contentPadding: EdgeInsetsDirectional.zero,
+            title: Text(l.connectTestMode),
+            subtitle: Text(l.connectTestModeHint),
+            value: _testMode,
+            onChanged: (v) => setState(() => _testMode = v),
           ),
         ],
       ),
@@ -335,13 +441,26 @@ class _AssignDialogState extends ConsumerState<_AssignDialog>
   /// The chosen profile id per discovered account; [_ignore] leaves it out.
   final _choices = <String, String>{};
 
-  String _initial(ConnectionAccount a, List<FinanceProfile> profiles) =>
-      switch (a.state) {
-        ConnectionAccountState.assigned => a.profileId ?? _ignore,
-        ConnectionAccountState.ignored => _ignore,
-        _ =>
-          ref.read(selectedProfileProvider) ?? profiles.firstOrNull?.id ?? '',
-      };
+  /// An acquiring merchant posts to «Расчёты с эквайрингом», which only a
+  /// ФОП or ТОВ profile has (DOM-50); other accounts fit every profile.
+  static bool _fits(ConnectionAccount a, FinanceProfile p) =>
+      a.kind != ConnectionAccountKind.acquiring ||
+      p.template == ProfileTemplate.fop ||
+      p.template == ProfileTemplate.tov;
+
+  String _initial(ConnectionAccount a, List<FinanceProfile> profiles) {
+    final fitting = [
+      for (final p in profiles)
+        if (_fits(a, p)) p.id,
+    ];
+    final selected = ref.read(selectedProfileProvider);
+    return switch (a.state) {
+      ConnectionAccountState.assigned => a.profileId ?? _ignore,
+      ConnectionAccountState.ignored => _ignore,
+      _ when fitting.contains(selected) => selected!,
+      _ => fitting.firstOrNull ?? _ignore,
+    };
+  }
 
   Future<void> _save(
     List<ConnectionAccount> accounts,
@@ -419,13 +538,14 @@ class _AssignDialogState extends ConsumerState<_AssignDialog>
                           ),
                           items: [
                             for (final p in profiles)
-                              DropdownMenuItem(
-                                value: p.id,
-                                child: Text(
-                                  p.name,
-                                  overflow: TextOverflow.ellipsis,
+                              if (_fits(a, p) || p.id == a.profileId)
+                                DropdownMenuItem(
+                                  value: p.id,
+                                  child: Text(
+                                    p.name,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                              ),
                             DropdownMenuItem(
                               value: _ignore,
                               child: Text(l.assignIgnore),

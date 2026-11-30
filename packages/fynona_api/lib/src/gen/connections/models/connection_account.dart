@@ -12,11 +12,13 @@ class ConnectionAccount {
     /// The provider's id of the account.
     required this.externalId,
     required this.name,
+
+    /// `acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile's «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile's cash account «Каса», moved by the register's cash receipts (DOM-54).
     required this.kind,
     required this.currency,
     this.iban,
 
-    /// The provider's own type of the account, e.g. a card tier, `fop` or `jar` for monobank.
+    /// The provider's own type of the account, e.g. a card tier, `fop` or `jar` for monobank; `qr:<n>` for a monobank QR merchant with n cash desks.
     this.providerType,
 
     /// The masked card number of a card account.
@@ -79,13 +81,14 @@ class ConnectionAccount {
 
   final String name;
 
+  /// `acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile's «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile's cash account «Каса», moved by the register's cash receipts (DOM-54).
   final ConnectionAccountKind kind;
 
   final String currency;
 
   final String? iban;
 
-  /// The provider's own type of the account, e.g. a card tier, `fop` or `jar` for monobank.
+  /// The provider's own type of the account, e.g. a card tier, `fop` or `jar` for monobank; `qr:<n>` for a monobank QR merchant with n cash desks.
   final String? providerType;
 
   /// The masked card number of a card account.

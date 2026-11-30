@@ -18,9 +18,12 @@ String discoveredBankId(String id) => '$id-bank';
 /// A [FakeLedgerServer] with connections (DOM-20…DOM-23, INT-12, INT-14).
 ///
 /// The catalog has `fake` (token), `duo` (token and request id), `wallet`
-/// (public address) and `future` (a credential kind this build does not
-/// know). One connection is seeded per [statuses]. A connection discovers a
-/// UAH card and a USD bank account; assigning one adds a money account with
+/// (public address), `future` (a credential kind this build does not know),
+/// `checkbox` (licence and PIN) and the tokens of `monobank_qr` and
+/// `privat24_business`. One connection is seeded per [statuses]. A
+/// connection discovers a UAH card and a USD bank account (`monobank_qr` an
+/// acquiring merchant, `checkbox` a cash register); assigning one adds a
+/// money account with
 /// `source` `connection` to the ledger. The token `bad` is `422
 /// connection.credentials_invalid`; a connection beyond [connectionsMax] is
 /// `402 entitlement.exceeded`. New credentials of an existing connection
@@ -68,6 +71,9 @@ final class FakeConnectionsServer {
     ('duo', 'Duo Bank', 'token_request_id'),
     ('wallet', 'Wallet', 'public_address'),
     ('future', 'Future Bank', 'licence_pin'),
+    ('checkbox', 'Checkbox', 'license_pin'),
+    ('monobank_qr', 'monobank QR', 'token'),
+    ('privat24_business', 'Приват24 для бізнесу', 'token'),
   ];
 
   void _add(String id, String connector, String status) {
@@ -79,10 +85,16 @@ final class FakeConnectionsServer {
       if (status == 'active') 'last_sync_at': '2026-11-28T12:05:00Z',
       if (status == 'rate_limited') 'next_sync_at': '2026-11-28T13:00:00Z',
     });
-    discovered[id] = [
-      _discovered(discoveredCardId(id), 'Картка', 'card', 'UAH'),
-      _discovered(discoveredBankId(id), 'Рахунок USD', 'bank', 'USD'),
-    ];
+    discovered[id] = switch (connector) {
+      'monobank_qr' => [
+        _discovered(discoveredBankId(id), 'Мерчант QR', 'acquiring', 'UAH'),
+      ],
+      'checkbox' => [_discovered(discoveredBankId(id), 'Каса', 'cash', 'UAH')],
+      _ => [
+        _discovered(discoveredCardId(id), 'Картка', 'card', 'UAH'),
+        _discovered(discoveredBankId(id), 'Рахунок USD', 'bank', 'USD'),
+      ],
+    };
   }
 
   static Map<String, Object?> _discovered(

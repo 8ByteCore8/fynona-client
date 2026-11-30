@@ -1475,4 +1475,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reauthConnectNew => 'New connection';
+
+  @override
+  String get connectHintPrivat24 =>
+      'In Privat24 for business open «Інтеграція (Автоклієнт)» → «Підключити API». Under «Обмеження по сервісам» keep only «Отримання балансів і транзакцій за рахунками», so the token can only read. Paste the token here: it is stored only encrypted on the server.';
+
+  @override
+  String get connectHintMonobankQr =>
+      'Create a token in the monobank business account (web.monobank.ua) and paste it here. Fynona only reads acquiring payments; the token is stored only encrypted on the server.';
+
+  @override
+  String get connectHintLicensePin =>
+      'Enter the cash register\'s licence key and the cashier\'s PIN from the Checkbox account, or the cashier\'s login and password. Fynona only reads receipts; the credentials are stored only encrypted on the server.';
+
+  @override
+  String get connectByLicense => 'Key and PIN';
+
+  @override
+  String get connectByLogin => 'Login and password';
+
+  @override
+  String get connectLicenseKey => 'Cash register licence key';
+
+  @override
+  String get connectPinCode => 'Cashier PIN';
+
+  @override
+  String get connectLogin => 'Cashier login';
+
+  @override
+  String get connectPassword => 'Cashier password';
+
+  @override
+  String get connectTestMode => 'Test cash register';
+
+  @override
+  String get connectTestModeHint =>
+      'Only for the provider\'s test environment: test receipts are loaded too.';
+
+  @override
+  String get acquiringTitle => 'Acquiring';
+
+  @override
+  String get acquiringGross => 'Payment amount';
+
+  @override
+  String get acquiringFee => 'Fee';
+
+  @override
+  String get acquiringNet => 'Paid out';
+
+  @override
+  String get acquiringRrn => 'RRN';
+
+  @override
+  String get acquiringApprovalCode => 'Approval code';
+
+  @override
+  String get acquiringQrDesk => 'QR cash desk';
+
+  @override
+  String get acquiringSettlement => 'Settlement';
+
+  @override
+  String get acquiringSettlementOpen => 'Open the settlement operation';
+
+  @override
+  String get acquiringUnsettled => 'Not paid out yet';
+
+  @override
+  String get linkTypeAcquiring => 'Acquiring settlement';
+
+  @override
+  String get linkLegOpen => 'Open the operation';
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptTotal => 'Receipt total';
+
+  @override
+  String get receiptFiscalCode => 'Fiscal number';
+
+  @override
+  String get receiptPayments => 'Payments';
+
+  @override
+  String get receiptMethodCash => 'Cash';
+
+  @override
+  String get receiptMethodCard => 'Card';
+
+  @override
+  String get receiptTypeSell => 'Sale';
+
+  @override
+  String get receiptTypeReturn => 'Return';
+
+  @override
+  String get receiptTypeServiceIn => 'Service deposit';
+
+  @override
+  String get receiptTypeServiceOut => 'Service withdrawal';
+
+  @override
+  String get reconciliationScopeReceipts => 'Receipts without a payment';
+
+  @override
+  String get reconciliationReceiptsEmpty =>
+      'Every card receipt has found its payment.';
 }
