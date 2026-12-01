@@ -5,6 +5,7 @@ import 'package:fynona_ui/fynona_ui.dart';
 import '../api/api.dart';
 import '../auth/auth.dart';
 import 'finance.dart';
+import 'investments.dart';
 import 'operations.dart';
 
 /// Rows of «Останні операції» on Огляд (CLI-23).
@@ -78,4 +79,5 @@ void refreshOverview(WidgetRef ref) {
   ref.invalidate(capitalProvider);
   ref.invalidate(recentOperationsProvider);
   ref.invalidate(accountBalancesProvider);
+  ref.invalidate(holdingsProvider);
 }

@@ -36,7 +36,7 @@ const acqSuggestionId = 'link-acq-suggested';
 /// list, the oldest first. The import preview of a CSV has a proposed
 /// mapping and four rows: 2 new, 3 duplicate, 4 invalid, 5 new (income);
 /// [importExpired] answers its post with `410 import.expired`.
-final class FakeLedgerServer extends FakeOperationsServer {
+base class FakeLedgerServer extends FakeOperationsServer {
   FakeLedgerServer({
     super.count,
     bool transfers = false,
@@ -94,6 +94,11 @@ final class FakeLedgerServer extends FakeOperationsServer {
 
   bool ratesUnavailable;
   bool importExpired = false;
+
+  /// The holdings part of the capital total and the unpriced instruments
+  /// (contract 1.20).
+  String holdingsTotal = '0.00';
+  int unpriced = 0;
 
   final links = <Map<String, Object?>>[];
   final postings = <Map<String, Object?>>[];
@@ -334,6 +339,8 @@ final class FakeLedgerServer extends FakeOperationsServer {
       {'amount': '10270.67', 'currency': 'UAH'},
       {'amount': '50.00', 'currency': 'USD'},
     ],
+    'holdings_total': {'amount': holdingsTotal, 'currency': 'UAH'},
+    'unpriced': unpriced,
     'rates': [
       {
         'base': 'USD',

@@ -2991,6 +2991,437 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Усі чеки з карткою знайшли свої платежі.'**
   String get reconciliationReceiptsEmpty;
+
+  /// Investments: no custody accounts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунків зберігання ще немає. Додайте брокерський рахунок або гаманець в інвестиційному профілі.'**
+  String get investmentsEmpty;
+
+  /// Investments wide window: nothing selected.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть рахунок, щоб побачити позиції'**
+  String get investmentsSelectHint;
+
+  /// Investments: a connected custody account has no manual entry (DOM-16).
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключений рахунок: операції надходять із джерела, вручну їх не додати.'**
+  String get investmentsConnected;
+
+  /// Investments: add a manual investment operation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати операцію'**
+  String get investmentsAddOperation;
+
+  /// Investments: holdings section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Позиції'**
+  String get investmentsHoldings;
+
+  /// Investments: no holdings on the account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Позицій поки немає.'**
+  String get investmentsHoldingsEmpty;
+
+  /// Holding: book quantity.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кількість: {quantity}'**
+  String investmentsQuantity(String quantity);
+
+  /// Holding: latest price with its source and date.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціна: {price} · {source}, {date}'**
+  String investmentsPrice(String price, String source, String date);
+
+  /// Holding: badge of an instrument without any price.
+  ///
+  /// In uk, this message translates to:
+  /// **'Без ціни'**
+  String get investmentsUnpriced;
+
+  /// Holding: value in the display currency.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вартість: {value}'**
+  String investmentsValue(String value);
+
+  /// Holding: cost of the open lots.
+  ///
+  /// In uk, this message translates to:
+  /// **'Собівартість: {cost}'**
+  String investmentsCostBasis(String cost);
+
+  /// Holding: value less cost basis.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нереалізований результат: {pnl}'**
+  String investmentsPnl(String pnl);
+
+  /// Holding details: open lots.
+  ///
+  /// In uk, this message translates to:
+  /// **'Лоти (FIFO)'**
+  String get investmentsLots;
+
+  /// Holding details: no open lots.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкритих лотів немає.'**
+  String get investmentsLotsEmpty;
+
+  /// One open lot.
+  ///
+  /// In uk, this message translates to:
+  /// **'{date} · {quantity} × {unitCost} = {cost}'**
+  String investmentsLot(
+    String date,
+    String quantity,
+    String unitCost,
+    String cost,
+  );
+
+  /// Holding details: sales matched to lots.
+  ///
+  /// In uk, this message translates to:
+  /// **'Продажі'**
+  String get investmentsSales;
+
+  /// One sale.
+  ///
+  /// In uk, this message translates to:
+  /// **'{date} · {quantity} · виручка {proceeds}'**
+  String investmentsSale(String date, String quantity, String proceeds);
+
+  /// One sale: realized profit or loss.
+  ///
+  /// In uk, this message translates to:
+  /// **'Реалізований результат: {pnl}'**
+  String investmentsRealized(String pnl);
+
+  /// One sale: oversold flag (DOM-71).
+  ///
+  /// In uk, this message translates to:
+  /// **'Продано більше, ніж було в лотах: {quantity}'**
+  String investmentsOversold(String quantity);
+
+  /// Holding details: stored prices.
+  ///
+  /// In uk, this message translates to:
+  /// **'Історія цін'**
+  String get investmentsPrices;
+
+  /// Holding details: no prices.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цін ще немає.'**
+  String get investmentsPricesEmpty;
+
+  /// One stored price.
+  ///
+  /// In uk, this message translates to:
+  /// **'{date} · {price} · {source}'**
+  String investmentsPriceRow(String date, String price, String source);
+
+  /// Holding details: enter a manual price.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати ціну'**
+  String get investmentsAddPrice;
+
+  /// Holding details: no manual price for a provider-priced instrument.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціну цього інструмента надає джерело.'**
+  String get investmentsProviderPriced;
+
+  /// Price source manual.
+  ///
+  /// In uk, this message translates to:
+  /// **'вручну'**
+  String get priceSourceManual;
+
+  /// Price source nbu.
+  ///
+  /// In uk, this message translates to:
+  /// **'НБУ'**
+  String get priceSourceNbu;
+
+  /// Price source global_setting (USDT, USDC).
+  ///
+  /// In uk, this message translates to:
+  /// **'налаштування'**
+  String get priceSourceGlobal;
+
+  /// Price source identity (a currency).
+  ///
+  /// In uk, this message translates to:
+  /// **'валюта'**
+  String get priceSourceIdentity;
+
+  /// Instrument class stock.
+  ///
+  /// In uk, this message translates to:
+  /// **'Акції'**
+  String get instrumentClassStock;
+
+  /// Instrument class bond.
+  ///
+  /// In uk, this message translates to:
+  /// **'Облігації'**
+  String get instrumentClassBond;
+
+  /// Instrument class etf.
+  ///
+  /// In uk, this message translates to:
+  /// **'ETF'**
+  String get instrumentClassEtf;
+
+  /// Instrument class fund.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фонди'**
+  String get instrumentClassFund;
+
+  /// Instrument class metal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Метали'**
+  String get instrumentClassMetal;
+
+  /// Instrument class crypto.
+  ///
+  /// In uk, this message translates to:
+  /// **'Криптовалюта'**
+  String get instrumentClassCrypto;
+
+  /// Instrument class other.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інше'**
+  String get instrumentClassOther;
+
+  /// Structure of assets: money on the accounts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гроші'**
+  String get assetsMoney;
+
+  /// Investment operation buy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Купівля'**
+  String get investmentTypeBuy;
+
+  /// Investment operation sell.
+  ///
+  /// In uk, this message translates to:
+  /// **'Продаж'**
+  String get investmentTypeSell;
+
+  /// Investment operation dividend.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дивіденди'**
+  String get investmentTypeDividend;
+
+  /// Investment operation split.
+  ///
+  /// In uk, this message translates to:
+  /// **'Спліт'**
+  String get investmentTypeSplit;
+
+  /// Investment operation dialog: type field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип'**
+  String get investmentType;
+
+  /// Investment operation dialog: instrument field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент'**
+  String get investmentInstrument;
+
+  /// Investment operation dialog: no instrument chosen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть інструмент'**
+  String get investmentInstrumentRequired;
+
+  /// Investment operation dialog: quantity.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кількість'**
+  String get investmentQuantity;
+
+  /// Investment operation dialog: split quantity.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зміна кількості (зі знаком)'**
+  String get investmentSplitQuantity;
+
+  /// Investment operation dialog: split quantity invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Число зі знаком, напр. 10 або -5'**
+  String get investmentSplitInvalid;
+
+  /// Investment operation dialog: gross cash.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума'**
+  String get investmentAmount;
+
+  /// Investment operation dialog: trade commission.
+  ///
+  /// In uk, this message translates to:
+  /// **'Комісія (необов\'язково)'**
+  String get investmentCommission;
+
+  /// Investment operation dialog: dividend withholding.
+  ///
+  /// In uk, this message translates to:
+  /// **'Утриманий податок (необов\'язково)'**
+  String get investmentWithheld;
+
+  /// Instrument dialog title and picker action.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новий інструмент'**
+  String get instrumentCreate;
+
+  /// Instrument dialog: class.
+  ///
+  /// In uk, this message translates to:
+  /// **'Клас'**
+  String get instrumentClass;
+
+  /// Instrument dialog: name.
+  ///
+  /// In uk, this message translates to:
+  /// **'Назва'**
+  String get instrumentName;
+
+  /// Instrument dialog: scale.
+  ///
+  /// In uk, this message translates to:
+  /// **'Знаків після коми (0–18)'**
+  String get instrumentScale;
+
+  /// Instrument dialog: scale invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціле число від 0 до 18'**
+  String get instrumentScaleInvalid;
+
+  /// Instrument dialog: which identifier.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ідентифікатор'**
+  String get instrumentIdentifier;
+
+  /// Instrument dialog: identify by ISIN.
+  ///
+  /// In uk, this message translates to:
+  /// **'ISIN'**
+  String get instrumentByIsin;
+
+  /// Instrument dialog: identify by ticker.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тікер і біржа'**
+  String get instrumentByTicker;
+
+  /// Instrument dialog: identify by network.
+  ///
+  /// In uk, this message translates to:
+  /// **'Токен у мережі'**
+  String get instrumentByToken;
+
+  /// Instrument dialog: ticker.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тікер'**
+  String get instrumentTicker;
+
+  /// Instrument dialog: exchange.
+  ///
+  /// In uk, this message translates to:
+  /// **'Біржа (необов\'язково)'**
+  String get instrumentExchange;
+
+  /// Instrument dialog: network.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мережа, напр. ethereum'**
+  String get instrumentNetwork;
+
+  /// Instrument dialog: token contract.
+  ///
+  /// In uk, this message translates to:
+  /// **'Контракт (порожньо для нативної монети)'**
+  String get instrumentContract;
+
+  /// Instrument dialog: a required identifier is empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обов\'язкове поле'**
+  String get instrumentFieldRequired;
+
+  /// Instrument dialog: 409 instrument.duplicate on the identifier.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий інструмент уже є'**
+  String get instrumentDuplicate;
+
+  /// Manual price dialog title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціна інструмента'**
+  String get priceCreateTitle;
+
+  /// Manual price dialog: price.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціна за одиницю'**
+  String get priceAmount;
+
+  /// Overview: holdings part of the capital total.
+  ///
+  /// In uk, this message translates to:
+  /// **'З них інвестиції: {amount}'**
+  String overviewHoldingsPart(String amount);
+
+  /// Overview: unpriced holdings note.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструментів без ціни, не враховано: {count}'**
+  String overviewUnpriced(int count);
+
+  /// Overview: structure of assets title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Структура активів'**
+  String get overviewStructure;
+
+  /// Screen-reader label of one structure row.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: {amount}, {percent} відсотків'**
+  String overviewStructureLabel(String name, String amount, int percent);
+
+  /// Structure of assets: the share of one row in whole percent.
+  ///
+  /// In uk, this message translates to:
+  /// **'{percent} %'**
+  String overviewShare(int percent);
 }
 
 class _AppLocalizationsDelegate

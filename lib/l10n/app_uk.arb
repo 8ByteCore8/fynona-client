@@ -2238,5 +2238,392 @@
   "reconciliationReceiptsEmpty": "Усі чеки з карткою знайшли свої платежі.",
   "@reconciliationReceiptsEmpty": {
     "description": "Reconciliation: no unmatched card receipts."
+  },
+  "investmentsEmpty": "Рахунків зберігання ще немає. Додайте брокерський рахунок або гаманець в інвестиційному профілі.",
+  "@investmentsEmpty": {
+    "description": "Investments: no custody accounts."
+  },
+  "investmentsSelectHint": "Оберіть рахунок, щоб побачити позиції",
+  "@investmentsSelectHint": {
+    "description": "Investments wide window: nothing selected."
+  },
+  "investmentsConnected": "Підключений рахунок: операції надходять із джерела, вручну їх не додати.",
+  "@investmentsConnected": {
+    "description": "Investments: a connected custody account has no manual entry (DOM-16)."
+  },
+  "investmentsAddOperation": "Додати операцію",
+  "@investmentsAddOperation": {
+    "description": "Investments: add a manual investment operation."
+  },
+  "investmentsHoldings": "Позиції",
+  "@investmentsHoldings": {
+    "description": "Investments: holdings section title."
+  },
+  "investmentsHoldingsEmpty": "Позицій поки немає.",
+  "@investmentsHoldingsEmpty": {
+    "description": "Investments: no holdings on the account."
+  },
+  "investmentsQuantity": "Кількість: {quantity}",
+  "@investmentsQuantity": {
+    "description": "Holding: book quantity.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsPrice": "Ціна: {price} · {source}, {date}",
+  "@investmentsPrice": {
+    "description": "Holding: latest price with its source and date.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsUnpriced": "Без ціни",
+  "@investmentsUnpriced": {
+    "description": "Holding: badge of an instrument without any price."
+  },
+  "investmentsValue": "Вартість: {value}",
+  "@investmentsValue": {
+    "description": "Holding: value in the display currency.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsCostBasis": "Собівартість: {cost}",
+  "@investmentsCostBasis": {
+    "description": "Holding: cost of the open lots.",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsPnl": "Нереалізований результат: {pnl}",
+  "@investmentsPnl": {
+    "description": "Holding: value less cost basis.",
+    "placeholders": {
+      "pnl": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsLots": "Лоти (FIFO)",
+  "@investmentsLots": {
+    "description": "Holding details: open lots."
+  },
+  "investmentsLotsEmpty": "Відкритих лотів немає.",
+  "@investmentsLotsEmpty": {
+    "description": "Holding details: no open lots."
+  },
+  "investmentsLot": "{date} · {quantity} × {unitCost} = {cost}",
+  "@investmentsLot": {
+    "description": "One open lot.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "unitCost": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsSales": "Продажі",
+  "@investmentsSales": {
+    "description": "Holding details: sales matched to lots."
+  },
+  "investmentsSale": "{date} · {quantity} · виручка {proceeds}",
+  "@investmentsSale": {
+    "description": "One sale.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "proceeds": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsRealized": "Реалізований результат: {pnl}",
+  "@investmentsRealized": {
+    "description": "One sale: realized profit or loss.",
+    "placeholders": {
+      "pnl": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsOversold": "Продано більше, ніж було в лотах: {quantity}",
+  "@investmentsOversold": {
+    "description": "One sale: oversold flag (DOM-71).",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsPrices": "Історія цін",
+  "@investmentsPrices": {
+    "description": "Holding details: stored prices."
+  },
+  "investmentsPricesEmpty": "Цін ще немає.",
+  "@investmentsPricesEmpty": {
+    "description": "Holding details: no prices."
+  },
+  "investmentsPriceRow": "{date} · {price} · {source}",
+  "@investmentsPriceRow": {
+    "description": "One stored price.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "investmentsAddPrice": "Додати ціну",
+  "@investmentsAddPrice": {
+    "description": "Holding details: enter a manual price."
+  },
+  "investmentsProviderPriced": "Ціну цього інструмента надає джерело.",
+  "@investmentsProviderPriced": {
+    "description": "Holding details: no manual price for a provider-priced instrument."
+  },
+  "priceSourceManual": "вручну",
+  "@priceSourceManual": {
+    "description": "Price source manual."
+  },
+  "priceSourceNbu": "НБУ",
+  "@priceSourceNbu": {
+    "description": "Price source nbu."
+  },
+  "priceSourceGlobal": "налаштування",
+  "@priceSourceGlobal": {
+    "description": "Price source global_setting (USDT, USDC)."
+  },
+  "priceSourceIdentity": "валюта",
+  "@priceSourceIdentity": {
+    "description": "Price source identity (a currency)."
+  },
+  "instrumentClassStock": "Акції",
+  "@instrumentClassStock": {
+    "description": "Instrument class stock."
+  },
+  "instrumentClassBond": "Облігації",
+  "@instrumentClassBond": {
+    "description": "Instrument class bond."
+  },
+  "instrumentClassEtf": "ETF",
+  "@instrumentClassEtf": {
+    "description": "Instrument class etf."
+  },
+  "instrumentClassFund": "Фонди",
+  "@instrumentClassFund": {
+    "description": "Instrument class fund."
+  },
+  "instrumentClassMetal": "Метали",
+  "@instrumentClassMetal": {
+    "description": "Instrument class metal."
+  },
+  "instrumentClassCrypto": "Криптовалюта",
+  "@instrumentClassCrypto": {
+    "description": "Instrument class crypto."
+  },
+  "instrumentClassOther": "Інше",
+  "@instrumentClassOther": {
+    "description": "Instrument class other."
+  },
+  "assetsMoney": "Гроші",
+  "@assetsMoney": {
+    "description": "Structure of assets: money on the accounts."
+  },
+  "investmentTypeBuy": "Купівля",
+  "@investmentTypeBuy": {
+    "description": "Investment operation buy."
+  },
+  "investmentTypeSell": "Продаж",
+  "@investmentTypeSell": {
+    "description": "Investment operation sell."
+  },
+  "investmentTypeDividend": "Дивіденди",
+  "@investmentTypeDividend": {
+    "description": "Investment operation dividend."
+  },
+  "investmentTypeSplit": "Спліт",
+  "@investmentTypeSplit": {
+    "description": "Investment operation split."
+  },
+  "investmentType": "Тип",
+  "@investmentType": {
+    "description": "Investment operation dialog: type field."
+  },
+  "investmentInstrument": "Інструмент",
+  "@investmentInstrument": {
+    "description": "Investment operation dialog: instrument field."
+  },
+  "investmentInstrumentRequired": "Оберіть інструмент",
+  "@investmentInstrumentRequired": {
+    "description": "Investment operation dialog: no instrument chosen."
+  },
+  "investmentQuantity": "Кількість",
+  "@investmentQuantity": {
+    "description": "Investment operation dialog: quantity."
+  },
+  "investmentSplitQuantity": "Зміна кількості (зі знаком)",
+  "@investmentSplitQuantity": {
+    "description": "Investment operation dialog: split quantity."
+  },
+  "investmentSplitInvalid": "Число зі знаком, напр. 10 або -5",
+  "@investmentSplitInvalid": {
+    "description": "Investment operation dialog: split quantity invalid."
+  },
+  "investmentAmount": "Сума",
+  "@investmentAmount": {
+    "description": "Investment operation dialog: gross cash."
+  },
+  "investmentCommission": "Комісія (необов'язково)",
+  "@investmentCommission": {
+    "description": "Investment operation dialog: trade commission."
+  },
+  "investmentWithheld": "Утриманий податок (необов'язково)",
+  "@investmentWithheld": {
+    "description": "Investment operation dialog: dividend withholding."
+  },
+  "instrumentCreate": "Новий інструмент",
+  "@instrumentCreate": {
+    "description": "Instrument dialog title and picker action."
+  },
+  "instrumentClass": "Клас",
+  "@instrumentClass": {
+    "description": "Instrument dialog: class."
+  },
+  "instrumentName": "Назва",
+  "@instrumentName": {
+    "description": "Instrument dialog: name."
+  },
+  "instrumentScale": "Знаків після коми (0–18)",
+  "@instrumentScale": {
+    "description": "Instrument dialog: scale."
+  },
+  "instrumentScaleInvalid": "Ціле число від 0 до 18",
+  "@instrumentScaleInvalid": {
+    "description": "Instrument dialog: scale invalid."
+  },
+  "instrumentIdentifier": "Ідентифікатор",
+  "@instrumentIdentifier": {
+    "description": "Instrument dialog: which identifier."
+  },
+  "instrumentByIsin": "ISIN",
+  "@instrumentByIsin": {
+    "description": "Instrument dialog: identify by ISIN."
+  },
+  "instrumentByTicker": "Тікер і біржа",
+  "@instrumentByTicker": {
+    "description": "Instrument dialog: identify by ticker."
+  },
+  "instrumentByToken": "Токен у мережі",
+  "@instrumentByToken": {
+    "description": "Instrument dialog: identify by network."
+  },
+  "instrumentTicker": "Тікер",
+  "@instrumentTicker": {
+    "description": "Instrument dialog: ticker."
+  },
+  "instrumentExchange": "Біржа (необов'язково)",
+  "@instrumentExchange": {
+    "description": "Instrument dialog: exchange."
+  },
+  "instrumentNetwork": "Мережа, напр. ethereum",
+  "@instrumentNetwork": {
+    "description": "Instrument dialog: network."
+  },
+  "instrumentContract": "Контракт (порожньо для нативної монети)",
+  "@instrumentContract": {
+    "description": "Instrument dialog: token contract."
+  },
+  "instrumentFieldRequired": "Обов'язкове поле",
+  "@instrumentFieldRequired": {
+    "description": "Instrument dialog: a required identifier is empty."
+  },
+  "instrumentDuplicate": "Такий інструмент уже є",
+  "@instrumentDuplicate": {
+    "description": "Instrument dialog: 409 instrument.duplicate on the identifier."
+  },
+  "priceCreateTitle": "Ціна інструмента",
+  "@priceCreateTitle": {
+    "description": "Manual price dialog title."
+  },
+  "priceAmount": "Ціна за одиницю",
+  "@priceAmount": {
+    "description": "Manual price dialog: price."
+  },
+  "overviewHoldingsPart": "З них інвестиції: {amount}",
+  "@overviewHoldingsPart": {
+    "description": "Overview: holdings part of the capital total.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewUnpriced": "Інструментів без ціни, не враховано: {count}",
+  "@overviewUnpriced": {
+    "description": "Overview: unpriced holdings note.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewStructure": "Структура активів",
+  "@overviewStructure": {
+    "description": "Overview: structure of assets title."
+  },
+  "overviewStructureLabel": "{name}: {amount}, {percent} відсотків",
+  "@overviewStructureLabel": {
+    "description": "Screen-reader label of one structure row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewShare": "{percent} %",
+  "@overviewShare": {
+    "description": "Structure of assets: the share of one row in whole percent.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   }
 }

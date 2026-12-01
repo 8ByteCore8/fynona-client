@@ -1,0 +1,586 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
+import 'package:fynona_ui/fynona_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../finance/finance.dart';
+import '../../finance/investments.dart';
+import '../../finance/operations.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shell/router.dart';
+import '../account/account_widgets.dart';
+import '../auth/auth_widgets.dart';
+import '../profiles/profile_labels.dart';
+import 'investment_dialogs.dart';
+import 'investment_labels.dart';
+
+/// Key of the Інвестиції scroll view.
+const investmentsListKey = ValueKey('investments-list');
+const investmentsHeaderKey = ValueKey('investments-header');
+const investmentsEmptyKey = ValueKey('investments-empty');
+const investmentsMasterKey = ValueKey('investments-master');
+const investmentsDetailKey = ValueKey('investments-detail');
+const investmentsAddOperationKey = ValueKey('investments-add-operation');
+const investmentsConnectedKey = ValueKey('investments-connected');
+const investmentsHoldingsEmptyKey = ValueKey('investments-holdings-empty');
+
+ValueKey<String> custodyAccountKey(String id) => ValueKey('custody-$id');
+ValueKey<String> holdingKey(String accountId, String commodity) =>
+    ValueKey('holding-$accountId-$commodity');
+ValueKey<String> unpricedKey(String commodity) =>
+    ValueKey('unpriced-$commodity');
+ValueKey<String> lotKey(String operationId) => ValueKey('lot-$operationId');
+ValueKey<String> saleKey(String operationId) => ValueKey('sale-$operationId');
+ValueKey<String> oversoldKey(String operationId) =>
+    ValueKey('oversold-$operationId');
+ValueKey<String> priceRowKey(String instrumentId, int index) =>
+    ValueKey('price-$instrumentId-$index');
+ValueKey<String> addPriceKey(String instrumentId) =>
+    ValueKey('add-price-$instrumentId');
+
+/// The open custody accounts of investment profiles (DOM-4), by profile.
+final custodyAccountsProvider = FutureProvider<List<(FinanceProfile, Account)>>(
+  (ref) async {
+    final profiles = await ref.watch(financeProfilesProvider.future);
+    final accounts = await ref.watch(allAccountsProvider.future);
+    return [
+      for (final p in profiles)
+        if (!p.archived && p.template == ProfileTemplate.investment)
+          for (final a in accounts)
+            if (a.profileId == p.id && !a.archived && isCustody(a)) (p, a),
+    ];
+  },
+);
+
+/// Ще → Інвестиції (CLI-12): the custody accounts of the investment
+/// profiles, each with its holdings, lots and prices. A compact window opens
+/// an account on its own screen; wider ones show the list and the chosen
+/// account side by side (CLI-13).
+class InvestmentsScreen extends ConsumerStatefulWidget {
+  const InvestmentsScreen({super.key});
+
+  @override
+  ConsumerState<InvestmentsScreen> createState() => _InvestmentsScreenState();
+}
+
+class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
+  /// The account in the detail pane of a wide window.
+  String? _selected;
+
+  void _open(String id, bool wide) {
+    if (wide) {
+      setState(() => _selected = id);
+    } else {
+      context.go(custodyAccountPath(id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = context.fynonaColors;
+    final sizeClass = WindowSizeClass.of(MediaQuery.sizeOf(context).width);
+    final wide = !sizeClass.usesBottomBar;
+    final selected = _selected;
+    final list = _AccountList(
+      wide: wide,
+      selected: wide ? selected : null,
+      onOpen: (id) => _open(id, wide),
+    );
+    return Material(
+      type: MaterialType.transparency,
+      child: !wide
+          ? list
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  key: investmentsMasterKey,
+                  width: sizeClass == WindowSizeClass.medium
+                      ? FynonaTokens.sizeMasterPaneMedium
+                      : FynonaTokens.sizeMasterPane,
+                  child: list,
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: selected == null
+                      ? Center(
+                          child: Text(
+                            l.investmentsSelectHint,
+                            style: FynonaTypography.body.copyWith(
+                              color: colors.contentSecondary,
+                            ),
+                          ),
+                        )
+                      : ListView(
+                          key: investmentsDetailKey,
+                          padding: const EdgeInsetsDirectional.only(
+                            bottom: FynonaTokens.space24,
+                          ),
+                          children: [
+                            CustodyAccountDetails(
+                              key: ValueKey(selected),
+                              id: selected,
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _AccountList extends ConsumerWidget {
+  const _AccountList({
+    required this.wide,
+    required this.selected,
+    required this.onOpen,
+  });
+
+  final bool wide;
+  final String? selected;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final accounts = ref.watch(custodyAccountsProvider);
+    return CustomScrollView(
+      key: investmentsListKey,
+      slivers: [
+        FynonaSliverHeader(
+          surfaceKey: investmentsHeaderKey,
+          wide: wide,
+          title: Row(
+            children: [
+              BackButton(onPressed: () => context.go(morePath)),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l.moreInvestments,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FynonaTypography.title.copyWith(
+                      color: c.contentPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SliverList.list(
+          children: [
+            switch (accounts) {
+              AsyncData(:final value) when value.isEmpty => SectionBody(
+                key: investmentsEmptyKey,
+                child: Text(l.investmentsEmpty),
+              ),
+              AsyncData(:final value) => Column(
+                children: [
+                  for (final (profile, account) in value)
+                    ListTile(
+                      key: custodyAccountKey(account.id),
+                      leading: Icon(kindIcon(account.kind)),
+                      title: Text(account.name),
+                      subtitle: Text(
+                        [profile.name, kindLabel(l, account.kind)].join(' · '),
+                      ),
+                      selected: account.id == selected,
+                      onTap: () => onOpen(account.id),
+                    ),
+                ],
+              ),
+              AsyncError(:final error) => SectionBody(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AuthMessage(problemText(l, error), error: true),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        ref.invalidate(financeProfilesProvider);
+                        ref.invalidate(allAccountsProvider);
+                      },
+                      child: Text(l.commonRetry),
+                    ),
+                  ],
+                ),
+              ),
+              _ => const Padding(
+                padding: EdgeInsetsDirectional.all(FynonaTokens.space16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            },
+          ],
+        ),
+        SliverPadding(
+          padding: EdgeInsetsDirectional.only(
+            bottom: MediaQuery.paddingOf(context).bottom + FynonaTokens.space24,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One custody account on its own screen (compact windows).
+class CustodyAccountScreen extends ConsumerWidget {
+  const CustodyAccountScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final account = ref
+        .watch(allAccountsProvider)
+        .value
+        ?.where((a) => a.id == id)
+        .firstOrNull;
+    return SettingsPage(
+      title: account?.name ?? l.moreInvestments,
+      children: [CustodyAccountDetails(id: id)],
+    );
+  }
+}
+
+/// A custody account: the way to add a manual operation (manual accounts
+/// only, DOM-16) and its holdings as the server valued them.
+class CustodyAccountDetails extends ConsumerWidget {
+  const CustodyAccountDetails({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final account = ref
+        .watch(allAccountsProvider)
+        .value
+        ?.where((a) => a.id == id)
+        .firstOrNull;
+    if (account == null) {
+      return const Padding(
+        padding: EdgeInsetsDirectional.all(FynonaTokens.space16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final instruments = {
+      for (final i
+          in ref.watch(instrumentsProvider).value ?? const <Instrument>[])
+        i.id: i,
+    };
+    final holdings = ref.watch(
+      holdingsProvider((profile: null, currency: null)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isManual(account))
+          ListTile(
+            key: investmentsAddOperationKey,
+            leading: const Icon(Icons.add_rounded),
+            title: Text(l.investmentsAddOperation),
+            onTap: () async {
+              final booked = await showInvestmentOperationDialog(
+                context,
+                account: account,
+              );
+              if (booked != null) refreshInvestments(ref);
+            },
+          )
+        else
+          SectionBody(
+            key: investmentsConnectedKey,
+            child: Text(
+              l.investmentsConnected,
+              style: FynonaTypography.body.copyWith(color: c.contentSecondary),
+            ),
+          ),
+        SectionTitle(l.investmentsHoldings),
+        switch (holdings) {
+          AsyncData(:final value) => _Holdings(
+            items: [
+              for (final h in value.items)
+                if (h.accountId == id) h,
+            ],
+            instruments: instruments,
+          ),
+          AsyncError(:final error) => SectionBody(
+            child: Row(
+              children: [
+                Expanded(
+                  child: AuthMessage(problemText(l, error), error: true),
+                ),
+                TextButton(
+                  onPressed: () => ref.invalidate(holdingsProvider),
+                  child: Text(l.commonRetry),
+                ),
+              ],
+            ),
+          ),
+          _ => const Padding(
+            padding: EdgeInsetsDirectional.all(FynonaTokens.space16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        },
+      ],
+    );
+  }
+}
+
+class _Holdings extends StatelessWidget {
+  const _Holdings({required this.items, required this.instruments});
+
+  final List<Holding> items;
+  final Map<String, Instrument> instruments;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    if (items.isEmpty) {
+      return SectionBody(
+        key: investmentsHoldingsEmptyKey,
+        child: Text(l.investmentsHoldingsEmpty),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final h in items)
+          _HoldingTile(holding: h, instrument: instruments[h.instrumentId]),
+      ],
+    );
+  }
+}
+
+/// One holding: quantity, price with its source and day (or «no price»),
+/// value in the display currency, cost basis and unrealized result. An
+/// instrument opens to its lots, sales and prices.
+class _HoldingTile extends StatelessWidget {
+  const _HoldingTile({required this.holding, required this.instrument});
+
+  final Holding holding;
+  final Instrument? instrument;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final h = holding;
+    final price = h.price;
+    final display = h.displayValue;
+    final pnl = unrealizedPnl(h);
+    final caption = FynonaTypography.caption.copyWith(
+      color: c.contentSecondary,
+    );
+    final lines = [
+      l.investmentsQuantity('${h.quantity} ${h.commodity}'),
+      if (price != null)
+        l.investmentsPrice(
+          formatMoney(price),
+          priceSourceLabel(l, h.priceSource ?? ''),
+          formatDay(context, h.priceAsOf ?? ''),
+        ),
+      if (display != null) l.investmentsValue(formatMoney(display)),
+      if (h.costBasis.isNotEmpty)
+        l.investmentsCostBasis(h.costBasis.map(formatMoney).join(' · ')),
+      if (pnl != null) l.investmentsPnl(formatMoney(pnl)),
+    ];
+    final subtitle = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final line in lines) Text(line, style: caption),
+        if (price == null && h.instrumentId != null)
+          Padding(
+            key: unpricedKey(h.commodity),
+            padding: const EdgeInsetsDirectional.only(top: FynonaTokens.space2),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.statusWarningContainer,
+                borderRadius: BorderRadius.circular(FynonaTokens.radiusTag),
+              ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: FynonaTokens.space4,
+                ),
+                child: Text(
+                  l.investmentsUnpriced,
+                  style: FynonaTypography.caption.copyWith(
+                    color: c.statusWarning,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    final instrument = this.instrument;
+    final title = Text(holdingName(instrument, h.commodity));
+    if (instrument == null) {
+      return ListTile(
+        key: holdingKey(h.accountId, h.commodity),
+        title: title,
+        subtitle: subtitle,
+      );
+    }
+    return ExpansionTile(
+      key: holdingKey(h.accountId, h.commodity),
+      title: title,
+      subtitle: subtitle,
+      childrenPadding: const EdgeInsetsDirectional.only(
+        bottom: FynonaTokens.space8,
+      ),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _HoldingDetails(accountId: h.accountId, instrument: instrument),
+      ],
+    );
+  }
+}
+
+/// The open lots and sales of an instrument on an account (FIFO, DOM-71)
+/// and its prices, with a manual price for an instrument no provider
+/// prices (DOM-73).
+class _HoldingDetails extends ConsumerWidget {
+  const _HoldingDetails({required this.accountId, required this.instrument});
+
+  final String accountId;
+  final Instrument instrument;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final body = FynonaTypography.body.copyWith(color: c.contentPrimary);
+    final caption = FynonaTypography.caption.copyWith(
+      color: c.contentSecondary,
+    );
+    final lots = ref.watch(
+      lotsProvider((account: accountId, instrument: instrument.id)),
+    );
+    final prices = ref.watch(pricesProvider(instrument.id));
+    Widget row(Key key, String text, {String? note, bool warn = false}) =>
+        MergeSemantics(
+          key: key,
+          child: SectionBody(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                vertical: FynonaTokens.space2,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(text, style: body),
+                  if (note != null)
+                    Text(
+                      note,
+                      style: warn
+                          ? caption.copyWith(color: c.statusWarning)
+                          : caption,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+    Widget failed(Object error, VoidCallback retry) => SectionBody(
+      child: Row(
+        children: [
+          Expanded(child: AuthMessage(problemText(l, error), error: true)),
+          TextButton(onPressed: retry, child: Text(l.commonRetry)),
+        ],
+      ),
+    );
+    const loading = LinearProgressIndicator();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(l.investmentsLots),
+        ...switch (lots) {
+          AsyncData(:final value) => [
+            if (value.lots.isEmpty)
+              SectionBody(child: Text(l.investmentsLotsEmpty, style: caption)),
+            for (final lot in value.lots)
+              row(
+                lotKey(lot.operationId),
+                l.investmentsLot(
+                  formatDateTime(context, lot.acquiredAt),
+                  lot.quantity.toString(),
+                  formatMoney(lot.unitCost),
+                  formatMoney(lot.cost),
+                ),
+              ),
+            if (value.sales.isNotEmpty) SectionTitle(l.investmentsSales),
+            for (final sale in value.sales)
+              row(
+                saleKey(sale.operationId),
+                l.investmentsSale(
+                  formatDateTime(context, sale.soldAt),
+                  sale.quantity.toString(),
+                  formatMoney(sale.proceeds),
+                ),
+                note: sale.oversold
+                    ? l.investmentsOversold(
+                        sale.oversoldQuantity?.toString() ?? '',
+                      )
+                    : sale.realizedPnl.isEmpty
+                    ? null
+                    : l.investmentsRealized(
+                        sale.realizedPnl.map(formatMoney).join(' · '),
+                      ),
+                warn: sale.oversold,
+              ),
+          ],
+          AsyncError(:final error) => [
+            failed(error, () => ref.invalidate(lotsProvider)),
+          ],
+          _ => [loading],
+        },
+        SectionTitle(l.investmentsPrices),
+        ...switch (prices) {
+          AsyncData(:final value) => [
+            if (value.isEmpty)
+              SectionBody(
+                child: Text(l.investmentsPricesEmpty, style: caption),
+              ),
+            for (final (i, p) in value.reversed.indexed)
+              row(
+                priceRowKey(instrument.id, i),
+                l.investmentsPriceRow(
+                  formatDay(context, p.asOf),
+                  formatMoney(p.price),
+                  priceSourceLabel(l, p.source),
+                ),
+              ),
+          ],
+          AsyncError(:final error) => [
+            failed(error, () => ref.invalidate(pricesProvider)),
+          ],
+          _ => [loading],
+        },
+        if (providerPriced(instrument))
+          SectionBody(child: Text(l.investmentsProviderPriced, style: caption))
+        else
+          ListTile(
+            key: addPriceKey(instrument.id),
+            leading: const Icon(Icons.price_change_outlined),
+            title: Text(l.investmentsAddPrice),
+            onTap: () async {
+              final stored = await showPriceDialog(
+                context,
+                instrument: instrument,
+              );
+              if (stored != null) refreshInvestments(ref);
+            },
+          ),
+      ],
+    );
+  }
+}

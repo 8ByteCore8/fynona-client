@@ -44,8 +44,9 @@ String? _required(AppLocalizations l, String? value) =>
     (value?.trim() ?? '').isEmpty ? l.commonNameRequired : null;
 
 /// A dialog form: [children] above the failure text, cancel and [action].
-class _Editor extends StatelessWidget {
-  const _Editor({
+class EditorDialog extends StatelessWidget {
+  const EditorDialog({
+    super.key,
     required this.title,
     required this.formKey,
     required this.children,
@@ -144,7 +145,7 @@ class _CreateProfileState extends ConsumerState<_CreateProfile>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return _Editor(
+    return EditorDialog(
       title: l.profileCreate,
       formKey: formKey,
       error: error,
@@ -249,7 +250,7 @@ class _RegimeDialogState extends ConsumerState<_RegimeDialog>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return _Editor(
+    return EditorDialog(
       title: l.regimeChange,
       formKey: formKey,
       error: error,
@@ -377,7 +378,7 @@ class _CreateAccountState extends ConsumerState<_CreateAccount>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return _Editor(
+    return EditorDialog(
       title: l.moneyAccountCreate,
       formKey: formKey,
       error: error,
@@ -534,7 +535,7 @@ class _CommoditiesDialogState extends ConsumerState<_CommoditiesDialog>
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final primary = widget.account.currency;
-    return _Editor(
+    return EditorDialog(
       title: l.moneyAccountCurrencies,
       formKey: formKey,
       error: error,
@@ -703,7 +704,7 @@ class _ExchangeDialogState extends ConsumerState<_ExchangeDialog>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return _Editor(
+    return EditorDialog(
       title: l.moneyAccountExchange,
       formKey: formKey,
       error: error,

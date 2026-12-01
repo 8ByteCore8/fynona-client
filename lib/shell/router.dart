@@ -13,6 +13,7 @@ import '../screens/auth/sign_up_screen.dart';
 import '../screens/categories/categories_screen.dart';
 import '../screens/connections/connections_screen.dart';
 import '../screens/imports/import_screen.dart';
+import '../screens/investments/investments_screen.dart';
 import '../screens/links/reconciliation_screen.dart';
 import '../screens/links/transfers_screen.dart';
 import '../screens/more_screen.dart';
@@ -46,6 +47,13 @@ const connectionsPath = '$morePath/connections';
 /// One connection on its own screen (compact windows; CLI-13).
 String connectionPath(String id) =>
     '$connectionsPath/${Uri.encodeComponent(id)}';
+
+/// Інвестиції: the custody accounts of investment profiles (CLI-12).
+const investmentsPath = '$morePath/investments';
+
+/// One custody account on its own screen (compact windows; CLI-13).
+String custodyAccountPath(String id) =>
+    '$investmentsPath/${Uri.encodeComponent(id)}';
 
 /// The statement import (DOM-16).
 const importPath = '$operationsPath/import';
@@ -211,6 +219,17 @@ GoRouter buildRouter({
                       path: ':id',
                       builder: (context, state) =>
                           ConnectionScreen(id: state.pathParameters['id']!),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'investments',
+                  builder: (context, state) => const InvestmentsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) =>
+                          CustodyAccountScreen(id: state.pathParameters['id']!),
                     ),
                   ],
                 ),

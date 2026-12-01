@@ -7,6 +7,7 @@ import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import '../api/live.dart';
 import '../finance/connections.dart';
 import '../finance/finance.dart';
+import '../finance/investments.dart';
 import '../finance/links.dart';
 import '../finance/operations.dart';
 import '../finance/overview.dart';
@@ -110,6 +111,9 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       ref.invalidate(capitalProvider);
       ref.invalidate(recentOperationsProvider);
       ref.invalidate(accountBalancesProvider);
+      ref.invalidate(holdingsProvider);
+      ref.invalidate(lotsProvider);
+      ref.invalidate(pricesProvider);
     }
     if (any(const ['connection', 'sync_run'])) {
       ref.invalidate(connectionsProvider);

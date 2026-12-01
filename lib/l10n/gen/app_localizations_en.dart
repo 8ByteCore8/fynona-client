@@ -1632,4 +1632,253 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reconciliationReceiptsEmpty =>
       'Every card receipt has found its payment.';
+
+  @override
+  String get investmentsEmpty =>
+      'No custody accounts yet. Add a broker account or a wallet in an investment profile.';
+
+  @override
+  String get investmentsSelectHint => 'Choose an account to see its holdings';
+
+  @override
+  String get investmentsConnected =>
+      'Connected account: operations come from the source and can\'t be added by hand.';
+
+  @override
+  String get investmentsAddOperation => 'Add operation';
+
+  @override
+  String get investmentsHoldings => 'Holdings';
+
+  @override
+  String get investmentsHoldingsEmpty => 'No holdings yet.';
+
+  @override
+  String investmentsQuantity(String quantity) {
+    return 'Quantity: $quantity';
+  }
+
+  @override
+  String investmentsPrice(String price, String source, String date) {
+    return 'Price: $price · $source, $date';
+  }
+
+  @override
+  String get investmentsUnpriced => 'No price';
+
+  @override
+  String investmentsValue(String value) {
+    return 'Value: $value';
+  }
+
+  @override
+  String investmentsCostBasis(String cost) {
+    return 'Cost basis: $cost';
+  }
+
+  @override
+  String investmentsPnl(String pnl) {
+    return 'Unrealized P&L: $pnl';
+  }
+
+  @override
+  String get investmentsLots => 'Lots (FIFO)';
+
+  @override
+  String get investmentsLotsEmpty => 'No open lots.';
+
+  @override
+  String investmentsLot(
+    String date,
+    String quantity,
+    String unitCost,
+    String cost,
+  ) {
+    return '$date · $quantity × $unitCost = $cost';
+  }
+
+  @override
+  String get investmentsSales => 'Sales';
+
+  @override
+  String investmentsSale(String date, String quantity, String proceeds) {
+    return '$date · $quantity · proceeds $proceeds';
+  }
+
+  @override
+  String investmentsRealized(String pnl) {
+    return 'Realized P&L: $pnl';
+  }
+
+  @override
+  String investmentsOversold(String quantity) {
+    return 'Sold beyond the open lots: $quantity';
+  }
+
+  @override
+  String get investmentsPrices => 'Price history';
+
+  @override
+  String get investmentsPricesEmpty => 'No prices yet.';
+
+  @override
+  String investmentsPriceRow(String date, String price, String source) {
+    return '$date · $price · $source';
+  }
+
+  @override
+  String get investmentsAddPrice => 'Add price';
+
+  @override
+  String get investmentsProviderPriced =>
+      'A price source prices this instrument.';
+
+  @override
+  String get priceSourceManual => 'manual';
+
+  @override
+  String get priceSourceNbu => 'NBU';
+
+  @override
+  String get priceSourceGlobal => 'settings';
+
+  @override
+  String get priceSourceIdentity => 'currency';
+
+  @override
+  String get instrumentClassStock => 'Stocks';
+
+  @override
+  String get instrumentClassBond => 'Bonds';
+
+  @override
+  String get instrumentClassEtf => 'ETFs';
+
+  @override
+  String get instrumentClassFund => 'Funds';
+
+  @override
+  String get instrumentClassMetal => 'Metals';
+
+  @override
+  String get instrumentClassCrypto => 'Crypto';
+
+  @override
+  String get instrumentClassOther => 'Other';
+
+  @override
+  String get assetsMoney => 'Money';
+
+  @override
+  String get investmentTypeBuy => 'Buy';
+
+  @override
+  String get investmentTypeSell => 'Sell';
+
+  @override
+  String get investmentTypeDividend => 'Dividend';
+
+  @override
+  String get investmentTypeSplit => 'Split';
+
+  @override
+  String get investmentType => 'Type';
+
+  @override
+  String get investmentInstrument => 'Instrument';
+
+  @override
+  String get investmentInstrumentRequired => 'Choose an instrument';
+
+  @override
+  String get investmentQuantity => 'Quantity';
+
+  @override
+  String get investmentSplitQuantity => 'Change of quantity (signed)';
+
+  @override
+  String get investmentSplitInvalid => 'A signed number, e.g. 10 or -5';
+
+  @override
+  String get investmentAmount => 'Amount';
+
+  @override
+  String get investmentCommission => 'Commission (optional)';
+
+  @override
+  String get investmentWithheld => 'Tax withheld (optional)';
+
+  @override
+  String get instrumentCreate => 'New instrument';
+
+  @override
+  String get instrumentClass => 'Class';
+
+  @override
+  String get instrumentName => 'Name';
+
+  @override
+  String get instrumentScale => 'Decimals (0–18)';
+
+  @override
+  String get instrumentScaleInvalid => 'A whole number from 0 to 18';
+
+  @override
+  String get instrumentIdentifier => 'Identifier';
+
+  @override
+  String get instrumentByIsin => 'ISIN';
+
+  @override
+  String get instrumentByTicker => 'Ticker and exchange';
+
+  @override
+  String get instrumentByToken => 'Token on a network';
+
+  @override
+  String get instrumentTicker => 'Ticker';
+
+  @override
+  String get instrumentExchange => 'Exchange (optional)';
+
+  @override
+  String get instrumentNetwork => 'Network, e.g. ethereum';
+
+  @override
+  String get instrumentContract => 'Contract (empty for the native coin)';
+
+  @override
+  String get instrumentFieldRequired => 'Required';
+
+  @override
+  String get instrumentDuplicate => 'This instrument already exists';
+
+  @override
+  String get priceCreateTitle => 'Instrument price';
+
+  @override
+  String get priceAmount => 'Price of one unit';
+
+  @override
+  String overviewHoldingsPart(String amount) {
+    return 'Of which investments: $amount';
+  }
+
+  @override
+  String overviewUnpriced(int count) {
+    return 'Instruments without a price, left out: $count';
+  }
+
+  @override
+  String get overviewStructure => 'Structure of assets';
+
+  @override
+  String overviewStructureLabel(String name, String amount, int percent) {
+    return '$name: $amount, $percent percent';
+  }
+
+  @override
+  String overviewShare(int percent) {
+    return '$percent %';
+  }
 }
