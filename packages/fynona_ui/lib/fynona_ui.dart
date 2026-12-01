@@ -2,6 +2,7 @@
 /// shell components (CLI-3).
 library;
 
+export 'src/charts/allocation.dart';
 export 'src/glass/glass.dart';
 export 'src/glass/low_fps_detector.dart';
 export 'src/licenses.dart';

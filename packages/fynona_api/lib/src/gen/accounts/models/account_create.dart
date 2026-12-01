@@ -6,9 +6,9 @@ import 'account_kind.dart';
 import 'iban.dart';
 import 'money.dart';
 
-abstract final class _Scalar365 {
+abstract final class _Scalar513 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches7(value) || value == null) {
+    if (!_matches23(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -16,7 +16,7 @@ abstract final class _Scalar365 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches7(wire)) {
+    if (!_matches23(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -33,7 +33,7 @@ class AccountCreate {
     /// A currency the server knows (UAH, USD, EUR).
     required this.currency,
 
-    /// Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`.
+    /// Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`; on a `broker_cash` or `wallet` account also instrument `commodity` codes (DOM-4, else `422`).
     this.commodities,
     required this.name,
 
@@ -63,7 +63,7 @@ class AccountCreate {
       name: json["name"] as String,
       iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
       openingBalance: json.containsKey("opening_balance")
-          ? _Scalar365.read(json["opening_balance"])
+          ? _Scalar513.read(json["opening_balance"])
           : null,
       openingBalances: json.containsKey("opening_balances")
           ? (json["opening_balances"] as List<Object?>)
@@ -81,7 +81,7 @@ class AccountCreate {
   /// A currency the server knows (UAH, USD, EUR).
   final String currency;
 
-  /// Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`.
+  /// Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`; on a `broker_cash` or `wallet` account also instrument `commodity` codes (DOM-4, else `422`).
   final List<String>? commodities;
 
   final String name;
@@ -117,7 +117,7 @@ class AccountCreate {
     if (this.openingBalance != null)
       "opening_balance": switch (this.openingBalance) {
         null => null,
-        final item => _Scalar365.write(item),
+        final item => _Scalar513.write(item),
       },
     if (this.openingBalances != null)
       "opening_balances": this.openingBalances
@@ -126,8 +126,8 @@ class AccountCreate {
   };
 }
 
-bool _matches7(Object? value) => (_matches8(value));
-bool _matches8(Object? value) => (_matches1(value));
+bool _matches23(Object? value) => (_matches24(value));
+bool _matches24(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

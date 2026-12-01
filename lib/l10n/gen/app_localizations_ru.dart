@@ -1645,4 +1645,253 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reconciliationReceiptsEmpty =>
       'Все чеки с картой нашли свои платежи.';
+
+  @override
+  String get investmentsEmpty =>
+      'Счетов хранения пока нет. Добавьте брокерский счёт или кошелёк в инвестиционном профиле.';
+
+  @override
+  String get investmentsSelectHint => 'Выберите счёт, чтобы увидеть позиции';
+
+  @override
+  String get investmentsConnected =>
+      'Подключённый счёт: операции приходят из источника, вручную их не добавить.';
+
+  @override
+  String get investmentsAddOperation => 'Добавить операцию';
+
+  @override
+  String get investmentsHoldings => 'Позиции';
+
+  @override
+  String get investmentsHoldingsEmpty => 'Позиций пока нет.';
+
+  @override
+  String investmentsQuantity(String quantity) {
+    return 'Количество: $quantity';
+  }
+
+  @override
+  String investmentsPrice(String price, String source, String date) {
+    return 'Цена: $price · $source, $date';
+  }
+
+  @override
+  String get investmentsUnpriced => 'Без цены';
+
+  @override
+  String investmentsValue(String value) {
+    return 'Стоимость: $value';
+  }
+
+  @override
+  String investmentsCostBasis(String cost) {
+    return 'Себестоимость: $cost';
+  }
+
+  @override
+  String investmentsPnl(String pnl) {
+    return 'Нереализованный результат: $pnl';
+  }
+
+  @override
+  String get investmentsLots => 'Лоты (FIFO)';
+
+  @override
+  String get investmentsLotsEmpty => 'Открытых лотов нет.';
+
+  @override
+  String investmentsLot(
+    String date,
+    String quantity,
+    String unitCost,
+    String cost,
+  ) {
+    return '$date · $quantity × $unitCost = $cost';
+  }
+
+  @override
+  String get investmentsSales => 'Продажи';
+
+  @override
+  String investmentsSale(String date, String quantity, String proceeds) {
+    return '$date · $quantity · выручка $proceeds';
+  }
+
+  @override
+  String investmentsRealized(String pnl) {
+    return 'Реализованный результат: $pnl';
+  }
+
+  @override
+  String investmentsOversold(String quantity) {
+    return 'Продано больше, чем было в лотах: $quantity';
+  }
+
+  @override
+  String get investmentsPrices => 'История цен';
+
+  @override
+  String get investmentsPricesEmpty => 'Цен пока нет.';
+
+  @override
+  String investmentsPriceRow(String date, String price, String source) {
+    return '$date · $price · $source';
+  }
+
+  @override
+  String get investmentsAddPrice => 'Добавить цену';
+
+  @override
+  String get investmentsProviderPriced =>
+      'Цену этого инструмента даёт источник.';
+
+  @override
+  String get priceSourceManual => 'вручную';
+
+  @override
+  String get priceSourceNbu => 'НБУ';
+
+  @override
+  String get priceSourceGlobal => 'настройки';
+
+  @override
+  String get priceSourceIdentity => 'валюта';
+
+  @override
+  String get instrumentClassStock => 'Акции';
+
+  @override
+  String get instrumentClassBond => 'Облигации';
+
+  @override
+  String get instrumentClassEtf => 'ETF';
+
+  @override
+  String get instrumentClassFund => 'Фонды';
+
+  @override
+  String get instrumentClassMetal => 'Металлы';
+
+  @override
+  String get instrumentClassCrypto => 'Криптовалюта';
+
+  @override
+  String get instrumentClassOther => 'Другое';
+
+  @override
+  String get assetsMoney => 'Деньги';
+
+  @override
+  String get investmentTypeBuy => 'Покупка';
+
+  @override
+  String get investmentTypeSell => 'Продажа';
+
+  @override
+  String get investmentTypeDividend => 'Дивиденды';
+
+  @override
+  String get investmentTypeSplit => 'Сплит';
+
+  @override
+  String get investmentType => 'Тип';
+
+  @override
+  String get investmentInstrument => 'Инструмент';
+
+  @override
+  String get investmentInstrumentRequired => 'Выберите инструмент';
+
+  @override
+  String get investmentQuantity => 'Количество';
+
+  @override
+  String get investmentSplitQuantity => 'Изменение количества (со знаком)';
+
+  @override
+  String get investmentSplitInvalid => 'Число со знаком, напр. 10 или -5';
+
+  @override
+  String get investmentAmount => 'Сумма';
+
+  @override
+  String get investmentCommission => 'Комиссия (необязательно)';
+
+  @override
+  String get investmentWithheld => 'Удержанный налог (необязательно)';
+
+  @override
+  String get instrumentCreate => 'Новый инструмент';
+
+  @override
+  String get instrumentClass => 'Класс';
+
+  @override
+  String get instrumentName => 'Название';
+
+  @override
+  String get instrumentScale => 'Знаков после запятой (0–18)';
+
+  @override
+  String get instrumentScaleInvalid => 'Целое число от 0 до 18';
+
+  @override
+  String get instrumentIdentifier => 'Идентификатор';
+
+  @override
+  String get instrumentByIsin => 'ISIN';
+
+  @override
+  String get instrumentByTicker => 'Тикер и биржа';
+
+  @override
+  String get instrumentByToken => 'Токен в сети';
+
+  @override
+  String get instrumentTicker => 'Тикер';
+
+  @override
+  String get instrumentExchange => 'Биржа (необязательно)';
+
+  @override
+  String get instrumentNetwork => 'Сеть, напр. ethereum';
+
+  @override
+  String get instrumentContract => 'Контракт (пусто для нативной монеты)';
+
+  @override
+  String get instrumentFieldRequired => 'Обязательное поле';
+
+  @override
+  String get instrumentDuplicate => 'Такой инструмент уже есть';
+
+  @override
+  String get priceCreateTitle => 'Цена инструмента';
+
+  @override
+  String get priceAmount => 'Цена за единицу';
+
+  @override
+  String overviewHoldingsPart(String amount) {
+    return 'Из них инвестиции: $amount';
+  }
+
+  @override
+  String overviewUnpriced(int count) {
+    return 'Инструментов без цены, не учтено: $count';
+  }
+
+  @override
+  String get overviewStructure => 'Структура активов';
+
+  @override
+  String overviewStructureLabel(String name, String amount, int percent) {
+    return '$name: $amount, $percent процентов';
+  }
+
+  @override
+  String overviewShare(int percent) {
+    return '$percent %';
+  }
 }

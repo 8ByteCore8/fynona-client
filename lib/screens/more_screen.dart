@@ -35,7 +35,7 @@ class MoreScreen extends ConsumerWidget {
       (Icons.category_outlined, l.moreCategories, categoriesPath),
       (Icons.swap_horiz_rounded, l.moreTransfers, transfersPath),
       (Icons.fact_check_outlined, l.moreReconciliation, reconciliationPath),
-      (Icons.trending_up_rounded, l.moreInvestments, null),
+      (Icons.trending_up_rounded, l.moreInvestments, investmentsPath),
       (Icons.file_download_outlined, l.moreExports, null),
       (Icons.workspace_premium_outlined, l.moreSubscription, subscriptionPath),
       (Icons.person_outline_rounded, l.moreAccount, accountPath),

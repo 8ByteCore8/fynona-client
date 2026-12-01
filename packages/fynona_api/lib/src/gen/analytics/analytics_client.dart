@@ -20,6 +20,15 @@ class AnalyticsClient {
   /// scale. `items` are the per-currency sums it was built from, `rates`
   /// the rates used. An unreachable rate provider is `503`
   /// `rates.unavailable` with `Retry-After`.
+  ///
+  /// Instruments held on the money accounts count too (DOM-63, DOM-73):
+  /// quantity × the latest price on or before today × the price
+  /// currency's UAH rate, added exactly before the one division;
+  /// `holdings_total` is that part, rounded on its own. An instrument
+  /// without any price is left out and counted in `unpriced`. A price
+  /// provider that cannot be reached never fails this read: the latest
+  /// stored price stands in. Without instruments the total is the cash
+  /// total as before.
   Future<models.Capital> getCapital({
     Map<String, Object?> extra = const {
       "openapi.servers": [

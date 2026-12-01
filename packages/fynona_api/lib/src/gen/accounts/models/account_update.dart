@@ -8,7 +8,7 @@ class AccountUpdate {
     this.iban,
     this.archived,
 
-    /// The whole new commodity set of a manual account; it keeps the primary currency.
+    /// The whole new commodity set of a manual account; it keeps the primary currency; instruments only on a `broker_cash` or `wallet` account (DOM-4).
     this.commodities,
   });
 
@@ -35,7 +35,7 @@ class AccountUpdate {
 
   final bool? archived;
 
-  /// The whole new commodity set of a manual account; it keeps the primary currency.
+  /// The whole new commodity set of a manual account; it keeps the primary currency; instruments only on a `broker_cash` or `wallet` account (DOM-4).
   final List<String>? commodities;
 
   static const _knownKeys = <String>{"name", "iban", "archived", "commodities"};

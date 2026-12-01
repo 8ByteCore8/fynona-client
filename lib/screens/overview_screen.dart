@@ -4,12 +4,15 @@ import 'package:fynona_ui/fynona_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../finance/finance.dart';
+import '../finance/investments.dart';
 import '../finance/operations.dart';
 import '../finance/overview.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shell/profile_switcher.dart';
 import '../shell/router.dart';
 import 'auth/auth_widgets.dart';
+import 'investments/investment_labels.dart';
 import 'operations_screen.dart';
 import 'profiles/profile_labels.dart';
 
@@ -24,6 +27,17 @@ const overviewTotalKey = ValueKey('overview-total');
 
 /// Key of the «no rates» note shown instead of a total.
 const overviewRatesNoteKey = ValueKey('overview-rates-note');
+
+/// Key of the holdings part of the total and of the unpriced note.
+const overviewHoldingsKey = ValueKey('overview-holdings');
+const overviewUnpricedKey = ValueKey('overview-unpriced');
+
+/// Key of the structure of assets block.
+const overviewStructureKey = ValueKey('overview-structure');
+
+/// The row of one part of the structure of assets, by index.
+ValueKey<String> structureRowKey(int index) =>
+    ValueKey('overview-structure-$index');
 
 const overviewRetryKey = ValueKey('overview-retry');
 const overviewAllOperationsKey = ValueKey('overview-all-operations');
@@ -67,7 +81,7 @@ class OverviewScreen extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: _maxContentWidth),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [_Capital(), _Recent()],
+                  children: [_Capital(), _Structure(), _Recent()],
                 ),
               ),
             ),
@@ -164,11 +178,101 @@ class _Total extends StatelessWidget {
         ),
         if (capital.items.length > 1)
           Text(capital.items.map(formatMoney).join(' · '), style: caption),
+        if (capital.holdingsTotal.amount.unscaledValue != BigInt.zero)
+          Text(
+            l.overviewHoldingsPart(formatMoney(capital.holdingsTotal)),
+            key: overviewHoldingsKey,
+            style: caption,
+          ),
+        if (capital.unpriced > 0)
+          Text(
+            l.overviewUnpriced(capital.unpriced),
+            key: overviewUnpricedKey,
+            style: caption.copyWith(color: c.statusWarning),
+          ),
         Text(
           l.overviewRatesDate(formatDay(context, capital.date)),
           style: caption,
         ),
       ],
+    );
+  }
+}
+
+/// «Структура активів» (CLI-51): money and each instrument class of the
+/// capital, with their share, when the context holds instruments. The sums
+/// are the server's: money is the total less its holdings part, a class the
+/// display values of its holdings (DOM-63); the shares only size the bar.
+class _Structure extends ConsumerWidget {
+  const _Structure();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final capital = ref.watch(capitalProvider).value;
+    if (capital == null ||
+        (capital.holdingsTotal.amount.unscaledValue == BigInt.zero &&
+            capital.unpriced == 0)) {
+      return const SizedBox.shrink();
+    }
+    final holdings = ref
+        .watch(
+          holdingsProvider((
+            profile: ref.watch(selectedProfileProvider),
+            currency: capital.total.currency,
+          )),
+        )
+        .value;
+    final instruments = ref.watch(instrumentsProvider).value;
+    if (holdings == null || instruments == null) {
+      return const SizedBox.shrink();
+    }
+    final parts = assetStructure(capital, holdings.items, {
+      for (final i in instruments) i.id: i,
+    });
+    final weights = weightsOf([for (final p in parts) p.amount]);
+    return Padding(
+      key: overviewStructureKey,
+      padding: const EdgeInsetsDirectional.only(
+        start: FynonaTokens.spaceContentInset,
+        end: FynonaTokens.spaceContentInset,
+        bottom: FynonaTokens.space16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l.overviewStructure,
+              style: FynonaTypography.sectionTitle.copyWith(
+                color: c.contentPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: FynonaTokens.space8),
+          Allocation(
+            sliceKey: structureRowKey,
+            slices: [
+              for (final (i, p) in parts.indexed)
+                AllocationSlice(
+                  label: switch (p.assetClass) {
+                    null => l.assetsMoney,
+                    final cls => instrumentClassLabel(l, cls),
+                  },
+                  value: formatMoney(
+                    Money(amount: p.amount, currency: capital.total.currency),
+                  ),
+                  weight: weights[i],
+                ),
+            ],
+            shareText: l.overviewShare,
+            semanticsOf: (slice, percent) =>
+                l.overviewStructureLabel(slice.label, slice.value, percent),
+          ),
+        ],
+      ),
     );
   }
 }

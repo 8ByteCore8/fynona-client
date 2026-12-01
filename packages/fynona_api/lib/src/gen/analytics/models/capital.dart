@@ -20,6 +20,12 @@ class Capital {
 
     /// The rates used, each once.
     required this.rates,
+
+    /// The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate, rounded on its own (DOM-63); zero without instruments.
+    required this.holdingsTotal,
+
+    /// The instruments held without any price; they are left out of `total`.
+    required this.unpriced,
     this.additionalProperties = const {},
   });
 
@@ -33,6 +39,10 @@ class Capital {
     rates: (json["rates"] as List<Object?>)
         .map((item) => RateLeg.fromJson(item as Map<String, Object?>))
         .toList(),
+    holdingsTotal: Money.fromJson(
+      json["holdings_total"] as Map<String, Object?>,
+    ),
+    unpriced: json["unpriced"] as int,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -54,12 +64,20 @@ class Capital {
   /// The rates used, each once.
   final List<RateLeg> rates;
 
+  /// The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate, rounded on its own (DOM-63); zero without instruments.
+  final Money holdingsTotal;
+
+  /// The instruments held without any price; they are left out of `total`.
+  final int unpriced;
+
   static const _knownKeys = <String>{
     "scope",
     "total",
     "date",
     "items",
     "rates",
+    "holdings_total",
+    "unpriced",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -72,5 +90,7 @@ class Capital {
     "date": this.date,
     "items": this.items.map((item) => item.toJson()).toList(),
     "rates": this.rates.map((item) => item.toJson()).toList(),
+    "holdings_total": this.holdingsTotal.toJson(),
+    "unpriced": this.unpriced,
   };
 }

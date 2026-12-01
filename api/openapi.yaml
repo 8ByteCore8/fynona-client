@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.18.0
+  version: 1.20.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -74,6 +74,8 @@ tags:
     description: Exchange rates from the residency's rate provider (DOM-60...DOM-62, INT-1).
   - name: analytics
     description: Figures computed from the ledger; in this version the current capital (DOM-61, DOM-63).
+  - name: investments
+    description: Instruments, manual investment operations, FIFO lots and holdings on custody accounts (DOM-4, DOM-70...DOM-72).
 paths:
   /v1/auth/register:
     post:
@@ -2768,6 +2770,15 @@ paths:
         scale. `items` are the per-currency sums it was built from, `rates`
         the rates used. An unreachable rate provider is `503`
         `rates.unavailable` with `Retry-After`.
+
+        Instruments held on the money accounts count too (DOM-63, DOM-73):
+        quantity × the latest price on or before today × the price
+        currency's UAH rate, added exactly before the one division;
+        `holdings_total` is that part, rounded on its own. An instrument
+        without any price is left out and counted in `unpriced`. A price
+        provider that cannot be reached never fails this read: the latest
+        stored price stands in. Without instruments the total is the cash
+        total as before.
       security:
         - bearerAuth: []
       parameters:
@@ -2795,6 +2806,426 @@ paths:
         '422': {$ref: '#/components/responses/Unprocessable'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         '503': {$ref: '#/components/responses/RatesUnavailable'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/instruments:
+    get:
+      operationId: listInstruments
+      tags: [investments]
+      summary: The reference instruments and the caller's own, by name (DOM-70).
+      description: |
+        Reference instruments (`reference: true`: BTC, ETH, TRX and USDT/USDC
+        on Ethereum and Tron) are shared and read-only; the caller's own
+        instruments are visible to the caller alone.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The instruments.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InstrumentList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createInstrument
+      tags: [investments]
+      summary: Create an instrument of the caller (DOM-70).
+      description: |
+        The instrument becomes a commodity with an opaque `commodity` code and
+        `scale` decimals (0–18); custody accounts list that code in their
+        `commodities`. It needs an ISIN, a ticker or a network; `exchange`
+        goes with a ticker and `contract` with a network. Another instrument
+        the caller sees with the same identifier (the ISIN; for a token the
+        network and contract; otherwise the ticker and exchange) is `409`
+        `instrument.duplicate`, with `errors[0].field` naming the identifier.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InstrumentCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/InstrumentCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {$ref: '#/components/responses/InstrumentDuplicate'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/instruments/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getInstrument
+      tags: [investments]
+      summary: One instrument the caller sees; `ETag` is its version for `If-Match` (API-23).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/Instrument'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    patch:
+      operationId: updateInstrument
+      tags: [investments]
+      summary: Change the class, name or identifiers of one of the caller's instruments (API-23).
+      description: |
+        Absent fields stay; an empty identifier removes it. The scale and the
+        commodity code never change. A reference instrument is `422`; an
+        identifier another visible instrument has is `409`
+        `instrument.duplicate`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InstrumentUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/Instrument'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/InstrumentDuplicate'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/investment-operations:
+    get:
+      operationId: listInvestmentOperations
+      tags: [investments]
+      summary: The caller's investment operations, oldest first (DOM-72).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: account
+          in: query
+          required: false
+          description: Only the operations of this custody account.
+          schema: {type: string, format: uuid}
+        - name: instrument
+          in: query
+          required: false
+          description: Only the operations of this instrument.
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The investment operations.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvestmentOperationList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createInvestmentOperation
+      tags: [investments]
+      summary: Book a buy, sell, dividend or split on a manual custody account (DOM-72).
+      description: |
+        A buy posts +`quantity` of the instrument and −`amount` of cash on
+        the account and the reverse on the profile's «Сделки с инструментами»
+        service account, so the operation (kind `trade`) sums to zero per
+        commodity; a sell the opposite. A trade's `fee` is the commission,
+        posted to «Комиссии брокера». A dividend (kind `income`) posts
+        `amount` from «Дивиденды» and its `fee`, the tax withheld, to
+        «Налоги». A split (kind `adjustment`) posts the signed change of
+        `quantity` at no cost. The account must be a manual `broker_cash` or
+        `wallet` account holding the instrument and the currency in its
+        `commodities`; anything else is `422`. Lots follow on the next read.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InvestmentOperationCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/InvestmentOperationCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/investment-operations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getInvestmentOperation
+      tags: [investments]
+      summary: One investment operation of the caller; `ETag` is its version for `If-Match` (API-23).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200': {$ref: '#/components/responses/InvestmentOperation'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    patch:
+      operationId: updateInvestmentOperation
+      tags: [investments]
+      summary: Change a manual investment operation; its postings are booked anew (API-23).
+      description: |
+        Absent fields stay; the type, account, instrument and currency never
+        change (`422`). The same rules as on creation apply.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InvestmentOperationUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/InvestmentOperation'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: removeInvestmentOperation
+      tags: [investments]
+      summary: Delete a manual investment operation with its postings.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '204': {$ref: '#/components/responses/NoContent'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/lots:
+    get:
+      operationId: listLots
+      tags: [investments]
+      summary: Open FIFO lots and sales, derived from the investment operations (DOM-71).
+      description: |
+        Lots are kept per custody account and instrument, never for
+        currencies, and never edited by hand: a change to an operation shows
+        on the next read. A sell consumes the oldest lots first; its
+        `realized_pnl` is in the cost currency, for the parts whose lot was
+        bought in the sale's currency. A sell beyond the open lots is flagged
+        `oversold`, not refused. No tax figures (DOM-76).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: account
+          in: query
+          required: false
+          description: Only this custody account.
+          schema: {type: string, format: uuid}
+        - name: instrument
+          in: query
+          required: false
+          description: Only this instrument.
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The lots and sales.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LotReport'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/holdings:
+    get:
+      operationId: listHoldings
+      tags: [investments]
+      summary: Book quantity and cost basis per custody account and commodity (DOM-71).
+      description: |
+        One item per `broker_cash` or `wallet` account and commodity of its
+        set, in account order. `cost_basis` is the cost of the open lots per
+        cost currency (empty for a currency). `reported_quantity`,
+        `reported_at` and `difference` (reported − book) come from the
+        account's source; they are null while none reports a quantity, as on
+        a manual account.
+
+        Valuation (DOM-73) is of `date`, today in Kyiv: `price` is the latest
+        price of one unit on or before it (a currency is worth itself, source
+        `identity`), `value` is quantity × price in the price currency, and
+        `display_value` that value in `currency` (quantity × price × the price
+        currency's rate ÷ the display currency's rate, rounded half to even
+        once). An instrument without a price has null `price`, `price_as_of`,
+        `price_source`, `value` and `display_value`; a missing rate leaves
+        only `display_value` null. A price provider that cannot be reached
+        never fails this read: the latest stored price stands in.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile
+          in: query
+          required: false
+          description: Only the custody accounts of this profile.
+          schema: {type: string, format: uuid}
+        - name: currency
+          in: query
+          required: false
+          description: The display currency of `display_value` (UAH, USD, EUR); the caller's display currency when absent.
+          schema: {type: string, pattern: '^[A-Z]{3}$'}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The holdings.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HoldingList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/prices:
+    get:
+      operationId: listPrices
+      tags: [investments]
+      summary: The stored prices of an instrument (DOM-73).
+      description: |
+        Immutable price snapshots of one instrument the caller sees, oldest
+        first: the prices its price provider published for its class and
+        ticker (`nbu` for the bank metals XAU, XAG, XPT and XPD in UAH;
+        `coinbase` or, when Coinbase fails, `coingecko` for BTC, ETH and TRX
+        in USD; shared by every instrument with that class and ticker) and
+        the caller's manual prices (`manual`). USDT and USDC have no
+        snapshots: they are worth their USD value from the global settings
+        (DOM-62). An instrument the caller does not see is `404`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: instrument
+          in: query
+          required: true
+          description: The instrument id.
+          schema: {type: string, format: uuid}
+        - name: from
+          in: query
+          required: false
+          description: The first price date, inclusive.
+          schema: {type: string, format: date}
+        - name: to
+          in: query
+          required: false
+          description: The last price date, inclusive.
+          schema: {type: string, format: date}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The prices.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PriceList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createPrice
+      tags: [investments]
+      summary: Enter a price of an instrument without a price provider (DOM-73).
+      description: |
+        Stores an immutable manual price (source `manual`) of one unit of an
+        instrument the caller sees, in a currency, for a date that is not in
+        the future; the entry is audited. The latest price on or before a
+        date values the holdings of that date. An instrument a provider
+        prices (class `metal` with ticker XAU, XAG, XPT or XPD; class
+        `crypto` with ticker BTC, ETH or TRX) or the global settings value
+        (class `crypto` with ticker USDT or USDC) is `422` with
+        `errors[0].field` `instrument_id`; the caller cannot override them.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PriceCreate'}
+      responses:
+        '201':
+          description: The stored price.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PriceSnapshot'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
   /v1/meta:
     get:
@@ -3164,6 +3595,45 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Link'}
+    Instrument:
+      description: An instrument the caller sees.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Instrument'}
+    InstrumentCreated:
+      description: The new instrument.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Instrument'}
+    InstrumentDuplicate:
+      description: Another instrument the caller sees has this identifier (code `instrument.duplicate`); `errors[0].field` is `isin`, `ticker` or `contract`.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    InvestmentOperation:
+      description: An investment operation of the caller.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/InvestmentOperation'}
+    InvestmentOperationCreated:
+      description: The new investment operation.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+        ETag: {$ref: '#/components/headers/ETag'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/InvestmentOperation'}
     Conflict:
       description: The current state of the resource does not allow the change (code `conflict`).
       headers:
@@ -3771,7 +4241,7 @@ components:
         commodities:
           type: array
           minItems: 1
-          description: The commodities the account may hold, the primary currency first; a posting in another one is refused.
+          description: The commodities the account may hold, the primary currency first; a posting in another one is refused. Instruments (by their `commodity` code) are only in the sets of `broker_cash` and `wallet` accounts of investment profiles (DOM-4).
           items: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
           examples: [[UAH, USD]]
         balances:
@@ -4010,6 +4480,270 @@ components:
         created_at: {type: string, format: date-time}
         started_at: {type: string, format: date-time}
         finished_at: {type: string, format: date-time}
+    InstrumentClass:
+      type: string
+      enum: [stock, bond, etf, fund, metal, crypto, other]
+      description: The class of an instrument (DOM-70); real estate is not supported.
+    Instrument:
+      type: object
+      required: [id, commodity, class, name, scale, reference, created_at]
+      description: A security, metal or token held on custody accounts (DOM-70).
+      properties:
+        id: {type: string, format: uuid}
+        commodity:
+          type: string
+          pattern: '^[A-Z0-9]{2,16}$'
+          description: The commodity code of the instrument in postings, balances and `Account.commodities`; opaque for the caller's own instruments.
+          examples: [BTC]
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        name: {type: string, minLength: 1, maxLength: 200}
+        scale: {type: integer, minimum: 0, maximum: 18, description: Decimals of a quantity.}
+        isin: {type: string, pattern: '^[A-Z]{2}[A-Z0-9]{9}[0-9]$'}
+        ticker: {type: string, pattern: '^[A-Z0-9.\-]{1,20}$'}
+        exchange: {type: string, pattern: '^[A-Z0-9.\-]{1,20}$'}
+        network: {type: string, pattern: '^[a-z][a-z0-9_]{1,30}$', description: 'The chain of a token, e.g. `bitcoin`, `ethereum`, `tron`.'}
+        contract: {type: string, minLength: 1, maxLength: 100, description: The token contract; absent for the network's native coin.}
+        reference: {type: boolean, description: A shared reference instrument; read-only.}
+        created_at: {type: string, format: date-time}
+    InstrumentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Instrument'}
+    InstrumentCreate:
+      type: object
+      additionalProperties: false
+      required: [class, name, scale]
+      properties:
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        name: {type: string, minLength: 1, maxLength: 200}
+        scale: {type: integer, description: 'Decimals of a quantity, 0–18; another value is `422`.'}
+        isin: {type: string, pattern: '^[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]$'}
+        ticker: {type: string, pattern: '^[A-Za-z0-9.\-]{1,20}$'}
+        exchange: {type: string, pattern: '^[A-Za-z0-9.\-]{1,20}$'}
+        network: {type: string, pattern: '^[A-Za-z][A-Za-z0-9_]{1,30}$'}
+        contract: {type: string, minLength: 1, maxLength: 100}
+    InstrumentUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        name: {type: string, minLength: 1, maxLength: 200}
+        isin: {type: string, pattern: '^([A-Za-z]{2}[A-Za-z0-9]{9}[0-9])?$', description: An empty string removes it.}
+        ticker: {type: string, pattern: '^[A-Za-z0-9.\-]{0,20}$', description: An empty string removes it.}
+        exchange: {type: string, pattern: '^[A-Za-z0-9.\-]{0,20}$', description: An empty string removes it.}
+        network: {type: string, pattern: '^([A-Za-z][A-Za-z0-9_]{1,30})?$', description: An empty string removes it.}
+        contract: {type: string, maxLength: 100, description: An empty string removes it.}
+    InvestmentOperationType:
+      type: string
+      enum: [buy, sell, dividend, split]
+    InvestmentOperation:
+      type: object
+      required: [id, profile_id, account_id, instrument_id, commodity, type, occurred_at, fee, description, note, source]
+      description: A buy, sell, dividend or split as entered (DOM-72); `id` is its transaction's id.
+      properties:
+        id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        account_id: {type: string, format: uuid}
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        type: {$ref: '#/components/schemas/InvestmentOperationType'}
+        occurred_at: {type: string, format: date-time}
+        quantity:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: A trade's quantity (positive) or a split's signed change; absent on a dividend.
+        amount:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The gross cash of a trade or dividend; absent on a split.
+        fee:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: A trade's commission or a dividend's withheld tax, in the currency of `amount`.
+        description: {type: string, maxLength: 500}
+        note: {type: string, maxLength: 1000}
+        source: {type: string, description: '`manual` or the connector.'}
+    InvestmentOperationList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/InvestmentOperation'}
+    InvestmentOperationCreate:
+      type: object
+      additionalProperties: false
+      required: [account_id, instrument_id, type, occurred_at]
+      properties:
+        account_id: {type: string, format: uuid}
+        instrument_id: {type: string, format: uuid}
+        type: {$ref: '#/components/schemas/InvestmentOperationType'}
+        occurred_at: {type: string, format: date-time}
+        quantity: {$ref: '#/components/schemas/Decimal'}
+        amount: {$ref: '#/components/schemas/Money'}
+        fee: {$ref: '#/components/schemas/Decimal'}
+        description: {type: string, maxLength: 500}
+        note: {type: string, maxLength: 1000}
+    InvestmentOperationUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        occurred_at: {type: string, format: date-time}
+        quantity: {$ref: '#/components/schemas/Decimal'}
+        amount: {$ref: '#/components/schemas/Money'}
+        fee: {$ref: '#/components/schemas/Decimal'}
+        description: {type: string, maxLength: 500}
+        note: {type: string, maxLength: 1000}
+    Lot:
+      type: object
+      required: [account_id, instrument_id, commodity, operation_id, source, acquired_at, quantity, unit_cost, cost]
+      description: An open FIFO lot (DOM-71); cost includes the buy's commission.
+      properties:
+        account_id: {type: string, format: uuid}
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        operation_id: {type: string, format: uuid, description: The buy that opened the lot.}
+        source: {type: string, description: '`manual` or the connector of the buy.'}
+        acquired_at: {type: string, format: date-time}
+        quantity: {$ref: '#/components/schemas/Decimal'}
+        unit_cost: {$ref: '#/components/schemas/Money'}
+        cost: {$ref: '#/components/schemas/Money'}
+    LotMatch:
+      type: object
+      required: [lot_operation_id, acquired_at, quantity, cost, proceeds]
+      description: The part of a sale one lot covered.
+      properties:
+        lot_operation_id: {type: string, format: uuid}
+        acquired_at: {type: string, format: date-time}
+        quantity: {$ref: '#/components/schemas/Decimal'}
+        cost: {$ref: '#/components/schemas/Money'}
+        proceeds: {$ref: '#/components/schemas/Money'}
+        realized_pnl:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Proceeds − cost when the lot was bought in the sale's currency; absent otherwise.
+    LotSale:
+      type: object
+      required: [account_id, instrument_id, commodity, operation_id, sold_at, quantity, proceeds, matches, realized_pnl, oversold]
+      properties:
+        account_id: {type: string, format: uuid}
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        operation_id: {type: string, format: uuid}
+        sold_at: {type: string, format: date-time}
+        quantity: {$ref: '#/components/schemas/Decimal'}
+        proceeds:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The gross less the commission.
+        matches:
+          type: array
+          items: {$ref: '#/components/schemas/LotMatch'}
+        realized_pnl:
+          type: array
+          description: The realized profit or loss per cost currency.
+          items: {$ref: '#/components/schemas/Money'}
+        oversold: {type: boolean, description: The sale went beyond the open lots (DOM-71).}
+        oversold_quantity:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The quantity no lot covered; set when `oversold`.
+    LotReport:
+      type: object
+      required: [lots, sales]
+      properties:
+        lots:
+          type: array
+          items: {$ref: '#/components/schemas/Lot'}
+        sales:
+          type: array
+          items: {$ref: '#/components/schemas/LotSale'}
+    Holding:
+      type: object
+      required: [account_id, profile_id, commodity, quantity, cost_basis, reported_quantity, reported_at, difference,
+        price, price_as_of, price_source, value, display_value]
+      description: The book quantity of one commodity on a custody account and, for reconciliation, the quantity its source reported.
+      properties:
+        account_id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        instrument_id: {type: string, format: uuid, description: Set when the commodity is an instrument.}
+        quantity: {$ref: '#/components/schemas/Decimal'}
+        cost_basis:
+          type: array
+          description: The cost of the open lots per cost currency; empty for a currency.
+          items: {$ref: '#/components/schemas/Money'}
+        reported_quantity:
+          anyOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]
+          description: The quantity the source last reported; null while none does.
+        reported_at:
+          type: [string, 'null']
+          format: date-time
+          description: When the source reported the quantity; null while none does.
+        difference:
+          anyOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]
+          description: reported_quantity − quantity; null without a reported quantity.
+        price:
+          anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
+          description: The latest price of one unit on or before the valuation date; null while unpriced.
+        price_as_of:
+          type: [string, 'null']
+          format: date
+          description: The date the price is of; null while unpriced.
+        price_source:
+          type: [string, 'null']
+          description: '`nbu`, `coinbase`, `coingecko`, `global_setting` (USDT, USDC), `manual`, `identity` for a currency; null while unpriced.'
+          examples: [nbu]
+        value:
+          anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
+          description: quantity × price in the price currency, rounded half to even at its scale; null while unpriced.
+        display_value:
+          anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
+          description: The value in the display currency on the valuation date; null while unpriced or without a rate.
+    HoldingList:
+      type: object
+      required: [items, currency, date]
+      properties:
+        currency:
+          type: string
+          description: The display currency of `display_value`.
+          examples: [UAH]
+        date:
+          type: string
+          format: date
+          description: The valuation date, today in Kyiv.
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Holding'}
+    PriceSnapshot:
+      type: object
+      required: [instrument_id, commodity, price, as_of, source]
+      description: A stored, immutable price of one unit of an instrument (DOM-73).
+      properties:
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        price: {$ref: '#/components/schemas/Money'}
+        as_of: {type: string, format: date, description: The date the price is of.}
+        source:
+          type: string
+          description: '`nbu`, `coinbase`, `coingecko` for a provider price, `manual` for one the caller entered.'
+          examples: [manual]
+    PriceList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/PriceSnapshot'}
+    PriceCreate:
+      type: object
+      additionalProperties: false
+      required: [instrument_id, price, as_of]
+      properties:
+        instrument_id: {type: string, format: uuid}
+        price:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The price of one unit; positive, at most 18 decimals, in a currency.
+        as_of: {type: string, format: date, description: The date the price is of; not in the future.}
     Iban:
       type: string
       pattern: '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'
@@ -4030,7 +4764,7 @@ components:
         commodities:
           type: array
           maxItems: 50
-          description: Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`.
+          description: Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`; on a `broker_cash` or `wallet` account also instrument `commodity` codes (DOM-4, else `422`).
           items: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
         name: {type: string, minLength: 1, maxLength: 100}
         iban: {$ref: '#/components/schemas/Iban'}
@@ -4057,7 +4791,7 @@ components:
           type: array
           minItems: 1
           maxItems: 50
-          description: The whole new commodity set of a manual account; it keeps the primary currency.
+          description: The whole new commodity set of a manual account; it keeps the primary currency; instruments only on a `broker_cash` or `wallet` account (DOM-4).
           items: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
     AccountList:
       type: object
@@ -4345,7 +5079,7 @@ components:
           items: {$ref: '#/components/schemas/RateLeg'}
     Capital:
       type: object
-      required: [scope, total, date, items, rates]
+      required: [scope, total, date, items, rates, holdings_total, unpriced]
       description: The current capital (DOM-61, DOM-63).
       properties:
         scope:
@@ -4364,6 +5098,13 @@ components:
           type: array
           description: The rates used, each once.
           items: {$ref: '#/components/schemas/RateLeg'}
+        holdings_total:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate, rounded on its own (DOM-63); zero without instruments.
+        unpriced:
+          type: integer
+          minimum: 0
+          description: The instruments held without any price; they are left out of `total`.
     ImportFormat:
       type: string
       enum: [csv, privat24_xlsx]

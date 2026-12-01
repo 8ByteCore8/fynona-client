@@ -1,0 +1,389 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
+import 'api_fakes.dart';
+import 'auth_fakes.dart';
+import 'ledger_fakes.dart';
+
+export 'ledger_fakes.dart';
+
+const investId = 'prof-invest';
+const brokerId = 'acc-broker';
+const walletId = 'acc-wallet';
+const acmeId = 'ins-acme';
+const btcId = 'ins-btc';
+const bondId = 'ins-bond';
+const buyId = 'iop-buy';
+const sellId = 'iop-sell';
+
+/// [FakeLedgerServer] with an investment profile «Інвестиції»: a manual
+/// broker account (UAH, USD, ACME, BOND) holding 10 ACME bought at 1000.00
+/// USD (priced manually at 120.00 USD) and 5 BOND without a price, and a
+/// connected wallet holding 0.5 BTC (Coinbase). The capital counts the
+/// holdings (holdings_total) and one unpriced instrument. Investment
+/// operations and prices are kept; a quantity of `0` is refused with `422`
+/// on `quantity`, an ISIN `US0000000000` with `409 instrument.duplicate`.
+final class FakeInvestmentServer extends FakeLedgerServer {
+  FakeInvestmentServer() {
+    holdingsTotal = '5000.00';
+    unpriced = 1;
+    profiles.add({
+      'id': investId,
+      'template': 'investment',
+      'name': 'Інвестиції',
+      'residency': 'UA',
+      'base_currency': 'UAH',
+      'archived': false,
+      'created_at': '2026-11-27T12:00:00Z',
+    });
+    accounts
+      ..add(
+        _custody(brokerId, 'Брокер', 'broker_cash', 'manual', [
+          'UAH',
+          'USD',
+          'ACME',
+          'BOND',
+        ]),
+      )
+      ..add(
+        _custody(walletId, 'Гаманець BTC', 'wallet', 'connection', [
+          'UAH',
+          'BTC',
+        ]),
+      );
+  }
+
+  final instruments = <Map<String, Object?>>[
+    _instrument(acmeId, 'ACME', 'stock', 'Acme Corp', ticker: 'ACME'),
+    _instrument(bondId, 'BOND', 'bond', 'ОВДП 2027', isin: 'UA4000227045'),
+    _instrument(
+      btcId,
+      'BTC',
+      'crypto',
+      'Bitcoin',
+      ticker: 'BTC',
+      network: 'bitcoin',
+      reference: true,
+    ),
+  ];
+
+  final investmentOperations = <Map<String, Object?>>[];
+  final prices = <Map<String, Object?>>[
+    _price(acmeId, 'ACME', '110.00', '2026-11-27', 'manual'),
+    _price(acmeId, 'ACME', '120.00', '2026-11-28', 'manual'),
+    _price(btcId, 'BTC', '90000.00', '2026-11-28', 'coinbase'),
+  ];
+
+  /// Whether the lots of ACME include an oversold sale.
+  bool oversold = true;
+
+  static Map<String, Object?> _custody(
+    String id,
+    String name,
+    String kind,
+    String source,
+    List<String> commodities,
+  ) => {
+    'id': id,
+    'profile_id': investId,
+    'kind': kind,
+    'currency': 'UAH',
+    'commodities': commodities,
+    'source': source,
+    'name': name,
+    'archived': false,
+    'created_at': '2026-11-27T12:00:00Z',
+  };
+
+  static Map<String, Object?> _instrument(
+    String id,
+    String commodity,
+    String cls,
+    String name, {
+    String? isin,
+    String? ticker,
+    String? network,
+    bool reference = false,
+  }) => {
+    'id': id,
+    'commodity': commodity,
+    'class': cls,
+    'name': name,
+    'scale': cls == 'crypto' ? 8 : 0,
+    'isin': ?isin,
+    'ticker': ?ticker,
+    'network': ?network,
+    'reference': reference,
+    'created_at': '2026-11-27T12:00:00Z',
+  };
+
+  static Map<String, Object?> _price(
+    String instrument,
+    String commodity,
+    String amount,
+    String day,
+    String source,
+  ) => {
+    'instrument_id': instrument,
+    'commodity': commodity,
+    'price': {'amount': amount, 'currency': 'USD'},
+    'as_of': day,
+    'source': source,
+  };
+
+  static Map<String, Object?> _money(String amount, String currency) => {
+    'amount': amount,
+    'currency': currency,
+  };
+
+  Map<String, Object?> _holding(
+    String account,
+    String commodity, {
+    String? instrument,
+    required String quantity,
+    List<Map<String, Object?>> cost = const [],
+    Map<String, Object?>? price,
+    String? asOf,
+    String? source,
+    Map<String, Object?>? value,
+    Map<String, Object?>? display,
+  }) => {
+    'account_id': account,
+    'profile_id': investId,
+    'commodity': commodity,
+    'instrument_id': ?instrument,
+    'quantity': quantity,
+    'cost_basis': cost,
+    'reported_quantity': null,
+    'reported_at': null,
+    'difference': null,
+    'price': price,
+    'price_as_of': asOf,
+    'price_source': source,
+    'value': value,
+    'display_value': display,
+  };
+
+  List<Map<String, Object?>> get _holdings => [
+    _holding(
+      brokerId,
+      'UAH',
+      quantity: '0.00',
+      price: _money('1', 'UAH'),
+      asOf: '2026-11-28',
+      source: 'identity',
+      value: _money('0.00', 'UAH'),
+      display: _money('0.00', 'UAH'),
+    ),
+    _holding(
+      brokerId,
+      'ACME',
+      instrument: acmeId,
+      quantity: '10',
+      cost: [_money('1000.00', 'USD')],
+      price: _money('120.00', 'USD'),
+      asOf: '2026-11-28',
+      source: 'manual',
+      value: _money('1200.00', 'USD'),
+      display: _money('3800.00', 'UAH'),
+    ),
+    _holding(
+      brokerId,
+      'BOND',
+      instrument: bondId,
+      quantity: '5',
+      cost: [_money('5000.00', 'UAH')],
+    ),
+    _holding(
+      walletId,
+      'BTC',
+      instrument: btcId,
+      quantity: '0.50000000',
+      price: _money('90000.00', 'USD'),
+      asOf: '2026-11-28',
+      source: 'coinbase',
+      value: _money('45000.00', 'USD'),
+      display: _money('1200.00', 'UAH'),
+    ),
+  ];
+
+  Map<String, Object?> get _lots => {
+    'lots': [
+      {
+        'account_id': brokerId,
+        'instrument_id': acmeId,
+        'commodity': 'ACME',
+        'operation_id': buyId,
+        'source': 'manual',
+        'acquired_at': '2026-11-20T12:00:00Z',
+        'quantity': '10',
+        'unit_cost': _money('100.00', 'USD'),
+        'cost': _money('1000.00', 'USD'),
+      },
+    ],
+    'sales': [
+      {
+        'account_id': brokerId,
+        'instrument_id': acmeId,
+        'commodity': 'ACME',
+        'operation_id': sellId,
+        'sold_at': '2026-11-25T12:00:00Z',
+        'quantity': '3',
+        'proceeds': _money('330.00', 'USD'),
+        'matches': <Object?>[],
+        'realized_pnl': <Object?>[],
+        'oversold': oversold,
+        if (oversold) 'oversold_quantity': '3',
+      },
+    ],
+  };
+
+  ResponseBody _json(int status, Object body) => ResponseBody.fromString(
+    jsonEncode(body),
+    status,
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+      'ETag': ['"1"'],
+    },
+  );
+
+  ResponseBody _refuse(int status, String code, String field, String detail) =>
+      ResponseBody.fromString(
+        jsonEncode({
+          'type': 'urn:fynona:problem:$code',
+          'title': 'Problem',
+          'status': status,
+          'code': code,
+          'request_id': 'req-$status',
+          'errors': [
+            {'field': field, 'code': 'rule', 'detail': detail},
+          ],
+        }),
+        status,
+        headers: {
+          Headers.contentTypeHeader: ['application/problem+json'],
+        },
+      );
+
+  @override
+  ResponseBody? respondMore(RequestOptions o) {
+    final q = o.queryParameters;
+    switch ((o.method, o.path)) {
+      case ('GET', '/v1/instruments'):
+        return _json(200, {'items': instruments});
+      case ('POST', '/v1/instruments'):
+        final body = FakeAuthServer.bodyOf(o);
+        if (body['isin'] == 'US0000000000') {
+          return _refuse(409, 'instrument.duplicate', 'isin', 'Такий ISIN є');
+        }
+        final created = _instrument(
+          'ins-new-${instruments.length}',
+          'I${instruments.length}X',
+          body['class']! as String,
+          body['name']! as String,
+          isin: body['isin'] as String?,
+          ticker: body['ticker'] as String?,
+        );
+        instruments.add(created);
+        return _json(201, created);
+      case ('GET', '/v1/holdings'):
+        return _json(200, {
+          'currency': q['currency'] ?? 'UAH',
+          'date': '2026-11-28',
+          'items': [
+            for (final h in _holdings)
+              if (q['profile'] == null || q['profile'] == investId) h,
+          ],
+        });
+      case ('GET', '/v1/lots'):
+        return _json(
+          200,
+          q['instrument'] == acmeId
+              ? _lots
+              : {'lots': <Object?>[], 'sales': <Object?>[]},
+        );
+      case ('GET', '/v1/prices'):
+        return _json(200, {
+          'items': [
+            for (final p in prices)
+              if (p['instrument_id'] == q['instrument']) p,
+          ],
+        });
+      case ('POST', '/v1/prices'):
+        final body = FakeAuthServer.bodyOf(o);
+        final instrument = instruments.firstWhere(
+          (i) => i['id'] == body['instrument_id'],
+        );
+        final stored = {
+          ..._price(
+            instrument['id']! as String,
+            instrument['commodity']! as String,
+            '0',
+            body['as_of']! as String,
+            'manual',
+          ),
+          'price': body['price'],
+        };
+        prices.add(stored);
+        return _json(201, stored);
+      case ('POST', '/v1/investment-operations'):
+        final body = FakeAuthServer.bodyOf(o);
+        if (body['quantity'] == '0') {
+          return _refuse(
+            422,
+            'request.unprocessable',
+            '/quantity',
+            'Кількість має бути більшою за нуль',
+          );
+        }
+        final account = accounts.firstWhere(
+          (a) => a['id'] == body['account_id'],
+        );
+        final instrument = instruments.firstWhere(
+          (i) => i['id'] == body['instrument_id'],
+        );
+        if (!(account['commodities']! as List).contains(
+          instrument['commodity'],
+        )) {
+          return _refuse(
+            422,
+            'request.unprocessable',
+            '/instrument_id',
+            'Інструмента немає в рахунку',
+          );
+        }
+        final booked = {
+          'id': 'iop-new-${investmentOperations.length}',
+          'profile_id': investId,
+          'account_id': account['id'],
+          'instrument_id': instrument['id'],
+          'commodity': instrument['commodity'],
+          'type': body['type'],
+          'occurred_at': body['occurred_at'],
+          'quantity': ?body['quantity'],
+          'amount': ?body['amount'],
+          'fee': body['fee'] ?? '0',
+          'description': '',
+          'note': '',
+          'source': 'manual',
+        };
+        investmentOperations.add(booked);
+        return _json(201, booked);
+    }
+    final segments = o.path.split('/');
+    if (segments.length == 4 && segments[2] == 'accounts') {
+      final account = accounts.where((a) => a['id'] == segments[3]).firstOrNull;
+      if (account != null && account['profile_id'] == investId) {
+        if (o.method == 'PATCH') {
+          final body = FakeAuthServer.bodyOf(o);
+          if (body['commodities'] case final List<Object?> set) {
+            account['commodities'] = set;
+          }
+        }
+        return _json(200, accountJson(account));
+      }
+    }
+    return super.respondMore(o);
+  }
+}

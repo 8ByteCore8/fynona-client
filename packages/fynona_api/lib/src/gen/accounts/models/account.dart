@@ -16,7 +16,7 @@ class Account {
     /// The primary currency; always in `commodities`.
     required this.currency,
 
-    /// The commodities the account may hold, the primary currency first; a posting in another one is refused.
+    /// The commodities the account may hold, the primary currency first; a posting in another one is refused. Instruments (by their `commodity` code) are only in the sets of `broker_cash` and `wallet` accounts of investment profiles (DOM-4).
     required this.commodities,
 
     /// The balance per commodity of `commodities`, in the same order.
@@ -71,7 +71,7 @@ class Account {
   /// The primary currency; always in `commodities`.
   final String currency;
 
-  /// The commodities the account may hold, the primary currency first; a posting in another one is refused.
+  /// The commodities the account may hold, the primary currency first; a posting in another one is refused. Instruments (by their `commodity` code) are only in the sets of `broker_cash` and `wallet` accounts of investment profiles (DOM-4).
   final List<String> commodities;
 
   /// The balance per commodity of `commodities`, in the same order.

@@ -50,7 +50,7 @@ Live updates (API-40…API-42, CLI-6): while signed in and in the foreground the
 keeps the event stream open (`lib/api/live.dart`, `ApiTransport.eventStream()`); it
 pauses in the background and resumes after the last event. `lib/shell/live_updates.dart`
 turns each event's resource kind into provider invalidations (gathered for 300 ms), so
-Огляд, Операції, Профілі, Підключення and balances re-read their data by REST; nothing
+Огляд, Операції, Профілі, Підключення, Інвестиції and balances re-read their data by REST; nothing
 is taken from the event (CLI-1), and `resync` reloads everything. «Синхронізувати»
 follows its run by events and polls every 2 s only while the socket is down.
 
