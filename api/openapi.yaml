@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.17.0
+  version: 1.18.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -1206,9 +1206,12 @@ paths:
         Storage kinds (`broker_cash`, `wallet`) belong only to `investment`
         profiles (DOM-4); elsewhere they are `422` `request.unprocessable`, as
         are an unknown currency and an `opening_balance` with more decimals
-        than the currency has. A non-zero `opening_balance` is posted against
-        the profile's «Начальный остаток» service account (DOM-13). Another
-        user's or an unknown `profile_id` is `404`.
+        than the currency has. `commodities` adds further currencies to the
+        account's set; `currency` stays its primary currency and is always in
+        the set. Non-zero `opening_balance` (in `currency`) and
+        `opening_balances` (one per commodity of the set) are posted in one
+        operation against the profile's «Начальный остаток» service account
+        (DOM-13, DOM-17). Another user's or an unknown `profile_id` is `404`.
       security:
         - bearerAuth: []
       parameters:
@@ -1253,8 +1256,13 @@ paths:
     patch:
       operationId: updateAccount
       tags: [accounts]
-      summary: Rename or archive a money account (API-23).
-      description: Absent fields stay as they are; the kind, currency, source and profile never change.
+      summary: Rename or archive a money account, or change the commodity set of a manual one (API-23).
+      description: |
+        Absent fields stay as they are; the kind, currency, source and
+        profile never change. `commodities` is the whole new set of a manual
+        account and keeps its primary `currency` (else `422`); a connected
+        account's set comes from its provider (`422`). Taking out a commodity
+        the account has postings in is `409` `account.commodity_in_use`.
       security:
         - bearerAuth: []
       parameters:
@@ -1272,6 +1280,13 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: The account has postings in a commodity the new set leaves out (code `account.commodity_in_use`).
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
         '412': {$ref: '#/components/responses/PreconditionFailed'}
         '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
@@ -1299,9 +1314,9 @@ paths:
       tags: [accounts]
       summary: The balance of a money account, derived from its postings (DOM-12).
       description: |
-        One item per commodity the account holds; an account without postings
-        has its currency at zero (`"0.00"` in UAH). Amounts carry the
-        commodity's scale.
+        One item per commodity of the account's set, the primary currency
+        first; a commodity without postings is at zero (`"0.00"` in UAH).
+        Amounts carry the commodity's scale.
       security:
         - bearerAuth: []
       parameters:
@@ -1322,6 +1337,41 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/accounts/{id}/exchanges:
+    post:
+      operationId: createAccountExchange
+      tags: [accounts]
+      summary: Exchange one commodity for another inside one manual multi-currency account (DOM-14).
+      description: |
+        `from` leaves the account and `to` arrives on it, both commodities of
+        its set; each leg balances on the profile's «Обмен валют» service
+        account, so the operation (kind `transfer`) sums to zero per
+        commodity. Equal commodities, a commodity outside the set, a
+        non-positive amount or one with more decimals than its commodity, and
+        a connected account are `422` `request.unprocessable`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountExchangeCreate'}
+      responses:
+        '201': {$ref: '#/components/responses/TransactionCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
   /v1/transactions:
@@ -3534,6 +3584,8 @@ components:
         From `format_version` 4 `receipts` lists the cash registers' receipts
         (Receipt fields plus `source`, `external_id`, `cash` and
         `card_payments`, each with its attached `operation_id` or `null`).
+        From `format_version` 5 each of `accounts` has `commodities`, its
+        commodity set with the primary `currency` first.
         Amounts are Money objects with decimal strings; an absent value is
         `null`.
       properties:
@@ -3706,7 +3758,7 @@ components:
       description: 'Money account kind (DOM-13); `broker_cash` and `wallet` hold instruments and belong only to `investment` profiles (DOM-4).'
     Account:
       type: object
-      required: [id, profile_id, kind, currency, source, name, archived, created_at]
+      required: [id, profile_id, kind, currency, commodities, balances, source, name, archived, created_at]
       properties:
         id: {type: string, format: uuid}
         profile_id: {type: string, format: uuid}
@@ -3714,7 +3766,18 @@ components:
         currency:
           type: string
           pattern: '^[A-Z0-9]{2,16}$'
+          description: The primary currency; always in `commodities`.
           examples: [UAH]
+        commodities:
+          type: array
+          minItems: 1
+          description: The commodities the account may hold, the primary currency first; a posting in another one is refused.
+          items: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+          examples: [[UAH, USD]]
+        balances:
+          type: array
+          description: The balance per commodity of `commodities`, in the same order.
+          items: {$ref: '#/components/schemas/AccountBalance'}
         source:
           type: string
           enum: [manual, connection]
@@ -3726,6 +3789,36 @@ components:
         archived: {type: boolean}
         connection_id: {type: string, format: uuid, description: 'The connection of an account with `source` `connection`; absent once the connection is deleted (DOM-23).'}
         created_at: {type: string, format: date-time}
+    AccountBalance:
+      type: object
+      required: [commodity, amount]
+      description: The balance of one commodity on an account, derived from its postings (DOM-12).
+      properties:
+        commodity:
+          type: string
+          pattern: '^[A-Z0-9]{2,16}$'
+          examples: [USD]
+        amount:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: At the commodity's scale.
+        reported:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: For a connected account, the balance its provider last reported in this commodity, for reconciliation; absent when it reported none.
+        reported_at: {type: string, format: date-time, description: When `reported` was read.}
+    AccountExchangeCreate:
+      type: object
+      additionalProperties: false
+      required: [from, to, occurred_at]
+      properties:
+        from:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: What leaves the account; a positive amount.
+        to:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: What arrives on the account; a positive amount.
+        occurred_at: {type: string, format: date-time}
+        description: {type: string, maxLength: 500}
+        note: {type: string, maxLength: 1000}
     ConnectorManifest:
       type: object
       required: [id, version, name, residencies, credential_kind, capabilities, rate_limit, min_interval_seconds, business]
@@ -3934,11 +4027,21 @@ components:
           pattern: '^[A-Z0-9]{2,16}$'
           description: A currency the server knows (UAH, USD, EUR).
           examples: [UAH]
+        commodities:
+          type: array
+          maxItems: 50
+          description: Further currencies the server knows (UAH, USD, EUR) the account holds besides `currency`.
+          items: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
         name: {type: string, minLength: 1, maxLength: 100}
         iban: {$ref: '#/components/schemas/Iban'}
         opening_balance:
           allOf: [{$ref: '#/components/schemas/Decimal'}]
           description: The balance on creation, at most the currency's scale; posted against «Начальный остаток».
+        opening_balances:
+          type: array
+          maxItems: 50
+          description: Opening balances in other commodities of the set, one per commodity (DOM-17).
+          items: {$ref: '#/components/schemas/Money'}
     AccountUpdate:
       type: object
       additionalProperties: false
@@ -3950,6 +4053,12 @@ components:
           pattern: '^([A-Z]{2}[0-9]{2}[A-Z0-9]{11,30})?$'
           description: The account's IBAN; an empty string removes it.
         archived: {type: boolean}
+        commodities:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: The whole new commodity set of a manual account; it keeps the primary currency.
+          items: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
     AccountList:
       type: object
       required: [items]
@@ -4082,6 +4191,10 @@ components:
         counterparty: {type: string, maxLength: 200}
         note: {type: string, maxLength: 1000}
         mcc: {$ref: '#/components/schemas/Mcc'}
+        currency:
+          type: string
+          pattern: '^[A-Z0-9]{2,16}$'
+          description: A commodity of the account's set; absent is its primary currency.
     TransactionUpdate:
       type: object
       additionalProperties: false
@@ -4294,6 +4407,10 @@ components:
         description_column: {type: string, maxLength: 200}
         counterparty_column: {type: string, maxLength: 200}
         external_id_column: {type: string, maxLength: 200}
+        currency:
+          type: string
+          pattern: '^[A-Z0-9]{2,16}$'
+          description: 'The commodity of the account''s set the rows are booked in; absent takes each row''s own currency when the account holds it, else the primary currency. Into a multi-currency account a row without a currency needs it (else `currency_missing`).'
     ImportCounts:
       type: object
       required: [new, duplicate, invalid, posted]
@@ -4328,7 +4445,7 @@ components:
         status: {type: string, enum: [new, duplicate, invalid]}
         reason:
           type: string
-          description: 'Why the row is not new: date_missing, date_invalid, amount_missing, amount_invalid, amount_zero, debit_and_credit, currency_invalid, currency_mismatch, scale_exceeded, mapping_incomplete, already_imported, repeated_in_file.'
+          description: 'Why the row is not new: date_missing, date_invalid, amount_missing, amount_invalid, amount_zero, debit_and_credit, currency_invalid, currency_mismatch, currency_missing, scale_exceeded, mapping_incomplete, already_imported, repeated_in_file.'
         detail: {type: string}
         occurred_at: {type: string, format: date-time, description: "The statement's time in the profile's time zone."}
         amount: {$ref: '#/components/schemas/Money'}

@@ -1468,6 +1468,72 @@ abstract class AppLocalizations {
   /// **'Залишок: {balance}'**
   String moneyAccountBalanceLabel(String balance);
 
+  /// Connected account: the balance the provider reported in one currency and the difference to the ledger balance.
+  ///
+  /// In uk, this message translates to:
+  /// **'Банк: {reported} · різниця {difference}'**
+  String moneyAccountReported(String reported, String difference);
+
+  /// Create account dialog: further currencies besides the primary one.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інші валюти рахунку'**
+  String get moneyAccountMoreCurrencies;
+
+  /// Account menu and dialog: the currency set of a manual account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Валюти'**
+  String get moneyAccountCurrencies;
+
+  /// Currency set dialog: the primary currency cannot be removed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Основна валюта {currency} лишається завжди'**
+  String moneyAccountPrimaryCurrency(String currency);
+
+  /// 409 account.commodity_in_use: a removed currency has operations on the account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цю валюту не можна прибрати: на рахунку є операції в ній.'**
+  String get moneyAccountCommodityInUse;
+
+  /// Account menu and dialog: exchange between two currencies of one account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обмін валют'**
+  String get moneyAccountExchange;
+
+  /// Exchange dialog: the currency that leaves the account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Віддаю'**
+  String get exchangeFromCurrency;
+
+  /// Exchange dialog: the amount that leaves the account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума списання'**
+  String get exchangeFromAmount;
+
+  /// Exchange dialog: the currency that arrives on the account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Отримую'**
+  String get exchangeToCurrency;
+
+  /// Exchange dialog: the amount that arrives on the account.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума зарахування'**
+  String get exchangeToAmount;
+
+  /// Exchange dialog validation: both currencies are the same.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть дві різні валюти'**
+  String get exchangeSameCurrency;
+
   /// Filter row above the operations list when no filter is set.
   ///
   /// In uk, this message translates to:
@@ -2343,6 +2409,24 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'валюта не збігається з рахунком'**
   String get importReasonCurrencyMismatch;
+
+  /// Import row reason: a multi-currency account needs the row's currency.
+  ///
+  /// In uk, this message translates to:
+  /// **'не вказано валюту рядка'**
+  String get importReasonCurrencyMissing;
+
+  /// Import into a multi-currency account: the currency the rows are booked in.
+  ///
+  /// In uk, this message translates to:
+  /// **'Валюта рядків'**
+  String get importCurrency;
+
+  /// Import currency choice: each row's own currency column.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зі стовпця «Валюта» файлу'**
+  String get importCurrencyFromFile;
 
   /// Import row reason.
   ///

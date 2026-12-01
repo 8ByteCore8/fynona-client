@@ -30,6 +30,7 @@ const importCountsKey = ValueKey('import-counts');
 const importResultKey = ValueKey('import-result');
 const importDoneKey = ValueKey('import-done');
 const importNoAccountsKey = ValueKey('import-no-accounts');
+const importCurrencyKey = ValueKey('import-currency');
 
 ValueKey<String> importRowKey(int line) => ValueKey('import-row-$line');
 ValueKey<String> importIncludeKey(int line) => ValueKey('import-include-$line');
@@ -59,6 +60,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen>
   String? _accountId;
   ImportFormat _format = ImportFormat.csv;
   StatementFile? _file;
+
+  /// The currency of a multi-currency account the rows are booked in; null
+  /// takes each row's own currency column (ImportUpload.currency).
+  String? _currency;
 
   /// The mapping the next upload sends: the proposal with the user's changes.
   Map<MappingColumn, String> _mapping = {};
@@ -118,6 +123,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen>
         'file': file.name,
         'size': file.bytes.length,
         'mapping': {for (final e in mapping.entries) e.key.wire: e.value},
+        'currency': _currency,
       }),
       upload: true,
     );
@@ -135,6 +141,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen>
         descriptionColumn: column(MappingColumn.description),
         counterpartyColumn: column(MappingColumn.counterparty),
         externalIdColumn: column(MappingColumn.externalId),
+        currency: _currency,
       ),
     );
     final preview = await transport.call(
@@ -268,6 +275,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen>
     if (!accounts.any((a) => a.id == _accountId)) {
       _accountId = accounts.firstOrNull?.id;
     }
+    final codes =
+        accounts.where((a) => a.id == _accountId).firstOrNull?.commodities ??
+        const <String>[];
+    if (codes.length < 2 || !codes.contains(_currency)) _currency = null;
     final error = this.error;
     final file = _file;
     final locked = _preview != null;
@@ -294,7 +305,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen>
                   for (final a in accounts)
                     DropdownMenuItem(
                       value: a.id,
-                      child: Text([a.name, a.currency].join(' · ')),
+                      child: Text(
+                        [a.name, a.commodities.join(', ')].join(' · '),
+                      ),
                     ),
                 ],
                 onChanged: locked
@@ -305,6 +318,24 @@ class _ImportScreenState extends ConsumerState<ImportScreen>
                       }),
                 validator: (v) => v == null ? l.operationAccountRequired : null,
               ),
+              if (codes.length > 1)
+                DropdownButtonFormField<String?>(
+                  key: importCurrencyKey,
+                  initialValue: _currency,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l.importCurrency),
+                  items: [
+                    DropdownMenuItem(child: Text(l.importCurrencyFromFile)),
+                    for (final c in codes)
+                      DropdownMenuItem(value: c, child: Text(c)),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (v) => setState(() {
+                          _currency = v;
+                          _sentUpload = null;
+                        }),
+                ),
               DropdownButtonFormField<String>(
                 key: importFormatKey,
                 initialValue: _format.toJson(),
@@ -535,6 +566,7 @@ String rowReasonLabel(AppLocalizations l, ImportRow row) =>
       'debit_and_credit' => l.importReasonDebitAndCredit,
       'currency_invalid' => l.importReasonCurrencyInvalid,
       'currency_mismatch' => l.importReasonCurrencyMismatch,
+      'currency_missing' => l.importReasonCurrencyMissing,
       'scale_exceeded' => l.importReasonScaleExceeded,
       'mapping_incomplete' => l.importReasonMappingIncomplete,
       'already_imported' => l.importReasonAlreadyImported,

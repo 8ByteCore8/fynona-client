@@ -4,9 +4,11 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/operation_kind.dart' as models show OperationKind;
-import 'models/operation_status.dart' as models show OperationStatus;
-import 'models/transaction.dart' as models show Transaction;
+import '../accounts/models/operation_kind.dart' as models show OperationKind;
+import '../accounts/models/operation_status.dart'
+    as models
+    show OperationStatus;
+import '../accounts/models/transaction.dart' as models show Transaction;
 import 'models/transaction_create.dart' as models show TransactionCreate;
 import 'models/transaction_list.dart' as models show TransactionList;
 import 'models/transaction_update.dart' as models show TransactionUpdate;

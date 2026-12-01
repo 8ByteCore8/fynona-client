@@ -17,6 +17,8 @@ import 'export_archive_format.dart';
 /// From `format_version` 4 `receipts` lists the cash registers' receipts
 /// (Receipt fields plus `source`, `external_id`, `cash` and
 /// `card_payments`, each with its attached `operation_id` or `null`).
+/// From `format_version` 5 each of `accounts` has `commodities`, its
+/// commodity set with the primary `currency` first.
 /// Amounts are Money objects with decimal strings; an absent value is
 /// `null`.
 class ExportArchive {

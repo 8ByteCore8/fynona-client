@@ -753,6 +753,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String moneyAccountReported(String reported, String difference) {
+    return 'Bank: $reported · difference $difference';
+  }
+
+  @override
+  String get moneyAccountMoreCurrencies => 'Other currencies of the account';
+
+  @override
+  String get moneyAccountCurrencies => 'Currencies';
+
+  @override
+  String moneyAccountPrimaryCurrency(String currency) {
+    return 'The primary currency $currency always stays';
+  }
+
+  @override
+  String get moneyAccountCommodityInUse =>
+      'This currency cannot be removed: the account has operations in it.';
+
+  @override
+  String get moneyAccountExchange => 'Currency exchange';
+
+  @override
+  String get exchangeFromCurrency => 'I give';
+
+  @override
+  String get exchangeFromAmount => 'Amount out';
+
+  @override
+  String get exchangeToCurrency => 'I get';
+
+  @override
+  String get exchangeToAmount => 'Amount in';
+
+  @override
+  String get exchangeSameCurrency => 'Choose two different currencies';
+
+  @override
   String get operationsFilterNone => 'All operations · Filters';
 
   @override
@@ -1257,6 +1295,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importReasonCurrencyMismatch =>
       'currency differs from the account';
+
+  @override
+  String get importReasonCurrencyMissing => 'no currency in the row';
+
+  @override
+  String get importCurrency => 'Currency of the rows';
+
+  @override
+  String get importCurrencyFromFile => 'From the file\'s “Currency” column';
 
   @override
   String get importReasonScaleExceeded => 'too many decimals';

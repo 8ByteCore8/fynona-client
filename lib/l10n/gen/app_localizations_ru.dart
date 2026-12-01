@@ -755,6 +755,44 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String moneyAccountReported(String reported, String difference) {
+    return 'Банк: $reported · разница $difference';
+  }
+
+  @override
+  String get moneyAccountMoreCurrencies => 'Другие валюты счёта';
+
+  @override
+  String get moneyAccountCurrencies => 'Валюты';
+
+  @override
+  String moneyAccountPrimaryCurrency(String currency) {
+    return 'Основная валюта $currency остаётся всегда';
+  }
+
+  @override
+  String get moneyAccountCommodityInUse =>
+      'Эту валюту нельзя убрать: на счёте есть операции в ней.';
+
+  @override
+  String get moneyAccountExchange => 'Обмен валют';
+
+  @override
+  String get exchangeFromCurrency => 'Отдаю';
+
+  @override
+  String get exchangeFromAmount => 'Сумма списания';
+
+  @override
+  String get exchangeToCurrency => 'Получаю';
+
+  @override
+  String get exchangeToAmount => 'Сумма зачисления';
+
+  @override
+  String get exchangeSameCurrency => 'Выберите две разные валюты';
+
+  @override
   String get operationsFilterNone => 'Все операции · Фильтры';
 
   @override
@@ -1265,6 +1303,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importReasonCurrencyMismatch => 'валюта не совпадает со счётом';
+
+  @override
+  String get importReasonCurrencyMissing => 'не указана валюта строки';
+
+  @override
+  String get importCurrency => 'Валюта строк';
+
+  @override
+  String get importCurrencyFromFile => 'Из столбца «Валюта» файла';
 
   @override
   String get importReasonScaleExceeded => 'слишком много знаков после запятой';

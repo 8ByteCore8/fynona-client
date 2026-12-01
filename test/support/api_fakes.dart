@@ -68,6 +68,28 @@ ResponseBody Function(RequestOptions) problem(int status, String code) =>
       },
     );
 
+/// [account] as contract 1.18 serves it: a fake account without
+/// `commodities` holds only its `currency`, and without `balances` it is at
+/// [balances] (`{amount, currency}` items as the balances route returns
+/// them), else at zero in its currency.
+Map<String, Object?> accountJson(
+  Map<String, Object?> account, [
+  List<Map<String, Object?>>? balances,
+]) => {
+  ...account,
+  'commodities': account['commodities'] ?? [account['currency']],
+  'balances':
+      account['balances'] ??
+      [
+        for (final b
+            in balances ??
+                [
+                  {'amount': '0.00', 'currency': account['currency']},
+                ])
+          {'commodity': b['currency'], 'amount': b['amount']},
+      ],
+};
+
 /// The app's transport over [adapter], without real waiting between retries.
 /// [declared] stands in for the contract version the build was made against.
 ApiTransport fakeApiTransport(

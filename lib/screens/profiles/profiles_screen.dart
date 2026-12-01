@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../account/account.dart' show newIdempotencyKey;
 import '../../api/api.dart';
 import '../../finance/finance.dart';
+import '../../finance/operations.dart';
+import '../../finance/overview.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shell/router.dart';
 import '../account/account_widgets.dart';
@@ -25,6 +27,8 @@ const accountCreateKey = ValueKey('money-account-create');
 const accountRenameKey = ValueKey('money-account-rename');
 const accountArchiveKey = ValueKey('money-account-archive');
 const accountDeleteKey = ValueKey('money-account-delete');
+const accountCurrenciesKey = ValueKey('money-account-currencies');
+const accountExchangeKey = ValueKey('money-account-exchange');
 
 ValueKey<String> profileTileKey(String id) => ValueKey('profile-tile-$id');
 ValueKey<String> regimeTileKey(String id) => ValueKey('regime-tile-$id');
@@ -32,6 +36,15 @@ ValueKey<String> accountTileKey(String id) => ValueKey('money-account-$id');
 ValueKey<String> accountMenuKey(String id) =>
     ValueKey('money-account-menu-$id');
 ValueKey<String> balanceKey(String id) => ValueKey('money-account-balance-$id');
+
+/// One commodity's balance of a multi-currency or connected account.
+ValueKey<String> balanceLineKey(String id, String commodity) =>
+    ValueKey('money-account-balance-$id-$commodity');
+
+/// What the provider reported for one commodity of a connected account and
+/// the difference to the ledger.
+ValueKey<String> reportedKey(String id, String commodity) =>
+    ValueKey('money-account-reported-$id-$commodity');
 
 /// Ще → Профілі (CLI-12): every profile, archived ones marked, and creation.
 /// On compact windows a profile opens on its own screen; wider windows show
@@ -451,7 +464,7 @@ class _Regimes extends ConsumerWidget {
   }
 }
 
-enum _AccountAction { rename, archive, delete }
+enum _AccountAction { rename, currencies, exchange, archive, delete }
 
 class _Accounts extends ConsumerWidget {
   const _Accounts({required this.profile});
@@ -499,6 +512,16 @@ class _Accounts extends ConsumerWidget {
               return true;
             },
           );
+        case _AccountAction.currencies:
+          final current = await transport.getMoneyAccount(account.id);
+          if (!context.mounted) return;
+          await showCommoditiesDialog(context, account: current.value);
+        case _AccountAction.exchange:
+          final booked = await showExchangeDialog(context, account: account);
+          if (booked != null) {
+            ref.read(operationsProvider.notifier).reload();
+            refreshOverview(ref);
+          }
         case _AccountAction.archive:
           final current = await transport.getMoneyAccount(account.id);
           await transport.updateMoneyAccount(
@@ -560,7 +583,7 @@ class _Accounts extends ConsumerWidget {
                                 if (a.archived) l.commonArchived,
                               ].join(' · '),
                             ),
-                            _Balance(accountId: a.id),
+                            _Balance(account: a),
                           ],
                         ),
                         trailing: PopupMenuButton<_AccountAction>(
@@ -573,6 +596,20 @@ class _Accounts extends ConsumerWidget {
                               value: _AccountAction.rename,
                               child: Text(l.commonRename),
                             ),
+                            if (a.source == AccountSource.manual)
+                              PopupMenuItem(
+                                key: accountCurrenciesKey,
+                                value: _AccountAction.currencies,
+                                child: Text(l.moneyAccountCurrencies),
+                              ),
+                            if (a.source == AccountSource.manual &&
+                                !a.archived &&
+                                a.commodities.length > 1)
+                              PopupMenuItem(
+                                key: accountExchangeKey,
+                                value: _AccountAction.exchange,
+                                child: Text(l.moneyAccountExchange),
+                              ),
                             PopupMenuItem(
                               key: accountArchiveKey,
                               value: _AccountAction.archive,
@@ -618,30 +655,67 @@ class _Accounts extends ConsumerWidget {
   }
 }
 
-/// The balance of an account per commodity, exactly as the server formats
-/// it (CLI-1); nothing while it loads or cannot be read.
+/// The balance of an account per commodity, the primary currency first,
+/// exactly as the server formats it (CLI-1); nothing while it loads or
+/// cannot be read. A single balance reads as one line, as before; several
+/// get one line and one screen-reader label each, and a connected account
+/// adds under each what its provider reported and the difference (DOM-17).
 class _Balance extends ConsumerWidget {
-  const _Balance({required this.accountId});
+  const _Balance({required this.account});
 
-  final String accountId;
+  final Account account;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final balances = ref.watch(balancesProvider(accountId)).value;
+    final id = account.id;
+    final balances = ref.watch(balancesProvider(id)).value;
     if (balances == null) return const SizedBox.shrink();
-    final text = balances.map(formatMoney).join('\n');
-    return Semantics(
-      label: l.moneyAccountBalanceLabel(text),
-      excludeSemantics: true,
-      child: Text(
-        text,
-        key: balanceKey(accountId),
-        style: FynonaTypography.body.copyWith(
-          color: context.fynonaColors.contentPrimary,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
+    final style = FynonaTypography.body.copyWith(
+      color: context.fynonaColors.contentPrimary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final reported = {
+      if (account.source == AccountSource.connection)
+        for (final b in account.balances)
+          if (b.reported case final r?)
+            b.commodity: l.moneyAccountReported(
+              '$r ${b.commodity}',
+              '${balanceDifference(b.amount, r)} ${b.commodity}',
+            ),
+    };
+    if (balances.length <= 1 && reported.isEmpty) {
+      final text = balances.map(formatMoney).join('\n');
+      return Semantics(
+        label: l.moneyAccountBalanceLabel(text),
+        excludeSemantics: true,
+        child: Text(text, key: balanceKey(id), style: style),
+      );
+    }
+    return Column(
+      key: balanceKey(id),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final money in balances) ...[
+          Semantics(
+            label: l.moneyAccountBalanceLabel(formatMoney(money)),
+            excludeSemantics: true,
+            child: Text(
+              formatMoney(money),
+              key: balanceLineKey(id, money.currency),
+              style: style,
+            ),
+          ),
+          if (reported[money.currency] case final text?)
+            Text(
+              text,
+              key: reportedKey(id, money.currency),
+              style: FynonaTypography.body.copyWith(
+                color: context.fynonaColors.contentSecondary,
+              ),
+            ),
+        ],
+      ],
     );
   }
 }

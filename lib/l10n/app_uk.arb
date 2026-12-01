@@ -1044,6 +1044,66 @@
       }
     }
   },
+  "moneyAccountReported": "Банк: {reported} · різниця {difference}",
+  "@moneyAccountReported": {
+    "description": "Connected account: the balance the provider reported in one currency and the difference to the ledger balance.",
+    "placeholders": {
+      "reported": {
+        "type": "String",
+        "example": "1250.00 UAH"
+      },
+      "difference": {
+        "type": "String",
+        "example": "0.50 UAH"
+      }
+    }
+  },
+  "moneyAccountMoreCurrencies": "Інші валюти рахунку",
+  "@moneyAccountMoreCurrencies": {
+    "description": "Create account dialog: further currencies besides the primary one."
+  },
+  "moneyAccountCurrencies": "Валюти",
+  "@moneyAccountCurrencies": {
+    "description": "Account menu and dialog: the currency set of a manual account."
+  },
+  "moneyAccountPrimaryCurrency": "Основна валюта {currency} лишається завжди",
+  "@moneyAccountPrimaryCurrency": {
+    "description": "Currency set dialog: the primary currency cannot be removed.",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "UAH"
+      }
+    }
+  },
+  "moneyAccountCommodityInUse": "Цю валюту не можна прибрати: на рахунку є операції в ній.",
+  "@moneyAccountCommodityInUse": {
+    "description": "409 account.commodity_in_use: a removed currency has operations on the account."
+  },
+  "moneyAccountExchange": "Обмін валют",
+  "@moneyAccountExchange": {
+    "description": "Account menu and dialog: exchange between two currencies of one account."
+  },
+  "exchangeFromCurrency": "Віддаю",
+  "@exchangeFromCurrency": {
+    "description": "Exchange dialog: the currency that leaves the account."
+  },
+  "exchangeFromAmount": "Сума списання",
+  "@exchangeFromAmount": {
+    "description": "Exchange dialog: the amount that leaves the account."
+  },
+  "exchangeToCurrency": "Отримую",
+  "@exchangeToCurrency": {
+    "description": "Exchange dialog: the currency that arrives on the account."
+  },
+  "exchangeToAmount": "Сума зарахування",
+  "@exchangeToAmount": {
+    "description": "Exchange dialog: the amount that arrives on the account."
+  },
+  "exchangeSameCurrency": "Оберіть дві різні валюти",
+  "@exchangeSameCurrency": {
+    "description": "Exchange dialog validation: both currencies are the same."
+  },
   "operationsFilterNone": "Усі операції · Фільтри",
   "@operationsFilterNone": {
     "description": "Filter row above the operations list when no filter is set."
@@ -1726,6 +1786,18 @@
   "importReasonCurrencyMismatch": "валюта не збігається з рахунком",
   "@importReasonCurrencyMismatch": {
     "description": "Import row reason."
+  },
+  "importReasonCurrencyMissing": "не вказано валюту рядка",
+  "@importReasonCurrencyMissing": {
+    "description": "Import row reason: a multi-currency account needs the row's currency."
+  },
+  "importCurrency": "Валюта рядків",
+  "@importCurrency": {
+    "description": "Import into a multi-currency account: the currency the rows are booked in."
+  },
+  "importCurrencyFromFile": "Зі стовпця «Валюта» файлу",
+  "@importCurrencyFromFile": {
+    "description": "Import currency choice: each row's own currency column."
   },
   "importReasonScaleExceeded": "забагато знаків після коми",
   "@importReasonScaleExceeded": {
