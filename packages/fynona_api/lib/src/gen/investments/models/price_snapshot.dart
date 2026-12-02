@@ -14,7 +14,7 @@ class PriceSnapshot {
     /// The date the price is of.
     required this.asOf,
 
-    /// `nbu`, `coinbase`, `coingecko` for a provider price, `manual` for one the caller entered.
+    /// `nbu`, `coinbase`, `coingecko` for a provider price, `manual` for one the caller entered, `ibkr` for the mark price of an Interactive Brokers statement.
     required this.source,
     this.additionalProperties = const {},
   });
@@ -41,7 +41,7 @@ class PriceSnapshot {
   /// The date the price is of.
   final String asOf;
 
-  /// `nbu`, `coinbase`, `coingecko` for a provider price, `manual` for one the caller entered.
+  /// `nbu`, `coinbase`, `coingecko` for a provider price, `manual` for one the caller entered, `ibkr` for the mark price of an Interactive Brokers statement.
   final String source;
 
   static const _knownKeys = <String>{

@@ -1881,4 +1881,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String overviewShare(int percent) {
     return '$percent %';
   }
+
+  @override
+  String get connectHintIbkr =>
+      'Fynona reads Interactive Brokers statements through the Flex Web Service: read-only, no access to trading. Set it up in Client Portal:';
+
+  @override
+  String get ibkrStepToken =>
+      'Performance & Reports → Flex Queries → Flex Web Service Configuration: turn the service on and create a token. Its lifetime is 6 hours to 1 year; once it expires, the connection asks for a new one. Leave the IP restriction empty: the Fynona server uses the token, not your device. A new token cancels the previous one.';
+
+  @override
+  String get ibkrStepQuery =>
+      'Flex Queries → Activity Flex Query → «+»: turn on the sections Account Information, Cash Report, Cash Transactions, Corporate Actions, Open Positions, Financial Instrument Information and Trades, each with all its fields. Choose Trades: Execution; Cash Transactions and Corporate Actions: Detail; Open Positions: Summary.';
+
+  @override
+  String get ibkrStepFormat =>
+      'Delivery Configuration: format XML, period Last 365 Calendar Days, date format yyyyMMdd or yyyy-MM-dd. Save the query.';
+
+  @override
+  String get ibkrStepPaste =>
+      'Copy the Query ID from the list of queries and paste it with the token below. They are stored only encrypted on the server.';
+
+  @override
+  String get ibkrToken => 'Flex token';
+
+  @override
+  String get ibkrQueryId => 'Query ID';
+
+  @override
+  String get ibkrErrorToken =>
+      'IBKR refused the token or the Query ID: the token is invalid or has expired. Create a new token in Flex Web Service Configuration and check the Query ID.';
+
+  @override
+  String ibkrErrorRateLimit(int minutes) {
+    return 'IBKR limits the requests of this token (up to 10 a minute). Try again in $minutes min.';
+  }
+
+  @override
+  String get ibkrErrorUnavailable =>
+      'IBKR did not answer or refused the request. Most often the token is restricted to an IP address: create a new token without an IP restriction. Also check that the Query ID belongs to an Activity Flex Query of this account. Otherwise, try again later.';
+
+  @override
+  String get connectHintWallet =>
+      'Paste the public address of the wallet: it only lets Fynona read the balance. Fynona reads the network\'s coin and popular tokens (USDT and USDC on Ethereum, USDT on Tron). Lists show the address shortened.';
+
+  @override
+  String get walletNetwork => 'Network';
+
+  @override
+  String get networkBitcoin => 'Bitcoin';
+
+  @override
+  String get networkEthereum => 'Ethereum';
+
+  @override
+  String get networkTron => 'Tron';
+
+  @override
+  String walletAddressInvalid(String network) {
+    return 'This is not a $network address. Check that it was copied in full.';
+  }
+
+  @override
+  String get investmentsConnect => 'Connect IBKR or a wallet';
+
+  @override
+  String get investmentsConnectHint =>
+      'To connect IBKR or a wallet, choose an investment profile or create one.';
+
+  @override
+  String get reconTitle => 'Reconciliation with the source';
+
+  @override
+  String reconRow(String book, String reported) {
+    return 'Book: $book · Source: $reported';
+  }
+
+  @override
+  String reconReportedAt(String date) {
+    return 'Source data as of $date';
+  }
+
+  @override
+  String reconDifference(String difference) {
+    return 'Difference: $difference';
+  }
+
+  @override
+  String get reconMatch => 'Matches';
+
+  @override
+  String get reconMismatchHint =>
+      'The book quantity differs from the source\'s: some operations are missing or loaded twice. Sync the connection; for IBKR check that the Flex Query covers every trade, for a wallet that manual operations do not repeat synced ones.';
+
+  @override
+  String get reconNoReport =>
+      'The source has not reported a quantity yet: sync the connection.';
+
+  @override
+  String get investmentsEstimated => 'estimated';
+
+  @override
+  String get investmentsEstimatedHint =>
+      'Estimated cost: the wallet balance increase valued at the snapshot\'s price, not a price paid.';
 }

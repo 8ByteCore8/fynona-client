@@ -7,6 +7,7 @@ import '../../account/account.dart' show newIdempotencyKey;
 import '../../api/api.dart';
 import '../../finance/connections.dart';
 import '../../finance/finance.dart';
+import '../../finance/wallet_address.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/auth_widgets.dart';
 import '../profiles/profile_labels.dart';
@@ -26,10 +27,20 @@ const deleteKeepKey = ValueKey('connection-delete-keep');
 const deleteAllKey = ValueKey('connection-delete-all');
 const deleteConfirmKey = ValueKey('connection-delete-confirm');
 const reauthConnectNewKey = ValueKey('reauth-connect-new');
+const connectNetworkKey = ValueKey('connect-network');
+const ibkrInstructionKey = ValueKey('ibkr-instruction');
 
 /// The refusal of credentials that belong to another provider customer
 /// than the connection's (INT-14).
 const credentialsMismatchCode = 'connection.credentials_mismatch';
+
+/// Refused credentials (`422`) and a provider that does not answer or
+/// rate-limits (`503`, with `Retry-After` for a rate limit).
+const credentialsInvalidCode = 'connection.credentials_invalid';
+const providerUnavailableCode = 'connection.provider_unavailable';
+
+/// The Interactive Brokers Flex connector (INT-5).
+const ibkrConnectorId = 'ibkr_flex';
 
 ValueKey<String> connectorTileKey(String id) => ValueKey('connector-$id');
 ValueKey<String> assignFieldKey(String id) => ValueKey('assign-$id');
@@ -37,22 +48,46 @@ ValueKey<String> assignFieldKey(String id) => ValueKey('assign-$id');
 /// The value of «leave out» in an assignment field.
 const _ignore = '';
 
-/// Picks a connector from the catalog (INT-1); null when cancelled.
-Future<ConnectorManifest?> showConnectorPicker(BuildContext context) =>
-    showModalBottomSheet<ConnectorManifest>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => const _ConnectorPicker(),
-    );
+/// Picks a connector from the catalog (INT-1), investment connectors only
+/// for an investment profile ([catalogFor]); [investmentOnly] offers only
+/// them. Null when cancelled.
+Future<ConnectorManifest?> showConnectorPicker(
+  BuildContext context, {
+  bool investmentOnly = false,
+}) => showModalBottomSheet<ConnectorManifest>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (_) => _ConnectorPicker(investmentOnly: investmentOnly),
+);
+
+IconData _connectorIcon(ConnectorManifest c) => switch (c.credentialKind) {
+  ConnectorManifestCredentialKind.publicAddress =>
+    Icons.account_balance_wallet_outlined,
+  _ when isInvestmentConnector(c) => Icons.candlestick_chart_outlined,
+  _ => Icons.account_balance_rounded,
+};
 
 class _ConnectorPicker extends ConsumerWidget {
-  const _ConnectorPicker();
+  const _ConnectorPicker({required this.investmentOnly});
+
+  final bool investmentOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final catalog = ref.watch(connectorsProvider);
+    final profiles = ref.watch(financeProfilesProvider).value ?? const [];
+    final selected = ref.watch(selectedProfileProvider);
+    final catalog = ref
+        .watch(connectorsProvider)
+        .whenData(
+          (all) => catalogFor(
+            all,
+            profiles: profiles,
+            selected: selected,
+            investmentOnly: investmentOnly,
+          ),
+        );
     return SafeArea(
       child: SingleChildScrollView(
         child: Column(
@@ -84,7 +119,7 @@ class _ConnectorPicker extends ConsumerWidget {
                   for (final c in value)
                     ListTile(
                       key: connectorTileKey(c.id),
-                      leading: const Icon(Icons.account_balance_rounded),
+                      leading: Icon(_connectorIcon(c)),
                       title: Text(c.name),
                       onTap: () => Navigator.pop(context, c),
                     ),
@@ -187,7 +222,17 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
   bool _byLogin = false;
   bool _testMode = false;
 
-  ConnectorManifestCredentialKind get _kind => widget.connector.credentialKind;
+  /// The connector the form connects: a wallet's network picker switches
+  /// between the on-chain connectors.
+  late ConnectorManifest _connector = widget.connector;
+
+  ConnectorManifestCredentialKind get _kind => _connector.credentialKind;
+
+  /// The network of an on-chain connector; null for any other.
+  ConnectionCredentialsNetworkValue? get _network =>
+      onchainNetworks[_connector.id];
+
+  bool get _ibkr => _connector.id == ibkrConnectorId;
 
   @override
   void dispose() {
@@ -203,11 +248,15 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
 
   ConnectionCredentials _credentials() => switch (_kind) {
     ConnectorManifestCredentialKind.tokenRequestId => ConnectionCredentials(
-      token: _token.text,
+      token: _token.text.trim(),
       requestId: _requestId.text.trim(),
     ),
     ConnectorManifestCredentialKind.publicAddress => ConnectionCredentials(
       address: _address.text.trim(),
+      network: switch (_network) {
+        final n? => ConnectionCredentialsNetworkKnown(n),
+        null => null,
+      },
     ),
     ConnectorManifestCredentialKind.licensePin when _byLogin =>
       ConnectionCredentials(
@@ -224,7 +273,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
   };
 
   /// The connector's own how-to where it has one, else the kind's.
-  String _tokenHint(AppLocalizations l) => switch (widget.connector.id) {
+  String _tokenHint(AppLocalizations l) => switch (_connector.id) {
     'privat24_business' => l.connectHintPrivat24,
     'monobank_qr' => l.connectHintMonobankQr,
     _ => l.connectHintToken,
@@ -242,7 +291,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
           ? api.connections.createConnection(
               idempotencyKey: newIdempotencyKey(),
               body: ConnectionCreate(
-                connector: widget.connector.id,
+                connector: _connector.id,
                 credentials: credentials,
               ),
             )
@@ -265,6 +314,57 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     _ => false,
   };
 
+  /// The connector's error in words: IBKR's refused token, rate limit and
+  /// unavailability (most often an IP restriction) say what to do.
+  String _errorText(AppLocalizations l, Object error) => switch (error) {
+    ApiProblemException(code: credentialsInvalidCode) when _ibkr =>
+      l.ibkrErrorToken,
+    ApiProblemException(code: providerUnavailableCode, :final retryAfter?)
+        when _ibkr =>
+      l.ibkrErrorRateLimit((retryAfter.inSeconds + 59) ~/ 60),
+    ApiProblemException(code: providerUnavailableCode) when _ibkr =>
+      l.ibkrErrorUnavailable,
+    _ => problemText(l, error),
+  };
+
+  String _networkName(
+    AppLocalizations l,
+    ConnectionCredentialsNetworkValue network,
+  ) => switch (network) {
+    ConnectionCredentialsNetworkValue.bitcoin => l.networkBitcoin,
+    ConnectionCredentialsNetworkValue.ethereum => l.networkEthereum,
+    ConnectionCredentialsNetworkValue.tron => l.networkTron,
+  };
+
+  /// The on-chain connectors of the catalog by network; a re-auth keeps
+  /// its connection's.
+  Widget _networkPicker(AppLocalizations l) {
+    final wallets = [
+      for (final c in ref.watch(connectorsProvider).value ?? const [])
+        if (onchainNetworks.containsKey(c.id)) c,
+    ];
+    if (!wallets.any((c) => c.id == _connector.id)) wallets.add(_connector);
+    return DropdownButtonFormField<String>(
+      key: connectNetworkKey,
+      initialValue: _connector.id,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: l.walletNetwork),
+      items: [
+        for (final c in wallets)
+          DropdownMenuItem(
+            value: c.id,
+            child: Text(_networkName(l, onchainNetworks[c.id]!)),
+          ),
+      ],
+      onChanged: widget.connectionId != null
+          ? null
+          : (id) => setState(() {
+              _connector = wallets.firstWhere((c) => c.id == id);
+              formKey.currentState?.validate();
+            }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -278,7 +378,9 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
       autocorrect: false,
       enableSuggestions: false,
       enableIMEPersonalizedLearning: false,
-      decoration: InputDecoration(labelText: l.connectToken),
+      decoration: InputDecoration(
+        labelText: _ibkr ? l.ibkrToken : l.connectToken,
+      ),
       validator: required,
     );
     Widget field(
@@ -299,27 +401,41 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     final (hint, fields) = switch (_kind) {
       ConnectorManifestCredentialKind.token => (_tokenHint(l), [token()]),
       ConnectorManifestCredentialKind.tokenRequestId => (
-        l.connectHintTokenRequestId,
+        _ibkr ? l.connectHintIbkr : l.connectHintTokenRequestId,
         [
+          if (_ibkr) const _IbkrInstruction(),
           token(),
           TextFormField(
             key: connectRequestIdFieldKey,
             controller: _requestId,
             autocorrect: false,
-            decoration: InputDecoration(labelText: l.connectRequestId),
+            keyboardType: _ibkr ? TextInputType.number : null,
+            decoration: InputDecoration(
+              labelText: _ibkr ? l.ibkrQueryId : l.connectRequestId,
+            ),
             validator: required,
           ),
         ],
       ),
       ConnectorManifestCredentialKind.publicAddress => (
-        l.connectHintAddress,
+        _network == null ? l.connectHintAddress : l.connectHintWallet,
         [
+          if (_network != null) _networkPicker(l),
           TextFormField(
             key: connectAddressFieldKey,
             controller: _address,
             autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
             decoration: InputDecoration(labelText: l.connectAddress),
-            validator: required,
+            validator: (v) {
+              final empty = required(v);
+              final network = _network;
+              if (empty != null || network == null) return empty;
+              return validWalletAddress(network, v!.trim())
+                  ? null
+                  : l.walletAddressInvalid(_networkName(l, network));
+            },
           ),
         ],
       ),
@@ -376,7 +492,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
       _ => (l.connectKindUnsupported, <Widget>[]),
     };
     return AlertDialog(
-      title: Text(l.connectTitle(widget.connector.name)),
+      title: Text(l.connectTitle(_connector.name)),
       content: SingleChildScrollView(
         child: Form(
           key: formKey,
@@ -386,8 +502,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
             children: [
               Text(hint),
               ...fields,
-              if (error != null)
-                AuthMessage(problemText(l, error), error: true),
+              if (error != null) AuthMessage(_errorText(l, error), error: true),
               if (_mismatch) Text(l.reauthMismatchHint),
             ],
           ),
@@ -419,6 +534,51 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
   }
 }
 
+/// The step-by-step setup of an IBKR Flex Query in Client Portal (survey
+/// Q1): token with its lifetime and IP restriction, the query's sections,
+/// format and period, then where the Query ID is.
+class _IbkrInstruction extends StatelessWidget {
+  const _IbkrInstruction();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final steps = [
+      l.ibkrStepToken,
+      l.ibkrStepQuery,
+      l.ibkrStepFormat,
+      l.ibkrStepPaste,
+    ];
+    return Padding(
+      key: ibkrInstructionKey,
+      padding: const EdgeInsetsDirectional.only(top: FynonaTokens.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, step) in steps.indexed)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                bottom: FynonaTokens.space8,
+              ),
+              child: MergeSemantics(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: FynonaTokens.space24,
+                      child: Text((i + 1).toString()),
+                    ),
+                    Expanded(child: Text(step)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Assigns each discovered account of connection [id] to a profile or
 /// leaves it out (DOM-21); true once saved.
 Future<bool?> showAssignDialog(BuildContext context, String id) =>
@@ -442,11 +602,16 @@ class _AssignDialogState extends ConsumerState<_AssignDialog>
   final _choices = <String, String>{};
 
   /// An acquiring merchant posts to «Расчёты с эквайрингом», which only a
-  /// ФОП or ТОВ profile has (DOM-50); other accounts fit every profile.
-  static bool _fits(ConnectionAccount a, FinanceProfile p) =>
-      a.kind != ConnectionAccountKind.acquiring ||
-      p.template == ProfileTemplate.fop ||
-      p.template == ProfileTemplate.tov;
+  /// ФОП or ТОВ profile has (DOM-50); a broker account or a wallet only an
+  /// investment profile takes (INT-5, INT-6); other accounts fit every
+  /// profile.
+  static bool _fits(ConnectionAccount a, FinanceProfile p) => switch (a.kind) {
+    ConnectionAccountKind.acquiring =>
+      p.template == ProfileTemplate.fop || p.template == ProfileTemplate.tov,
+    ConnectionAccountKind.brokerCash ||
+    ConnectionAccountKind.wallet => p.template == ProfileTemplate.investment,
+    _ => true,
+  };
 
   String _initial(ConnectionAccount a, List<FinanceProfile> profiles) {
     final fitting = [

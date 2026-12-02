@@ -3422,6 +3422,168 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'{percent} %'**
   String overviewShare(int percent);
+
+  /// Intro of the IBKR Flex form.
+  ///
+  /// In uk, this message translates to:
+  /// **'Fynona читає звіти Interactive Brokers через Flex Web Service: лише читання, без доступу до торгівлі. Налаштуйте його в Client Portal:'**
+  String get connectHintIbkr;
+
+  /// IBKR instruction step: the token.
+  ///
+  /// In uk, this message translates to:
+  /// **'Performance & Reports → Flex Queries → Flex Web Service Configuration: увімкніть сервіс і створіть токен. Строк дії — від 6 годин до 1 року; коли він мине, підключення попросить новий токен. Обмеження за IP залиште порожнім: токен використовує сервер Fynona, а не ваш пристрій. Новий токен скасовує попередній.'**
+  String get ibkrStepToken;
+
+  /// IBKR instruction step: the Activity Flex Query sections.
+  ///
+  /// In uk, this message translates to:
+  /// **'Flex Queries → Activity Flex Query → «+»: увімкніть розділи Account Information, Cash Report, Cash Transactions, Corporate Actions, Open Positions, Financial Instrument Information і Trades, у кожному — усі поля. Оберіть для Trades — Execution; для Cash Transactions і Corporate Actions — Detail; для Open Positions — Summary.'**
+  String get ibkrStepQuery;
+
+  /// IBKR instruction step: format and period.
+  ///
+  /// In uk, this message translates to:
+  /// **'Delivery Configuration: формат XML, період Last 365 Calendar Days, формат дати yyyyMMdd або yyyy-MM-dd. Збережіть запит.'**
+  String get ibkrStepFormat;
+
+  /// IBKR instruction step: paste.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скопіюйте Query ID зі списку запитів і вставте його та токен нижче. Вони зберігаються лише зашифрованими на сервері.'**
+  String get ibkrStepPaste;
+
+  /// Field label: the Flex token.
+  ///
+  /// In uk, this message translates to:
+  /// **'Flex-токен'**
+  String get ibkrToken;
+
+  /// Field label: the Flex Query ID.
+  ///
+  /// In uk, this message translates to:
+  /// **'Query ID'**
+  String get ibkrQueryId;
+
+  /// IBKR refused the token (422 connection.credentials_invalid).
+  ///
+  /// In uk, this message translates to:
+  /// **'IBKR не прийняв токен або Query ID: токен недійсний чи строк його дії минув. Створіть новий токен у Flex Web Service Configuration і перевірте Query ID.'**
+  String get ibkrErrorToken;
+
+  /// IBKR rate-limited the token (503 with Retry-After).
+  ///
+  /// In uk, this message translates to:
+  /// **'IBKR обмежує кількість запитів цього токена (до 10 на хвилину). Спробуйте знову через {minutes} хв.'**
+  String ibkrErrorRateLimit(int minutes);
+
+  /// IBKR did not answer or refused the request (503 without Retry-After), most often an IP restriction.
+  ///
+  /// In uk, this message translates to:
+  /// **'IBKR не відповів або відхилив запит. Найчастіше токен обмежено IP-адресою: створіть новий токен без обмеження за IP. Також перевірте, що Query ID — це Activity Flex Query цього рахунку. Інакше спробуйте пізніше.'**
+  String get ibkrErrorUnavailable;
+
+  /// Intro of the wallet form.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вставте публічну адресу гаманця: вона дає змогу лише читати баланс. Fynona читає монету мережі й популярні токени (USDT і USDC в Ethereum, USDT у Tron). У списках адреса показується скорочено.'**
+  String get connectHintWallet;
+
+  /// Field label: the wallet's network.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мережа'**
+  String get walletNetwork;
+
+  /// Network name.
+  ///
+  /// In uk, this message translates to:
+  /// **'Bitcoin'**
+  String get networkBitcoin;
+
+  /// Network name.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ethereum'**
+  String get networkEthereum;
+
+  /// Network name.
+  ///
+  /// In uk, this message translates to:
+  /// **'Tron'**
+  String get networkTron;
+
+  /// The address is not one of the chosen network.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це не адреса мережі {network}. Перевірте, що її скопійовано повністю.'**
+  String walletAddressInvalid(String network);
+
+  /// Connect an IBKR account or a wallet from Investments.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключити IBKR або гаманець'**
+  String get investmentsConnect;
+
+  /// Investments: why connecting is not offered for the selected profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щоб підключити IBKR або гаманець, оберіть інвестиційний профіль або створіть його.'**
+  String get investmentsConnectHint;
+
+  /// Section: book quantity vs the source's.
+  ///
+  /// In uk, this message translates to:
+  /// **'Звірка з джерелом'**
+  String get reconTitle;
+
+  /// One reconciliation row.
+  ///
+  /// In uk, this message translates to:
+  /// **'Облік: {book} · Джерело: {reported}'**
+  String reconRow(String book, String reported);
+
+  /// When the source reported the quantity.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дані джерела на {date}'**
+  String reconReportedAt(String date);
+
+  /// The difference of a reconciliation row.
+  ///
+  /// In uk, this message translates to:
+  /// **'Різниця: {difference}'**
+  String reconDifference(String difference);
+
+  /// Zero difference.
+  ///
+  /// In uk, this message translates to:
+  /// **'Збігається'**
+  String get reconMatch;
+
+  /// Why a difference appears and what to do.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кількість в обліку не збігається з даними джерела: частину операцій не завантажено або завантажено двічі. Синхронізуйте підключення; для IBKR перевірте, що Flex Query охоплює всі угоди, для гаманця — що ручні операції не дублюють синхронізовані.'**
+  String get reconMismatchHint;
+
+  /// No reported quantity yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Джерело ще не повідомило кількість: синхронізуйте підключення.'**
+  String get reconNoReport;
+
+  /// Marks an estimated cost of a wallet lot.
+  ///
+  /// In uk, this message translates to:
+  /// **'оціночна'**
+  String get investmentsEstimated;
+
+  /// What an estimated cost is.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оціночна собівартість: приріст балансу гаманця за ціною на момент знімка, а не ціна купівлі.'**
+  String get investmentsEstimatedHint;
 }
 
 class _AppLocalizationsDelegate

@@ -11,6 +11,7 @@ import '../../api/api.dart';
 import '../../api/live.dart';
 import '../../finance/connections.dart';
 import '../../finance/finance.dart';
+import '../../finance/investments.dart';
 import '../../finance/links.dart';
 import '../../finance/operations.dart';
 import '../../finance/overview.dart';
@@ -88,18 +89,24 @@ void _refreshLedger(WidgetRef ref) {
   ref.read(linksProvider.notifier).reload();
   ref.read(reconciliationProvider.notifier).reload();
   ref.invalidate(unmatchedReceiptsProvider);
+  ref.invalidate(holdingsProvider);
+  ref.invalidate(lotsProvider);
   refreshOverview(ref);
 }
 
 /// Picks a connector and connects it (DOM-21); [connector] skips the
-/// catalog, e.g. to enter credentials again. Then the discovered accounts
-/// are assigned. Returns the new connection.
+/// catalog, e.g. to enter credentials again; [investmentOnly] offers only
+/// the investment connectors. Then the discovered accounts are assigned.
+/// Returns the new connection.
 Future<Connection?> connectFlow(
   BuildContext context,
   WidgetRef ref, {
   ConnectorManifest? connector,
+  bool investmentOnly = false,
 }) async {
-  final chosen = connector ?? await showConnectorPicker(context);
+  final chosen =
+      connector ??
+      await showConnectorPicker(context, investmentOnly: investmentOnly);
   if (chosen == null || !context.mounted) return null;
   final connection = await showConnectDialog(context, chosen);
   if (connection == null) return null;
@@ -704,6 +711,10 @@ class _DiscoveredAccounts extends ConsumerWidget {
                 ConnectionAccountKind.card => Icons.credit_card_rounded,
                 ConnectionAccountKind.acquiring => Icons.qr_code_2_rounded,
                 ConnectionAccountKind.cash => Icons.point_of_sale_rounded,
+                ConnectionAccountKind.brokerCash =>
+                  Icons.candlestick_chart_outlined,
+                ConnectionAccountKind.wallet =>
+                  Icons.account_balance_wallet_outlined,
                 _ => Icons.account_balance_rounded,
               }),
               title: Text(a.name),

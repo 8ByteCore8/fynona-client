@@ -90,16 +90,18 @@ Map<String, Object?> accountJson(
       ],
 };
 
-/// The app's transport over [adapter], without real waiting between retries.
-/// [declared] stands in for the contract version the build was made against.
+/// The app's transport over [adapter], without real waiting between retries
+/// unless [realSleep]. [declared] stands in for the contract version the
+/// build was made against.
 ApiTransport fakeApiTransport(
   HttpClientAdapter adapter, {
   String declared = contractVersion,
+  bool realSleep = false,
 }) => ApiTransport(
   baseUrl: 'https://api.test',
   clientVersion: clientVersion,
   platform: 'linux',
   declaredContractVersion: declared,
   adapter: adapter,
-  sleep: (_) async {},
+  sleep: realSleep ? null : (_) async {},
 );

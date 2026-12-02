@@ -4,6 +4,7 @@ import 'package:fynona_ui/fynona_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../finance/connections.dart' show offersInvestmentConnectors;
 import '../../finance/finance.dart';
 import '../../finance/investments.dart';
 import '../../finance/operations.dart';
@@ -11,6 +12,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shell/router.dart';
 import '../account/account_widgets.dart';
 import '../auth/auth_widgets.dart';
+import '../connections/connections_screen.dart' show connectFlow;
 import '../profiles/profile_labels.dart';
 import 'investment_dialogs.dart';
 import 'investment_labels.dart';
@@ -24,12 +26,19 @@ const investmentsDetailKey = ValueKey('investments-detail');
 const investmentsAddOperationKey = ValueKey('investments-add-operation');
 const investmentsConnectedKey = ValueKey('investments-connected');
 const investmentsHoldingsEmptyKey = ValueKey('investments-holdings-empty');
+const investmentsConnectKey = ValueKey('investments-connect');
+const investmentsConnectHintKey = ValueKey('investments-connect-hint');
+const reconciliationKey = ValueKey('reconciliation');
 
 ValueKey<String> custodyAccountKey(String id) => ValueKey('custody-$id');
 ValueKey<String> holdingKey(String accountId, String commodity) =>
     ValueKey('holding-$accountId-$commodity');
 ValueKey<String> unpricedKey(String commodity) =>
     ValueKey('unpriced-$commodity');
+ValueKey<String> reconRowKey(String accountId, String commodity) =>
+    ValueKey('recon-$accountId-$commodity');
+ValueKey<String> reconMismatchKey(String accountId, String commodity) =>
+    ValueKey('recon-mismatch-$accountId-$commodity');
 ValueKey<String> lotKey(String operationId) => ValueKey('lot-$operationId');
 ValueKey<String> saleKey(String operationId) => ValueKey('sale-$operationId');
 ValueKey<String> oversoldKey(String operationId) =>
@@ -148,6 +157,10 @@ class _AccountList extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final c = context.fynonaColors;
     final accounts = ref.watch(custodyAccountsProvider);
+    final connectable = offersInvestmentConnectors(
+      profiles: ref.watch(financeProfilesProvider).value ?? const [],
+      selected: ref.watch(selectedProfileProvider),
+    );
     return CustomScrollView(
       key: investmentsListKey,
       slivers: [
@@ -175,6 +188,25 @@ class _AccountList extends ConsumerWidget {
         ),
         SliverList.list(
           children: [
+            if (connectable)
+              ListTile(
+                key: investmentsConnectKey,
+                leading: const Icon(Icons.add_link_rounded),
+                title: Text(l.investmentsConnect),
+                onTap: () async {
+                  final connection = await connectFlow(
+                    context,
+                    ref,
+                    investmentOnly: true,
+                  );
+                  if (connection != null) refreshInvestments(ref);
+                },
+              )
+            else
+              SectionBody(
+                key: investmentsConnectHintKey,
+                child: Text(l.investmentsConnectHint),
+              ),
             switch (accounts) {
               AsyncData(:final value) when value.isEmpty => SectionBody(
                 key: investmentsEmptyKey,
@@ -311,6 +343,7 @@ class CustodyAccountDetails extends ConsumerWidget {
                 if (h.accountId == id) h,
             ],
             instruments: instruments,
+            estimated: account.kind == AccountKind.wallet,
           ),
           AsyncError(:final error) => SectionBody(
             child: Row(
@@ -330,16 +363,144 @@ class CustodyAccountDetails extends ConsumerWidget {
             child: Center(child: CircularProgressIndicator()),
           ),
         },
+        if (!isManual(account))
+          if (holdings.value case final value?)
+            _Reconciliation(
+              items: [
+                for (final h in value.items)
+                  if (h.accountId == id) h,
+              ],
+              instruments: instruments,
+            ),
+      ],
+    );
+  }
+}
+
+/// The book quantity of each commodity of a connected custody account next
+/// to the quantity its source (a broker statement, the chain) last
+/// reported, when, and the difference; a non-zero one is highlighted with
+/// what usually causes it (INT-5, INT-6).
+class _Reconciliation extends StatelessWidget {
+  const _Reconciliation({required this.items, required this.instruments});
+
+  final List<Holding> items;
+  final Map<String, Instrument> instruments;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final body = FynonaTypography.body.copyWith(color: c.contentPrimary);
+    final caption = FynonaTypography.caption.copyWith(
+      color: c.contentSecondary,
+    );
+    return Column(
+      key: reconciliationKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(l.reconTitle),
+        if (items.isEmpty)
+          SectionBody(child: Text(l.reconNoReport, style: caption)),
+        for (final h in items)
+          MergeSemantics(
+            key: reconRowKey(h.accountId, h.commodity),
+            child: SectionBody(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  vertical: FynonaTokens.space4,
+                ),
+                child: _reconLines(context, l, c, h, body, caption),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _reconLines(
+    BuildContext context,
+    AppLocalizations l,
+    FynonaColors c,
+    Holding h,
+    TextStyle body,
+    TextStyle caption,
+  ) {
+    final name = holdingName(instruments[h.instrumentId], h.commodity);
+    final reported = h.reportedQuantity;
+    final difference = h.difference;
+    final reportedAt = h.reportedAt;
+    if (reported == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: body),
+          Text(
+            l.investmentsQuantity('${h.quantity} ${h.commodity}'),
+            style: caption,
+          ),
+          Text(l.reconNoReport, style: caption),
+        ],
+      );
+    }
+    final mismatch =
+        difference != null && difference.unscaledValue != BigInt.zero;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: body),
+        Text(l.reconRow('${h.quantity}', '$reported'), style: caption),
+        if (reportedAt != null)
+          Text(
+            l.reconReportedAt(formatDateTime(context, reportedAt)),
+            style: caption,
+          ),
+        if (!mismatch)
+          Text(l.reconMatch, style: caption)
+        else
+          Padding(
+            key: reconMismatchKey(h.accountId, h.commodity),
+            padding: const EdgeInsetsDirectional.only(top: FynonaTokens.space2),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.statusWarningContainer,
+                borderRadius: BorderRadius.circular(FynonaTokens.radiusTag),
+              ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(FynonaTokens.space4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.reconDifference('$difference ${h.commodity}'),
+                      style: body.copyWith(color: c.statusWarning),
+                    ),
+                    Text(
+                      l.reconMismatchHint,
+                      style: caption.copyWith(color: c.statusWarning),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
 }
 
 class _Holdings extends StatelessWidget {
-  const _Holdings({required this.items, required this.instruments});
+  const _Holdings({
+    required this.items,
+    required this.instruments,
+    required this.estimated,
+  });
 
   final List<Holding> items;
   final Map<String, Instrument> instruments;
+
+  /// The cost of a wallet's lots is estimated (DOM-74).
+  final bool estimated;
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +515,11 @@ class _Holdings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final h in items)
-          _HoldingTile(holding: h, instrument: instruments[h.instrumentId]),
+          _HoldingTile(
+            holding: h,
+            instrument: instruments[h.instrumentId],
+            estimated: estimated,
+          ),
       ],
     );
   }
@@ -364,10 +529,15 @@ class _Holdings extends StatelessWidget {
 /// value in the display currency, cost basis and unrealized result. An
 /// instrument opens to its lots, sales and prices.
 class _HoldingTile extends StatelessWidget {
-  const _HoldingTile({required this.holding, required this.instrument});
+  const _HoldingTile({
+    required this.holding,
+    required this.instrument,
+    required this.estimated,
+  });
 
   final Holding holding;
   final Instrument? instrument;
+  final bool estimated;
 
   @override
   Widget build(BuildContext context) {
@@ -390,7 +560,10 @@ class _HoldingTile extends StatelessWidget {
         ),
       if (display != null) l.investmentsValue(formatMoney(display)),
       if (h.costBasis.isNotEmpty)
-        l.investmentsCostBasis(h.costBasis.map(formatMoney).join(' · ')),
+        [
+          l.investmentsCostBasis(h.costBasis.map(formatMoney).join(' · ')),
+          if (estimated) l.investmentsEstimated,
+        ].join(' · '),
       if (pnl != null) l.investmentsPnl(formatMoney(pnl)),
     ];
     final subtitle = Column(
@@ -510,12 +683,16 @@ class _HoldingDetails extends ConsumerWidget {
             for (final lot in value.lots)
               row(
                 lotKey(lot.operationId),
-                l.investmentsLot(
-                  formatDateTime(context, lot.acquiredAt),
-                  lot.quantity.toString(),
-                  formatMoney(lot.unitCost),
-                  formatMoney(lot.cost),
-                ),
+                [
+                  l.investmentsLot(
+                    formatDateTime(context, lot.acquiredAt),
+                    lot.quantity.toString(),
+                    formatMoney(lot.unitCost),
+                    formatMoney(lot.cost),
+                  ),
+                  if (lot.estimatedCost) l.investmentsEstimated,
+                ].join(' · '),
+                note: lot.estimatedCost ? l.investmentsEstimatedHint : null,
               ),
             if (value.sales.isNotEmpty) SectionTitle(l.investmentsSales),
             for (final sale in value.sales)

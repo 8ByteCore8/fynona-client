@@ -30,20 +30,32 @@ String discoveredBankId(String id) => '$id-bank';
 /// make it `active` under the same id; the token `other` is `422
 /// connection.credentials_mismatch`. A sync run moves queued → running →
 /// succeeded (or failed with [syncError]) one step per read.
+///
+/// [investment] adds the investment connectors `ibkr_flex` and
+/// `onchain_btc`, `onchain_evm`, `onchain_tron` (capability `positions`):
+/// IBKR discovers a broker account, a wallet one wallet named by its masked
+/// address. The token `ip` is `503 connection.provider_unavailable` without
+/// `Retry-After` (as the server answers an IP restriction), `rate` the same
+/// with `Retry-After: 600` (IBKR's rate limit). [statusConnector] is the
+/// connector of the seeded connections.
 final class FakeConnectionsServer {
   FakeConnectionsServer({
     List<String> statuses = const [],
     this.connectionsMax = 2,
     this.syncError,
     this.reportProgress = false,
-  }) {
+    this.investment = false,
+    String statusConnector = 'fake',
+    FakeLedgerServer? ledger,
+  }) : ledger = ledger ?? FakeLedgerServer(count: 3) {
     for (final (i, s) in statuses.indexed) {
       final id = statuses.indexOf(s) == i ? connectionId(s) : 'conn-$s-$i';
-      _add(id, 'fake', s);
+      _add(id, statusConnector, s);
     }
   }
 
-  final ledger = FakeLedgerServer(count: 3);
+  final FakeLedgerServer ledger;
+  final bool investment;
   int connectionsMax;
   String? syncError;
 
@@ -76,6 +88,16 @@ final class FakeConnectionsServer {
     ('privat24_business', 'Приват24 для бізнесу', 'token'),
   ];
 
+  static const investmentConnectors = [
+    ('ibkr_flex', 'Interactive Brokers (Flex)', 'token_request_id'),
+    ('onchain_btc', 'Bitcoin', 'public_address'),
+    ('onchain_evm', 'Ethereum', 'public_address'),
+    ('onchain_tron', 'Tron', 'public_address'),
+  ];
+
+  /// The masked address a wallet connection discovers.
+  static const maskedWallet = 'bc1qw5…f3t4';
+
   void _add(String id, String connector, String status) {
     connections.add({
       'id': id,
@@ -90,6 +112,17 @@ final class FakeConnectionsServer {
         _discovered(discoveredBankId(id), 'Мерчант QR', 'acquiring', 'UAH'),
       ],
       'checkbox' => [_discovered(discoveredBankId(id), 'Каса', 'cash', 'UAH')],
+      'ibkr_flex' => [
+        _discovered(discoveredBankId(id), 'U1234567', 'broker_cash', 'USD'),
+      ],
+      'onchain_btc' || 'onchain_evm' || 'onchain_tron' => [
+        _discovered(
+          discoveredBankId(id),
+          'Bitcoin $maskedWallet',
+          'wallet',
+          'USD',
+        ),
+      ],
       _ => [
         _discovered(discoveredCardId(id), 'Картка', 'card', 'UAH'),
         _discovered(discoveredBankId(id), 'Рахунок USD', 'bank', 'USD'),
@@ -119,11 +152,23 @@ final class FakeConnectionsServer {
     },
   );
 
+  /// The IBKR answers of the tokens `ip` and `rate`; null for another.
+  ResponseBody? _providerDown(Object? token) => switch (token) {
+    'ip' => _problem(503, 'connection.provider_unavailable'),
+    'rate' => _problem(
+      503,
+      'connection.provider_unavailable',
+      retryAfter: '600',
+    ),
+    _ => null,
+  };
+
   ResponseBody _problem(
     int status,
     String code, {
     String? entitlement,
     String detail = 'Провайдер відхилив дані',
+    String? retryAfter,
   }) => ResponseBody.fromString(
     jsonEncode({
       'type': 'urn:fynona:problem:$code',
@@ -137,6 +182,7 @@ final class FakeConnectionsServer {
     status,
     headers: {
       Headers.contentTypeHeader: ['application/problem+json'],
+      'retry-after': ?(retryAfter == null ? null : [retryAfter]),
     },
   );
 
@@ -147,14 +193,23 @@ final class FakeConnectionsServer {
         ledger.requests.add(o);
         return _json(200, {
           'items': [
-            for (final (id, name, kind) in connectors)
+            for (final (id, name, kind) in [
+              ...connectors,
+              if (investment) ...investmentConnectors,
+            ])
               {
                 'id': id,
                 'version': '1.0.0',
                 'name': name,
                 'residencies': ['UA'],
                 'credential_kind': kind,
-                'capabilities': ['accounts', 'statements'],
+                'capabilities': [
+                  'accounts',
+                  if (investmentConnectors.any((c) => c.$1 == id))
+                    'positions'
+                  else
+                    'statements',
+                ],
                 'rate_limit': {'requests': 1, 'per_seconds': 60},
                 'min_interval_seconds': 300,
                 'business': false,
@@ -178,6 +233,7 @@ final class FakeConnectionsServer {
         if (credentials['token'] == 'bad') {
           return _problem(422, 'connection.credentials_invalid');
         }
+        if (_providerDown(credentials['token']) case final down?) return down;
         final id = 'conn-new-${connections.length}';
         _add(id, body['connector']! as String, 'active');
         connections.last.remove('last_sync_at');
@@ -248,6 +304,7 @@ final class FakeConnectionsServer {
         if (token == 'bad') {
           return _problem(422, 'connection.credentials_invalid');
         }
+        if (_providerDown(token) case final down?) return down;
         if (token == 'other') {
           return _problem(
             422,

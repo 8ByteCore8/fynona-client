@@ -1893,4 +1893,107 @@ class AppLocalizationsUk extends AppLocalizations {
   String overviewShare(int percent) {
     return '$percent %';
   }
+
+  @override
+  String get connectHintIbkr =>
+      'Fynona читає звіти Interactive Brokers через Flex Web Service: лише читання, без доступу до торгівлі. Налаштуйте його в Client Portal:';
+
+  @override
+  String get ibkrStepToken =>
+      'Performance & Reports → Flex Queries → Flex Web Service Configuration: увімкніть сервіс і створіть токен. Строк дії — від 6 годин до 1 року; коли він мине, підключення попросить новий токен. Обмеження за IP залиште порожнім: токен використовує сервер Fynona, а не ваш пристрій. Новий токен скасовує попередній.';
+
+  @override
+  String get ibkrStepQuery =>
+      'Flex Queries → Activity Flex Query → «+»: увімкніть розділи Account Information, Cash Report, Cash Transactions, Corporate Actions, Open Positions, Financial Instrument Information і Trades, у кожному — усі поля. Оберіть для Trades — Execution; для Cash Transactions і Corporate Actions — Detail; для Open Positions — Summary.';
+
+  @override
+  String get ibkrStepFormat =>
+      'Delivery Configuration: формат XML, період Last 365 Calendar Days, формат дати yyyyMMdd або yyyy-MM-dd. Збережіть запит.';
+
+  @override
+  String get ibkrStepPaste =>
+      'Скопіюйте Query ID зі списку запитів і вставте його та токен нижче. Вони зберігаються лише зашифрованими на сервері.';
+
+  @override
+  String get ibkrToken => 'Flex-токен';
+
+  @override
+  String get ibkrQueryId => 'Query ID';
+
+  @override
+  String get ibkrErrorToken =>
+      'IBKR не прийняв токен або Query ID: токен недійсний чи строк його дії минув. Створіть новий токен у Flex Web Service Configuration і перевірте Query ID.';
+
+  @override
+  String ibkrErrorRateLimit(int minutes) {
+    return 'IBKR обмежує кількість запитів цього токена (до 10 на хвилину). Спробуйте знову через $minutes хв.';
+  }
+
+  @override
+  String get ibkrErrorUnavailable =>
+      'IBKR не відповів або відхилив запит. Найчастіше токен обмежено IP-адресою: створіть новий токен без обмеження за IP. Також перевірте, що Query ID — це Activity Flex Query цього рахунку. Інакше спробуйте пізніше.';
+
+  @override
+  String get connectHintWallet =>
+      'Вставте публічну адресу гаманця: вона дає змогу лише читати баланс. Fynona читає монету мережі й популярні токени (USDT і USDC в Ethereum, USDT у Tron). У списках адреса показується скорочено.';
+
+  @override
+  String get walletNetwork => 'Мережа';
+
+  @override
+  String get networkBitcoin => 'Bitcoin';
+
+  @override
+  String get networkEthereum => 'Ethereum';
+
+  @override
+  String get networkTron => 'Tron';
+
+  @override
+  String walletAddressInvalid(String network) {
+    return 'Це не адреса мережі $network. Перевірте, що її скопійовано повністю.';
+  }
+
+  @override
+  String get investmentsConnect => 'Підключити IBKR або гаманець';
+
+  @override
+  String get investmentsConnectHint =>
+      'Щоб підключити IBKR або гаманець, оберіть інвестиційний профіль або створіть його.';
+
+  @override
+  String get reconTitle => 'Звірка з джерелом';
+
+  @override
+  String reconRow(String book, String reported) {
+    return 'Облік: $book · Джерело: $reported';
+  }
+
+  @override
+  String reconReportedAt(String date) {
+    return 'Дані джерела на $date';
+  }
+
+  @override
+  String reconDifference(String difference) {
+    return 'Різниця: $difference';
+  }
+
+  @override
+  String get reconMatch => 'Збігається';
+
+  @override
+  String get reconMismatchHint =>
+      'Кількість в обліку не збігається з даними джерела: частину операцій не завантажено або завантажено двічі. Синхронізуйте підключення; для IBKR перевірте, що Flex Query охоплює всі угоди, для гаманця — що ручні операції не дублюють синхронізовані.';
+
+  @override
+  String get reconNoReport =>
+      'Джерело ще не повідомило кількість: синхронізуйте підключення.';
+
+  @override
+  String get investmentsEstimated => 'оціночна';
+
+  @override
+  String get investmentsEstimatedHint =>
+      'Оціночна собівартість: приріст балансу гаманця за ціною на момент знімка, а не ціна купівлі.';
 }

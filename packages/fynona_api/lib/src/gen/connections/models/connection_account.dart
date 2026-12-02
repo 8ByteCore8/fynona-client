@@ -13,7 +13,7 @@ class ConnectionAccount {
     required this.externalId,
     required this.name,
 
-    /// `acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile's «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile's cash account «Каса», moved by the register's cash receipts (DOM-54).
+    /// `wallet` is a public address of an on-chain connector (INT-6), its `external_id` the masked address: only an investment profile takes it, assigned to a `wallet` money account; each sync reads the coin and token balances and books every change since the book's quantity as one adjustment valued at the snapshot's price (an increase opens a lot with `estimated_cost`, a decrease consumes lots FIFO), and the holdings' `reported_quantity` is the chain's balance. `broker_cash` is a broker account of a positions and trades connector (INT-5): only an investment profile takes it; its syncs book trades, conversions, dividends, withheld taxes, fees, interest, deposits, withdrawals and splits, and its `balance` and the holdings' `reported_quantity` come from the broker's statement. `acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile's «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile's cash account «Каса», moved by the register's cash receipts (DOM-54).
     required this.kind,
     required this.currency,
     this.iban,
@@ -81,7 +81,7 @@ class ConnectionAccount {
 
   final String name;
 
-  /// `acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile's «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile's cash account «Каса», moved by the register's cash receipts (DOM-54).
+  /// `wallet` is a public address of an on-chain connector (INT-6), its `external_id` the masked address: only an investment profile takes it, assigned to a `wallet` money account; each sync reads the coin and token balances and books every change since the book's quantity as one adjustment valued at the snapshot's price (an increase opens a lot with `estimated_cost`, a decrease consumes lots FIFO), and the holdings' `reported_quantity` is the chain's balance. `broker_cash` is a broker account of a positions and trades connector (INT-5): only an investment profile takes it; its syncs book trades, conversions, dividends, withheld taxes, fees, interest, deposits, withdrawals and splits, and its `balance` and the holdings' `reported_quantity` come from the broker's statement. `acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile's «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile's cash account «Каса», moved by the register's cash receipts (DOM-54).
   final ConnectionAccountKind kind;
 
   final String currency;

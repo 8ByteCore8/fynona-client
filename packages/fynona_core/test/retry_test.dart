@@ -118,6 +118,41 @@ void main() {
     });
 
     test(
+      'a Retry-After above maxRetryAfter ends the retries at once',
+      () async {
+        final adapter = FakeAdapter([
+          status(
+            503,
+            json: problemJson(503, 'connection.provider_unavailable'),
+            contentType: 'application/problem+json',
+            headers: {'Retry-After': '600'},
+          ),
+          status(200, json: metaWith()),
+        ]);
+        final t = fakeTransport(adapter);
+        await expectLater(
+          getFrom(t.transport),
+          throwsA(
+            isA<ApiProblemException>().having(
+              (e) => e.retryAfter,
+              'retryAfter',
+              const Duration(seconds: 600),
+            ),
+          ),
+        );
+        expect(adapter.requests, hasLength(1));
+        expect(t.sleeps, isEmpty);
+      },
+    );
+
+    test('maxRetryAfter itself is still waited out', () {
+      expect(const RetryPolicy().waitsTooLong('10'), isFalse);
+      expect(const RetryPolicy().waitsTooLong('11'), isTrue);
+      expect(const RetryPolicy().waitsTooLong('soon'), isFalse);
+      expect(const RetryPolicy().waitsTooLong(null), isFalse);
+    });
+
+    test(
       'a request without Idempotency-Key and not GET is not retried',
       () async {
         final adapter = FakeAdapter([status(503)]);

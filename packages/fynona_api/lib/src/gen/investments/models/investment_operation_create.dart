@@ -5,7 +5,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import 'investment_operation_type.dart';
 
-abstract final class _Scalar415 {
+abstract final class _Scalar417 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches11(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -22,7 +22,7 @@ abstract final class _Scalar415 {
   }
 }
 
-abstract final class _Scalar417 {
+abstract final class _Scalar419 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches12(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -68,12 +68,12 @@ class InvestmentOperationCreate {
       type: InvestmentOperationType.fromJson(json["type"]),
       occurredAt: DateTime.parse(json["occurred_at"] as String).toUtc(),
       quantity: json.containsKey("quantity")
-          ? _Scalar415.read(json["quantity"])
+          ? _Scalar417.read(json["quantity"])
           : null,
       amount: json.containsKey("amount")
           ? Money.fromJson(json["amount"] as Map<String, Object?>)
           : null,
-      fee: json.containsKey("fee") ? _Scalar417.read(json["fee"]) : null,
+      fee: json.containsKey("fee") ? _Scalar419.read(json["fee"]) : null,
       description: json.containsKey("description")
           ? json["description"] as String
           : null,
@@ -122,13 +122,13 @@ class InvestmentOperationCreate {
     if (this.quantity != null)
       "quantity": switch (this.quantity) {
         null => null,
-        final item => _Scalar415.write(item),
+        final item => _Scalar417.write(item),
       },
     if (this.amount != null) "amount": this.amount?.toJson(),
     if (this.fee != null)
       "fee": switch (this.fee) {
         null => null,
-        final item => _Scalar417.write(item),
+        final item => _Scalar419.write(item),
       },
     if (this.description != null) "description": this.description,
     if (this.note != null) "note": this.note,
