@@ -3069,5 +3069,71 @@
   "portfolioPercentSign": "%",
   "@portfolioPercentSign": {
     "description": "Targets editor: the unit after a weight field."
+  },
+  "moneyAccountProvisional": "Попередні угоди: {amount} — їх підтвердить наступна щоденна виписка, у різницю з банком вони не входять",
+  "@moneyAccountProvisional": {
+    "description": "Connected broker account: the part of the balance in one currency posted by provisional trades (IBKR trade confirmations), left out of the reconciliation difference.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "-173.50 USD"
+      }
+    }
+  },
+  "reconProvisional": "З них попередні: {quantity} — угоди за сьогодні, джерело ще їх не звітувало, тож у звірку вони не входять",
+  "@reconProvisional": {
+    "description": "Reconciliation row: the part of the book quantity held by provisional trades.",
+    "placeholders": {
+      "quantity": {
+        "type": "String",
+        "example": "2 ACME"
+      }
+    }
+  },
+  "investmentsProvisionalQuantity": "Попередня: {quantity} — угоди за сьогодні, їх підтвердить наступна щоденна виписка",
+  "@investmentsProvisionalQuantity": {
+    "description": "Holding: the part of the quantity held by provisional trades.",
+    "placeholders": {
+      "quantity": {
+        "type": "String",
+        "example": "2 ACME"
+      }
+    }
+  },
+  "investmentsProvisional": "попередня",
+  "@investmentsProvisional": {
+    "description": "Marks a provisional trade or lot (IBKR trade confirmation not yet in the daily statement)."
+  },
+  "investmentsProvisionalHint": "Попередня угода: IBKR підтвердив виконання, але щоденна виписка її ще не містить. Наступна виписка підтвердить угоду, виправить її суми або скасує.",
+  "@investmentsProvisionalHint": {
+    "description": "What a provisional trade is."
+  },
+  "ibkrStepConfirms": "Необов'язково, для угод за сьогодні: Flex Queries → Trade Confirmation Flex Query → «+»: увімкніть розділ Trade Confirmations з полями Account ID, Trade ID, Execution ID, Symbol, Asset Category, Currency, Buy/Sell, Quantity, Price, Commission, Date/Time і Trade Date (або всі поля); формат XML, період Today. Збережіть запит і вставте його Query ID у поле «Query ID підтверджень угод». Тоді угоди з'являтимуться за кілька хвилин як попередні, а щоденна виписка їх підтвердить.",
+  "@ibkrStepConfirms": {
+    "description": "IBKR setup: the optional Trade Confirmation Flex Query."
+  },
+  "ibkrConfirmQueryId": "Query ID підтверджень угод",
+  "@ibkrConfirmQueryId": {
+    "description": "Field: the Query ID of the IBKR Trade Confirmation Flex Query."
+  },
+  "ibkrConfirmQueryIdOptional": "Query ID підтверджень угод (необов'язково)",
+  "@ibkrConfirmQueryIdOptional": {
+    "description": "Field: the optional Query ID of the IBKR Trade Confirmation Flex Query."
+  },
+  "ibkrConfirmQueryIdKeep": "Порожнє поле залишає збережений Query ID підтверджень без змін.",
+  "@ibkrConfirmQueryIdKeep": {
+    "description": "Re-auth: leaving the confirmations Query ID empty keeps the stored one."
+  },
+  "ibkrConfirmQueryIdDigits": "Query ID складається лише з цифр.",
+  "@ibkrConfirmQueryIdDigits": {
+    "description": "Validation: the confirmations Query ID is not digits."
+  },
+  "ibkrConfirmsHint": "Додайте Trade Confirmation Flex Query, щоб угоди за сьогодні з'являлися одразу як попередні. IBKR перевіряє запити разом із токеном, тож введіть токен і Query ID звіту ще раз:",
+  "@ibkrConfirmsHint": {
+    "description": "Hint of the form that adds a Trade Confirmation Query ID to an IBKR connection."
+  },
+  "connectionAddConfirms": "Додати для угод за сьогодні",
+  "@connectionAddConfirms": {
+    "description": "Action on an IBKR connection: add the Trade Confirmation Query ID."
   }
 }

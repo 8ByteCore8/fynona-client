@@ -5,41 +5,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar745 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches45(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches45(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar748 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches47(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches47(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar750 {
+abstract final class _Scalar754 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches49(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -50,6 +16,40 @@ abstract final class _Scalar750 {
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
     if (!_matches49(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar757 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches51(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches51(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar759 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches53(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches53(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -94,12 +94,12 @@ class RebalanceTarget {
         commodity: json.containsKey("commodity")
             ? json["commodity"] as String
             : null,
-        weight: _Scalar745.read(json["weight"]),
+        weight: _Scalar754.read(json["weight"]),
         reachable: json["reachable"] as bool,
         value: Money.fromJson(json["value"] as Map<String, Object?>),
-        currentWeight: _Scalar748.read(json["current_weight"]),
+        currentWeight: _Scalar757.read(json["current_weight"]),
         valueAfter: Money.fromJson(json["value_after"] as Map<String, Object?>),
-        weightAfter: _Scalar750.read(json["weight_after"]),
+        weightAfter: _Scalar759.read(json["weight_after"]),
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -151,22 +151,22 @@ class RebalanceTarget {
     if (this.class2 != null) "class": this.class2?.toJson(),
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
     if (this.commodity != null) "commodity": this.commodity,
-    "weight": _Scalar745.write(this.weight),
+    "weight": _Scalar754.write(this.weight),
     "reachable": this.reachable,
     "value": this.value.toJson(),
-    "current_weight": _Scalar748.write(this.currentWeight),
+    "current_weight": _Scalar757.write(this.currentWeight),
     "value_after": this.valueAfter.toJson(),
-    "weight_after": _Scalar750.write(this.weightAfter),
+    "weight_after": _Scalar759.write(this.weightAfter),
   };
 }
 
-bool _matches45(Object? value) => (_matches46(value));
-bool _matches46(Object? value) => (_matches1(value));
+bool _matches49(Object? value) => (_matches50(value));
+bool _matches50(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches47(Object? value) => (_matches48(value));
-bool _matches48(Object? value) => (_matches1(value));
-bool _matches49(Object? value) => (_matches50(value));
-bool _matches50(Object? value) => (_matches1(value));
+bool _matches51(Object? value) => (_matches52(value));
+bool _matches52(Object? value) => (_matches1(value));
+bool _matches53(Object? value) => (_matches54(value));
+bool _matches54(Object? value) => (_matches1(value));

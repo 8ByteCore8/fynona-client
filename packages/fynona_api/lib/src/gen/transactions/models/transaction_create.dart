@@ -5,9 +5,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/mcc.dart';
 import 'transaction_create_kind.dart';
 
-abstract final class _Scalar595 {
+abstract final class _Scalar604 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches29(value) || value == null) {
+    if (!_matches33(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -15,7 +15,7 @@ abstract final class _Scalar595 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches29(wire)) {
+    if (!_matches33(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -52,7 +52,7 @@ class TransactionCreate {
     return TransactionCreate(
       accountId: json["account_id"] as String,
       kind: TransactionCreateKind.fromJson(json["kind"]),
-      amount: _Scalar595.read(json["amount"]),
+      amount: _Scalar604.read(json["amount"]),
       occurredAt: DateTime.parse(json["occurred_at"] as String).toUtc(),
       categoryId: json.containsKey("category_id")
           ? json["category_id"] as String
@@ -112,7 +112,7 @@ class TransactionCreate {
   Map<String, Object?> toJson() => {
     "account_id": this.accountId,
     "kind": this.kind.toJson(),
-    "amount": _Scalar595.write(this.amount),
+    "amount": _Scalar604.write(this.amount),
     "occurred_at": this.occurredAt.toUtc().toIso8601String(),
     if (this.categoryId != null) "category_id": this.categoryId,
     if (this.description != null) "description": this.description,
@@ -123,8 +123,8 @@ class TransactionCreate {
   };
 }
 
-bool _matches29(Object? value) => (_matches30(value));
-bool _matches30(Object? value) => (_matches1(value));
+bool _matches33(Object? value) => (_matches34(value));
+bool _matches34(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

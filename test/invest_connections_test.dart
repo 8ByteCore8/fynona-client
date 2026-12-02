@@ -17,7 +17,14 @@ import 'support/auth_fakes.dart';
 import 'support/connections_fakes.dart';
 import 'support/harness.dart';
 import 'support/investment_fakes.dart'
-    show FakeInvestmentServer, investId, walletId, brokerId;
+    show
+        FakeInvestmentServer,
+        investId,
+        walletId,
+        brokerId,
+        buyId,
+        sellId,
+        provisionalBuyId;
 
 late FakeConnectionsServer server;
 late FakeInvestmentServer ledger;
@@ -402,6 +409,206 @@ void main() {
       await tapKey(tester, holdingKey(walletId, 'BTC'));
       expect(textsUnder(tester, lotKey('iop-wallet')), contains('оценочная'));
     });
+  });
+
+  group('IBKR trade confirmations', () {
+    Future<void> enterConfirm(WidgetTester tester, String id) =>
+        tester.enterText(find.byKey(connectConfirmQueryIdFieldKey), id);
+
+    testWidgets('the instruction tells how to make the confirmations query', (
+      tester,
+    ) async {
+      await pumpAt(tester, connectionsPath, profile: investId);
+      await openConnect(tester, 'ibkr_flex');
+      final text = dialogText(tester);
+      for (final part in [
+        'Trade Confirmation Flex Query',
+        'Trade Confirmations',
+        'Execution ID',
+        'Commission',
+        'Trade Date',
+        'формат XML, період Today',
+        'Query ID підтверджень угод',
+      ]) {
+        expect(text, contains(part));
+      }
+      expect(
+        find.text("Query ID підтверджень угод (необов'язково)"),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an empty confirmations Query ID is not sent', (tester) async {
+      await pumpAt(tester, connectionsPath, profile: investId);
+      await openConnect(tester, 'ibkr_flex');
+      await enterConfirm(tester, '   ');
+      await fillIbkr(tester, flexToken);
+      expect(bodyOfLast(server.to('POST', '/v1/connections')), {
+        'connector': 'ibkr_flex',
+        'credentials': {'token': flexToken, 'request_id': queryId},
+      });
+    });
+
+    testWidgets('a trimmed confirmations Query ID is sent with the others', (
+      tester,
+    ) async {
+      await pumpAt(tester, connectionsPath, profile: investId);
+      await openConnect(tester, 'ibkr_flex');
+      await enterConfirm(tester, ' 654321 ');
+      await fillIbkr(tester, flexToken);
+      expect(bodyOfLast(server.to('POST', '/v1/connections')), {
+        'connector': 'ibkr_flex',
+        'credentials': {
+          'token': flexToken,
+          'request_id': queryId,
+          'confirm_query_id': '654321',
+        },
+      });
+    });
+
+    testWidgets('a confirmations Query ID that is not digits is refused '
+        'locally', (tester) async {
+      await pumpAt(tester, connectionsPath, profile: investId);
+      await openConnect(tester, 'ibkr_flex');
+      await enterConfirm(tester, '65a321');
+      await fillIbkr(tester, flexToken);
+      expect(find.text('Query ID складається лише з цифр.'), findsOneWidget);
+      expect(server.to('POST', '/v1/connections'), isEmpty);
+    });
+
+    testWidgets('re-auth without the field keeps the stored id, an entered '
+        'one replaces it', (tester) async {
+      useServer(statuses: ['needs_reauth']);
+      final id = connectionId('needs_reauth');
+      await pumpAt(tester, connectionPath(id), profile: investId);
+      await tapKey(tester, connectionReauthKey);
+      expect(
+        dialogText(tester),
+        contains('Порожнє поле залишає збережений Query ID підтверджень'),
+      );
+      await fillIbkr(tester, 'bad');
+      final path = '/v1/connections/$id/credentials';
+      final first = bodyOfLast(server.to('PUT', path))['credentials']! as Map;
+      expect(first.containsKey('confirm_query_id'), isFalse);
+      await enterConfirm(tester, '777');
+      await fillIbkr(tester, flexToken);
+      expect(bodyOfLast(server.to('PUT', path)), {
+        'credentials': {
+          'token': flexToken,
+          'request_id': queryId,
+          'confirm_query_id': '777',
+        },
+      });
+    });
+
+    testWidgets('an IBKR connection offers «Додати для угод за сьогодні»', (
+      tester,
+    ) async {
+      useServer(statuses: ['active']);
+      final id = connectionId('active');
+      await pumpAt(tester, connectionPath(id), profile: investId);
+      expect(find.text('Додати для угод за сьогодні'), findsOneWidget);
+      await tapKey(tester, connectionConfirmsKey);
+      expect(dialogText(tester), contains('Trade Confirmation Flex Query'));
+      expect(find.text('Query ID підтверджень угод'), findsOneWidget);
+      // Here the confirmations Query ID is what the form is for.
+      await fillIbkr(tester, flexToken);
+      expect(server.to('PUT', '/v1/connections/$id/credentials'), isEmpty);
+      expect(find.text('Заповніть поле'), findsWidgets);
+      await enterConfirm(tester, '654321');
+      await fillIbkr(tester, flexToken);
+      expect(bodyOfLast(server.to('PUT', '/v1/connections/$id/credentials')), {
+        'credentials': {
+          'token': flexToken,
+          'request_id': queryId,
+          'confirm_query_id': '654321',
+        },
+      });
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('another connector offers no confirmations', (tester) async {
+      server = FakeConnectionsServer(
+        investment: true,
+        ledger: ledger,
+        statuses: ['active'],
+      );
+      await pumpAt(tester, connectionPath(connectionId('active')));
+      expect(find.byKey(connectionSyncKey), findsOneWidget);
+      expect(find.byKey(connectionConfirmsKey), findsNothing);
+    });
+  });
+
+  group('provisional trades', () {
+    setUp(() => ledger.provisional = true);
+
+    testWidgets('the holding shows its provisional part', (tester) async {
+      await pumpAt(tester, custodyAccountPath(brokerId));
+      expect(
+        tester
+            .widget<Text>(find.byKey(provisionalQuantityKey(brokerId, 'ACME')))
+            .data,
+        'Попередня: 2 ACME — угоди за сьогодні, їх підтвердить наступна '
+        'щоденна виписка',
+      );
+      expect(
+        find.byKey(provisionalQuantityKey(brokerId, 'BOND')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the lot and the sale are marked попередня with why', (
+      tester,
+    ) async {
+      ledger.oversold = false;
+      await pumpAt(tester, custodyAccountPath(brokerId));
+      await tapKey(tester, holdingKey(brokerId, 'ACME'));
+      final lot = textsUnder(tester, lotKey(provisionalBuyId));
+      expect(lot, contains('· попередня'));
+      expect(lot, contains('Наступна виписка підтвердить угоду'));
+      expect(textsUnder(tester, lotKey(buyId)), isNot(contains('попередня')));
+      final sale = textsUnder(tester, saleKey(sellId));
+      expect(sale, contains('· попередня'));
+      expect(sale, contains('IBKR підтвердив виконання'));
+    });
+
+    testWidgets('the reconciliation shows no difference for them', (
+      tester,
+    ) async {
+      ledger.accounts.firstWhere((a) => a['id'] == brokerId)['source'] =
+          'connection';
+      ledger.reports['$brokerId/ACME'] = ('8', '2026-11-27T22:00:00Z', '0');
+      await pumpAt(tester, custodyAccountPath(brokerId));
+      final row = reconRowKey(brokerId, 'ACME');
+      await tester.scrollUntilVisible(find.byKey(row), 100);
+      final text = textsUnder(tester, row);
+      expect(text, contains('Облік: 10 · Джерело: 8'));
+      expect(text, contains('З них попередні: 2 ACME'));
+      expect(text, contains('Збігається'));
+      expect(find.byKey(reconMismatchKey(brokerId, 'ACME')), findsNothing);
+    });
+
+    for (final (lang, mark) in [
+      ('ru', 'предварительная'),
+      ('en', 'provisional'),
+    ]) {
+      testWidgets('$lang: $mark, labelled', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pumpAt(
+          tester,
+          custodyAccountPath(brokerId),
+          locales: [Locale(lang)],
+        );
+        await tapKey(tester, holdingKey(brokerId, 'ACME'));
+        expect(textsUnder(tester, lotKey(provisionalBuyId)), contains(mark));
+        expect(
+          tester.getSemantics(find.byKey(lotKey(provisionalBuyId))).label,
+          contains(mark),
+        );
+        expect(unlabelledInteractiveNodes(tester), isEmpty);
+        semantics.dispose();
+      });
+    }
   });
 
   group('wide windows and labels (CLI-13)', () {

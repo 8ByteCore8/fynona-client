@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'unpriced_holding_reason.dart';
 
-abstract final class _Scalar719 {
+abstract final class _Scalar728 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches40(value) || value == null) {
+    if (!_matches44(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,7 +14,7 @@ abstract final class _Scalar719 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches40(wire)) {
+    if (!_matches44(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -42,7 +42,7 @@ class UnpricedHolding {
             ? json["instrument_id"] as String
             : null,
         commodity: json["commodity"] as String,
-        quantity: _Scalar719.read(json["quantity"]),
+        quantity: _Scalar728.read(json["quantity"]),
         reason: UnpricedHoldingReason.fromJson(json["reason"]),
         additionalProperties: {
           for (final entry in json.entries)
@@ -75,12 +75,12 @@ class UnpricedHolding {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
     "commodity": this.commodity,
-    "quantity": _Scalar719.write(this.quantity),
+    "quantity": _Scalar728.write(this.quantity),
     "reason": this.reason.toJson(),
   };
 }
 
-bool _matches40(Object? value) => (_matches1(value));
+bool _matches44(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

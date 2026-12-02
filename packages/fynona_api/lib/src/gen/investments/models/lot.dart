@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar436 {
+abstract final class _Scalar443 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches15(value) || value == null) {
+    if (!_matches17(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,7 +14,7 @@ abstract final class _Scalar436 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches15(wire)) {
+    if (!_matches17(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -46,6 +46,9 @@ class Lot {
 
     /// The lot was opened by a wallet balance increase of an on-chain connector (INT-6): its cost is the increase valued at the snapshot's price, not a price paid.
     required this.estimatedCost,
+
+    /// The lot was opened by a provisional trade (see InvestmentOperation `provisional`); false when absent.
+    this.provisional,
     this.additionalProperties = const {},
   });
 
@@ -56,10 +59,13 @@ class Lot {
     operationId: json["operation_id"] as String,
     source: json["source"] as String,
     acquiredAt: DateTime.parse(json["acquired_at"] as String).toUtc(),
-    quantity: _Scalar436.read(json["quantity"]),
+    quantity: _Scalar443.read(json["quantity"]),
     unitCost: Money.fromJson(json["unit_cost"] as Map<String, Object?>),
     cost: Money.fromJson(json["cost"] as Map<String, Object?>),
     estimatedCost: json["estimated_cost"] as bool,
+    provisional: json.containsKey("provisional")
+        ? json["provisional"] as bool
+        : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -92,6 +98,9 @@ class Lot {
   /// The lot was opened by a wallet balance increase of an on-chain connector (INT-6): its cost is the increase valued at the snapshot's price, not a price paid.
   final bool estimatedCost;
 
+  /// The lot was opened by a provisional trade (see InvestmentOperation `provisional`); false when absent.
+  final bool? provisional;
+
   static const _knownKeys = <String>{
     "account_id",
     "instrument_id",
@@ -103,6 +112,7 @@ class Lot {
     "unit_cost",
     "cost",
     "estimated_cost",
+    "provisional",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -116,14 +126,15 @@ class Lot {
     "operation_id": this.operationId,
     "source": this.source,
     "acquired_at": this.acquiredAt.toUtc().toIso8601String(),
-    "quantity": _Scalar436.write(this.quantity),
+    "quantity": _Scalar443.write(this.quantity),
     "unit_cost": this.unitCost.toJson(),
     "cost": this.cost.toJson(),
     "estimated_cost": this.estimatedCost,
+    if (this.provisional != null) "provisional": this.provisional,
   };
 }
 
-bool _matches15(Object? value) => (_matches1(value));
+bool _matches17(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

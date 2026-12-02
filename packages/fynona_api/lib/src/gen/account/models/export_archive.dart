@@ -19,6 +19,9 @@ import 'export_archive_format.dart';
 /// `card_payments`, each with its attached `operation_id` or `null`).
 /// From `format_version` 5 each of `accounts` has `commodities`, its
 /// commodity set with the primary `currency` first.
+/// From `format_version` 9 each of `investment_operations` has
+/// `execution_id` (the broker's execution of a synced trade, or `null`)
+/// and `provisional` (see InvestmentOperation `provisional`).
 /// Amounts are Money objects with decimal strings; an absent value is
 /// `null`.
 class ExportArchive {

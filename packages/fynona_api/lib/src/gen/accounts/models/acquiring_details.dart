@@ -2,9 +2,9 @@
 
 import 'package:fynona_core/fynona_core.dart' as mapped1;
 
-abstract final class _Scalar559 {
+abstract final class _Scalar568 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches25(value) || value == null) {
+    if (!_matches29(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -12,16 +12,16 @@ abstract final class _Scalar559 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches25(wire)) {
+    if (!_matches29(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
   }
 }
 
-abstract final class _Scalar560 {
+abstract final class _Scalar569 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches26(value) || value == null) {
+    if (!_matches30(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -29,16 +29,16 @@ abstract final class _Scalar560 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches26(wire)) {
+    if (!_matches30(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
   }
 }
 
-abstract final class _Scalar561 {
+abstract final class _Scalar570 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches27(value) || value == null) {
+    if (!_matches31(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -46,7 +46,7 @@ abstract final class _Scalar561 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches27(wire)) {
+    if (!_matches31(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -82,9 +82,9 @@ class AcquiringDetails {
 
   factory AcquiringDetails.fromJson(Map<String, Object?> json) =>
       AcquiringDetails(
-        gross: _Scalar559.read(json["gross"]),
-        fee: _Scalar560.read(json["fee"]),
-        net: _Scalar561.read(json["net"]),
+        gross: _Scalar568.read(json["gross"]),
+        fee: _Scalar569.read(json["fee"]),
+        net: _Scalar570.read(json["net"]),
         rrn: json["rrn"] as String,
         approvalCode: json["approval_code"] as String,
         shortQrId: json["short_qr_id"] as String,
@@ -139,9 +139,9 @@ class AcquiringDetails {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "gross": _Scalar559.write(this.gross),
-    "fee": _Scalar560.write(this.fee),
-    "net": _Scalar561.write(this.net),
+    "gross": _Scalar568.write(this.gross),
+    "fee": _Scalar569.write(this.fee),
+    "net": _Scalar570.write(this.net),
     "rrn": this.rrn,
     "approval_code": this.approvalCode,
     "short_qr_id": this.shortQrId,
@@ -152,10 +152,10 @@ class AcquiringDetails {
   };
 }
 
-bool _matches25(Object? value) => (_matches1(value));
+bool _matches29(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches26(Object? value) => (_matches1(value));
-bool _matches27(Object? value) => (_matches1(value));
+bool _matches30(Object? value) => (_matches1(value));
+bool _matches31(Object? value) => (_matches1(value));

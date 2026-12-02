@@ -36,6 +36,23 @@ abstract final class _Scalar241 {
   }
 }
 
+abstract final class _Scalar243 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches7(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches7(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
 /// The balance of one commodity on an account, derived from its postings (DOM-12).
 class AccountBalance {
   const AccountBalance({
@@ -49,6 +66,9 @@ class AccountBalance {
 
     /// When `reported` was read.
     this.reportedAt,
+
+    /// The part of `amount` posted by provisional trades (trade confirmations the provider's statement does not cover yet); absent when none. `reported` reconciles with `amount` minus `provisional`.
+    this.provisional,
     this.additionalProperties = const {},
   });
 
@@ -60,6 +80,9 @@ class AccountBalance {
         : null,
     reportedAt: json.containsKey("reported_at")
         ? DateTime.parse(json["reported_at"] as String).toUtc()
+        : null,
+    provisional: json.containsKey("provisional")
+        ? _Scalar243.read(json["provisional"])
         : null,
     additionalProperties: {
       for (final entry in json.entries)
@@ -78,11 +101,15 @@ class AccountBalance {
   /// When `reported` was read.
   final DateTime? reportedAt;
 
+  /// The part of `amount` posted by provisional trades (trade confirmations the provider's statement does not cover yet); absent when none. `reported` reconciles with `amount` minus `provisional`.
+  final mapped1.WireDecimal? provisional;
+
   static const _knownKeys = <String>{
     "commodity",
     "amount",
     "reported",
     "reported_at",
+    "provisional",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -99,6 +126,11 @@ class AccountBalance {
       },
     if (this.reportedAt != null)
       "reported_at": this.reportedAt?.toUtc().toIso8601String(),
+    if (this.provisional != null)
+      "provisional": switch (this.provisional) {
+        null => null,
+        final item => _Scalar243.write(item),
+      },
   };
 }
 
@@ -110,3 +142,5 @@ bool _matches1(Object? value) =>
     ((value is String));
 bool _matches5(Object? value) => (_matches6(value));
 bool _matches6(Object? value) => (_matches1(value));
+bool _matches7(Object? value) => (_matches8(value));
+bool _matches8(Object? value) => (_matches1(value));

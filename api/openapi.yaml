@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.23.0
+  version: 1.24.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -2422,7 +2422,8 @@ paths:
         and change nothing. Accepted ones are stored
         encrypted and never returned; the connection keeps its id, accounts
         and history, becomes `active` and a sync is queued. A connector with
-        webhooks gets a new webhook URL registered with them.
+        webhooks gets a new webhook URL registered with them. An omitted
+        `confirm_query_id` keeps the stored one; an empty one removes it.
       security:
         - bearerAuth: []
       parameters:
@@ -4219,6 +4220,9 @@ components:
         `card_payments`, each with its attached `operation_id` or `null`).
         From `format_version` 5 each of `accounts` has `commodities`, its
         commodity set with the primary `currency` first.
+        From `format_version` 9 each of `investment_operations` has
+        `execution_id` (the broker's execution of a synced trade, or `null`)
+        and `provisional` (see InvestmentOperation `provisional`).
         Amounts are Money objects with decimal strings; an absent value is
         `null`.
       properties:
@@ -4438,6 +4442,9 @@ components:
           allOf: [{$ref: '#/components/schemas/Decimal'}]
           description: For a connected account, the balance its provider last reported in this commodity, for reconciliation; absent when it reported none.
         reported_at: {type: string, format: date-time, description: When `reported` was read.}
+        provisional:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The part of `amount` posted by provisional trades (trade confirmations the provider's statement does not cover yet); absent when none. `reported` reconciles with `amount` minus `provisional`.
     AccountExchangeCreate:
       type: object
       additionalProperties: false
@@ -4479,6 +4486,7 @@ components:
             requests: {type: integer, minimum: 0}
             per_seconds: {type: integer, minimum: 0}
         min_interval_seconds: {type: integer, minimum: 0, description: The shortest interval between two scheduled syncs the provider tolerates.}
+        fresh_interval_seconds: {type: integer, minimum: 1, description: 'The interval of the short runs between two full syncs that read only the day''s executions, for a connection whose credentials name a confirmations query (`ibkr_flex` with `confirm_query_id`); the plan''s sync interval still applies. Absent for a connector without them.'}
         business: {type: boolean, description: 'An acquiring or POS connector; connecting it needs `connectors.business` (MON-1).'}
     ConnectorList:
       type: object
@@ -4525,6 +4533,11 @@ components:
       properties:
         token: {type: string, minLength: 1, maxLength: 4096}
         request_id: {type: string, minLength: 1, maxLength: 256}
+        confirm_query_id:
+          type: string
+          maxLength: 256
+          pattern: '^[0-9]*$'
+          description: 'Optional, `ibkr_flex` only: the id of a Trade Confirmation Flex Query of the same token. The connection then reads the day''s executions every `fresh_interval_seconds` and books them at once as `provisional` trades, which the next Activity statement confirms, replaces or reverses. Checked with the provider when given (`422` `connection.credentials_invalid` when refused). On `PUT .../credentials` an omitted value keeps the stored id and an empty string removes it; on create an empty string is none.'
         address: {type: string, minLength: 1, maxLength: 256, description: 'A public address (`public_address` connectors); validated for the connector''s network, else `422`. Only masked (first 6 and last 4 characters) in responses, logs and audit.'}
         network:
           type: string
@@ -4643,6 +4656,9 @@ components:
             posted: {type: integer, minimum: 0, description: New operations booked.}
             duplicates: {type: integer, minimum: 0, description: Operations already booked (INT-5).}
             holds: {type: integer, minimum: 0, description: Card holds left until their final item.}
+            confirmed: {type: integer, minimum: 0, description: 'Provisional trades the statements confirmed as booked; absent when none.'}
+            replaced: {type: integer, minimum: 0, description: 'Provisional trades the statements replaced with their own figures (also in `posted`); absent when none.'}
+            reversed: {type: integer, minimum: 0, description: 'Provisional trades reversed because the statement of their day lacks the execution; absent when none.'}
         error_code: {type: string, description: 'Why a failed run failed, e.g. `connection.needs_reauth`.'}
         created_at: {type: string, format: date-time}
         started_at: {type: string, format: date-time}
@@ -4732,6 +4748,7 @@ components:
         note: {type: string, maxLength: 1000}
         source: {type: string, description: '`manual` or the connector.'}
         estimated_cost: {type: boolean, description: 'A wallet balance change of an on-chain connector (INT-6): `amount` is the change valued at the snapshot''s price, not a price paid.'}
+        provisional: {type: boolean, description: 'A broker''s confirmed execution (IBKR Trade Confirmation) that its Activity statement has not confirmed yet: the statement may still replace its figures or reverse it. Absent when final.'}
     InvestmentOperationList:
       type: object
       required: [items]
@@ -4779,6 +4796,7 @@ components:
         unit_cost: {$ref: '#/components/schemas/Money'}
         cost: {$ref: '#/components/schemas/Money'}
         estimated_cost: {type: boolean, description: 'The lot was opened by a wallet balance increase of an on-chain connector (INT-6): its cost is the increase valued at the snapshot''s price, not a price paid.'}
+        provisional: {type: boolean, description: 'The lot was opened by a provisional trade (see InvestmentOperation `provisional`); false when absent.'}
     LotMatch:
       type: object
       required: [lot_operation_id, acquired_at, quantity, cost, proceeds]
@@ -4850,7 +4868,10 @@ components:
           description: When the source reported the quantity; null while none does.
         difference:
           anyOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]
-          description: reported_quantity − quantity; null without a reported quantity.
+          description: 'reported_quantity − the book quantity as of `reported_at`, which is `quantity` less `provisional_quantity` (provisional trades all postdate the statement that reported it); null without a reported quantity.'
+        provisional_quantity:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: 'The part of `quantity` that provisional trades (InvestmentOperation `provisional`) hold, signed; absent when none does.'
         price:
           anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
           description: The latest price of one unit on or before the valuation date; null while unpriced.

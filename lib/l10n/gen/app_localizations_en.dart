@@ -2165,4 +2165,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get portfolioPercentSign => '%';
+
+  @override
+  String moneyAccountProvisional(String amount) {
+    return 'Provisional trades: $amount — the next daily statement confirms them; they are not in the difference to the bank';
+  }
+
+  @override
+  String reconProvisional(String quantity) {
+    return 'Of which provisional: $quantity — today\'s trades the source has not reported yet, so they are left out of the reconciliation';
+  }
+
+  @override
+  String investmentsProvisionalQuantity(String quantity) {
+    return 'Provisional: $quantity — today\'s trades, confirmed by the next daily statement';
+  }
+
+  @override
+  String get investmentsProvisional => 'provisional';
+
+  @override
+  String get investmentsProvisionalHint =>
+      'Provisional trade: IBKR confirmed the execution, but the daily statement does not have it yet. The next statement confirms it, corrects its figures or reverses it.';
+
+  @override
+  String get ibkrStepConfirms =>
+      'Optional, for same-day trades: Flex Queries → Trade Confirmation Flex Query → «+»: turn on the section Trade Confirmations with the fields Account ID, Trade ID, Execution ID, Symbol, Asset Category, Currency, Buy/Sell, Quantity, Price, Commission, Date/Time and Trade Date (or all fields); format XML, period Today. Save the query and paste its Query ID into «Trade confirmations Query ID». Trades then appear within minutes as provisional, and the daily statement confirms them.';
+
+  @override
+  String get ibkrConfirmQueryId => 'Trade confirmations Query ID';
+
+  @override
+  String get ibkrConfirmQueryIdOptional =>
+      'Trade confirmations Query ID (optional)';
+
+  @override
+  String get ibkrConfirmQueryIdKeep =>
+      'An empty field keeps the stored confirmations Query ID.';
+
+  @override
+  String get ibkrConfirmQueryIdDigits => 'A Query ID has digits only.';
+
+  @override
+  String get ibkrConfirmsHint =>
+      'Add a Trade Confirmation Flex Query so today\'s trades appear at once as provisional. IBKR checks the queries with the token, so enter the token and the statement\'s Query ID again:';
+
+  @override
+  String get connectionAddConfirms => 'Add for same-day trades';
 }

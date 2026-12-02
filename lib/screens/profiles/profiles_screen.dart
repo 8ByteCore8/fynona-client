@@ -46,6 +46,11 @@ ValueKey<String> balanceLineKey(String id, String commodity) =>
 ValueKey<String> reportedKey(String id, String commodity) =>
     ValueKey('money-account-reported-$id-$commodity');
 
+/// The part of a connected account's balance in one commodity that
+/// provisional trades posted (IBKR trade confirmations).
+ValueKey<String> provisionalBalanceKey(String id, String commodity) =>
+    ValueKey('money-account-provisional-$id-$commodity');
+
 /// Ще → Профілі (CLI-12): every profile, archived ones marked, and creation.
 /// On compact windows a profile opens on its own screen; wider windows show
 /// the list and the chosen profile side by side (CLI-13).
@@ -675,16 +680,23 @@ class _Balance extends ConsumerWidget {
       color: context.fynonaColors.contentPrimary,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final connected = account.source == AccountSource.connection;
     final reported = {
-      if (account.source == AccountSource.connection)
+      if (connected)
         for (final b in account.balances)
           if (b.reported case final r?)
             b.commodity: l.moneyAccountReported(
               '$r ${b.commodity}',
-              '${balanceDifference(b.amount, r)} ${b.commodity}',
+              '${balanceDifference(b.amount, r, b.provisional)} ${b.commodity}',
             ),
     };
-    if (balances.length <= 1 && reported.isEmpty) {
+    final provisional = {
+      if (connected)
+        for (final b in account.balances)
+          if (b.provisional case final p?)
+            b.commodity: l.moneyAccountProvisional('$p ${b.commodity}'),
+    };
+    if (balances.length <= 1 && reported.isEmpty && provisional.isEmpty) {
       final text = balances.map(formatMoney).join('\n');
       return Semantics(
         label: l.moneyAccountBalanceLabel(text),
@@ -710,6 +722,14 @@ class _Balance extends ConsumerWidget {
             Text(
               text,
               key: reportedKey(id, money.currency),
+              style: FynonaTypography.body.copyWith(
+                color: context.fynonaColors.contentSecondary,
+              ),
+            ),
+          if (provisional[money.currency] case final text?)
+            Text(
+              text,
+              key: provisionalBalanceKey(id, money.currency),
               style: FynonaTypography.body.copyWith(
                 color: context.fynonaColors.contentSecondary,
               ),

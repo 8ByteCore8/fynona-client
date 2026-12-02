@@ -361,6 +361,51 @@ void main() {
       expect(find.byKey(accountExchangeKey), findsNothing);
     });
 
+    testWidgets('a same-day provisional trade makes no difference and is '
+        'shown apart', (tester) async {
+      final semantics = tester.ensureSemantics();
+      server.accounts.add({
+        'id': 'acc-ibkr',
+        'profile_id': personalId,
+        'kind': 'broker_cash',
+        'currency': 'USD',
+        'source': 'connection',
+        'name': 'U1234567',
+        'archived': false,
+        'created_at': '2026-11-27T12:00:00Z',
+        'balances': [
+          {
+            'commodity': 'USD',
+            'amount': '826.50',
+            'reported': '1000.00',
+            'reported_at': '2026-12-01T22:00:00Z',
+            'provisional': '-173.50',
+          },
+        ],
+      });
+      server.balances['acc-ibkr'] = [
+        {'amount': '826.50', 'currency': 'USD'},
+      ];
+      await pumpAt(tester, profilePath(personalId));
+      expect(
+        tester.widget<Text>(find.byKey(reportedKey('acc-ibkr', 'USD'))).data,
+        'Банк: 1000.00 USD · різниця 0.00 USD',
+      );
+      final provisional = find.byKey(provisionalBalanceKey('acc-ibkr', 'USD'));
+      expect(
+        tester.widget<Text>(provisional).data,
+        startsWith(
+          'Попередні угоди: -173.50 USD — їх підтвердить наступна '
+          'щоденна виписка',
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byKey(accountTileKey('acc-ibkr'))).label,
+        contains('Попередні угоди: -173.50 USD'),
+      );
+      semantics.dispose();
+    });
+
     test('the reconciliation difference is exact at the larger scale', () {
       String diff(String a, String b) =>
           balanceDifference(WireDecimal.parse(a), WireDecimal.parse(b));
@@ -370,6 +415,23 @@ void main() {
       expect(diff('0.00', '0.00'), '0.00');
       expect(diff('-0.01', '0.00'), '-0.01');
       expect(diff('1000000.07', '7'), '999993.07');
+      // The provisional part is left out, at the largest scale.
+      expect(
+        balanceDifference(
+          WireDecimal.parse('826.50'),
+          WireDecimal.parse('1000.00'),
+          WireDecimal.parse('-173.5'),
+        ),
+        '0.00',
+      );
+      expect(
+        balanceDifference(
+          WireDecimal.parse('10'),
+          WireDecimal.parse('8'),
+          WireDecimal.parse('1.005'),
+        ),
+        '0.995',
+      );
     });
 
     testWidgets('creates an account in several currencies', (tester) async {

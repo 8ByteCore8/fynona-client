@@ -2177,4 +2177,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get portfolioPercentSign => '%';
+
+  @override
+  String moneyAccountProvisional(String amount) {
+    return 'Предварительные сделки: $amount — их подтвердит следующая ежедневная выписка, в разницу с банком они не входят';
+  }
+
+  @override
+  String reconProvisional(String quantity) {
+    return 'Из них предварительные: $quantity — сделки за сегодня, источник их ещё не отчитал, поэтому в сверку они не входят';
+  }
+
+  @override
+  String investmentsProvisionalQuantity(String quantity) {
+    return 'Предварительная: $quantity — сделки за сегодня, их подтвердит следующая ежедневная выписка';
+  }
+
+  @override
+  String get investmentsProvisional => 'предварительная';
+
+  @override
+  String get investmentsProvisionalHint =>
+      'Предварительная сделка: IBKR подтвердил исполнение, но ежедневная выписка её ещё не содержит. Следующая выписка подтвердит сделку, исправит её суммы или отменит.';
+
+  @override
+  String get ibkrStepConfirms =>
+      'Необязательно, для сделок за сегодня: Flex Queries → Trade Confirmation Flex Query → «+»: включите раздел Trade Confirmations с полями Account ID, Trade ID, Execution ID, Symbol, Asset Category, Currency, Buy/Sell, Quantity, Price, Commission, Date/Time и Trade Date (или все поля); формат XML, период Today. Сохраните запрос и вставьте его Query ID в поле «Query ID подтверждений сделок». Тогда сделки будут появляться через несколько минут как предварительные, а ежедневная выписка их подтвердит.';
+
+  @override
+  String get ibkrConfirmQueryId => 'Query ID подтверждений сделок';
+
+  @override
+  String get ibkrConfirmQueryIdOptional =>
+      'Query ID подтверждений сделок (необязательно)';
+
+  @override
+  String get ibkrConfirmQueryIdKeep =>
+      'Пустое поле оставляет сохранённый Query ID подтверждений без изменений.';
+
+  @override
+  String get ibkrConfirmQueryIdDigits => 'Query ID состоит только из цифр.';
+
+  @override
+  String get ibkrConfirmsHint =>
+      'Добавьте Trade Confirmation Flex Query, чтобы сделки за сегодня появлялись сразу как предварительные. IBKR проверяет запросы вместе с токеном, поэтому введите токен и Query ID отчёта ещё раз:';
+
+  @override
+  String get connectionAddConfirms => 'Добавить для сделок за сегодня';
 }

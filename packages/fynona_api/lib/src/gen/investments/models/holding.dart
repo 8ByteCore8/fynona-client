@@ -4,41 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar473 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches20(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches20(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar477 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches21(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches21(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar480 {
+abstract final class _Scalar481 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches22(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -49,6 +15,57 @@ abstract final class _Scalar480 {
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
     if (!_matches22(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar485 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches23(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches23(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar488 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches24(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches24(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar489 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches25(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches25(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -77,8 +94,11 @@ class Holding {
     /// When the source reported the quantity; null while none does.
     required this.reportedAt,
 
-    /// reported_quantity − quantity; null without a reported quantity.
+    /// reported_quantity − the book quantity as of `reported_at`, which is `quantity` less `provisional_quantity` (provisional trades all postdate the statement that reported it); null without a reported quantity.
     required this.difference,
+
+    /// The part of `quantity` that provisional trades (InvestmentOperation `provisional`) hold, signed; absent when none does.
+    this.provisionalQuantity,
 
     /// The latest price of one unit on or before the valuation date; null while unpriced.
     required this.price,
@@ -141,21 +161,24 @@ class Holding {
       instrumentId: json.containsKey("instrument_id")
           ? json["instrument_id"] as String
           : null,
-      quantity: _Scalar473.read(json["quantity"]),
+      quantity: _Scalar481.read(json["quantity"]),
       costBasis: (json["cost_basis"] as List<Object?>)
           .map((item) => Money.fromJson(item as Map<String, Object?>))
           .toList(),
       reportedQuantity: switch (json["reported_quantity"]) {
         null => null,
-        final item => _Scalar477.read(item),
+        final item => _Scalar485.read(item),
       },
       reportedAt: json["reported_at"] == null
           ? null
           : DateTime.parse(json["reported_at"] as String).toUtc(),
       difference: switch (json["difference"]) {
         null => null,
-        final item => _Scalar480.read(item),
+        final item => _Scalar488.read(item),
       },
+      provisionalQuantity: json.containsKey("provisional_quantity")
+          ? _Scalar489.read(json["provisional_quantity"])
+          : null,
       price: json["price"] == null
           ? null
           : Money.fromJson(json["price"] as Map<String, Object?>),
@@ -203,8 +226,11 @@ class Holding {
   /// When the source reported the quantity; null while none does.
   final DateTime? reportedAt;
 
-  /// reported_quantity − quantity; null without a reported quantity.
+  /// reported_quantity − the book quantity as of `reported_at`, which is `quantity` less `provisional_quantity` (provisional trades all postdate the statement that reported it); null without a reported quantity.
   final mapped1.WireDecimal? difference;
+
+  /// The part of `quantity` that provisional trades (InvestmentOperation `provisional`) hold, signed; absent when none does.
+  final mapped1.WireDecimal? provisionalQuantity;
 
   /// The latest price of one unit on or before the valuation date; null while unpriced.
   final Money? price;
@@ -237,6 +263,7 @@ class Holding {
     "reported_quantity",
     "reported_at",
     "difference",
+    "provisional_quantity",
     "price",
     "price_as_of",
     "price_source",
@@ -255,17 +282,22 @@ class Holding {
     "profile_id": this.profileId,
     "commodity": this.commodity,
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
-    "quantity": _Scalar473.write(this.quantity),
+    "quantity": _Scalar481.write(this.quantity),
     "cost_basis": this.costBasis.map((item) => item.toJson()).toList(),
     "reported_quantity": switch (this.reportedQuantity) {
       null => null,
-      final item => _Scalar477.write(item),
+      final item => _Scalar485.write(item),
     },
     "reported_at": this.reportedAt?.toUtc().toIso8601String(),
     "difference": switch (this.difference) {
       null => null,
-      final item => _Scalar480.write(item),
+      final item => _Scalar488.write(item),
     },
+    if (this.provisionalQuantity != null)
+      "provisional_quantity": switch (this.provisionalQuantity) {
+        null => null,
+        final item => _Scalar489.write(item),
+      },
     "price": this.price?.toJson(),
     "price_as_of": this.priceAsOf,
     "price_source": this.priceSource,
@@ -276,10 +308,12 @@ class Holding {
   };
 }
 
-bool _matches20(Object? value) => (_matches1(value));
+bool _matches22(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches21(Object? value) => (_matches1(value));
-bool _matches22(Object? value) => (_matches1(value));
+bool _matches23(Object? value) => (_matches1(value));
+bool _matches24(Object? value) => (_matches1(value));
+bool _matches25(Object? value) => (_matches26(value));
+bool _matches26(Object? value) => (_matches1(value));

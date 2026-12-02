@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar424 {
+abstract final class _Scalar431 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches13(value) || value == null) {
+    if (!_matches15(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,16 +14,16 @@ abstract final class _Scalar424 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches13(wire)) {
+    if (!_matches15(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
   }
 }
 
-abstract final class _Scalar426 {
+abstract final class _Scalar433 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches14(value) || value == null) {
+    if (!_matches16(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -31,7 +31,7 @@ abstract final class _Scalar426 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches14(wire)) {
+    if (!_matches16(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -63,12 +63,12 @@ class InvestmentOperationUpdate {
           ? DateTime.parse(json["occurred_at"] as String).toUtc()
           : null,
       quantity: json.containsKey("quantity")
-          ? _Scalar424.read(json["quantity"])
+          ? _Scalar431.read(json["quantity"])
           : null,
       amount: json.containsKey("amount")
           ? Money.fromJson(json["amount"] as Map<String, Object?>)
           : null,
-      fee: json.containsKey("fee") ? _Scalar426.read(json["fee"]) : null,
+      fee: json.containsKey("fee") ? _Scalar433.read(json["fee"]) : null,
       description: json.containsKey("description")
           ? json["description"] as String
           : null,
@@ -106,22 +106,22 @@ class InvestmentOperationUpdate {
     if (this.quantity != null)
       "quantity": switch (this.quantity) {
         null => null,
-        final item => _Scalar424.write(item),
+        final item => _Scalar431.write(item),
       },
     if (this.amount != null) "amount": this.amount?.toJson(),
     if (this.fee != null)
       "fee": switch (this.fee) {
         null => null,
-        final item => _Scalar426.write(item),
+        final item => _Scalar433.write(item),
       },
     if (this.description != null) "description": this.description,
     if (this.note != null) "note": this.note,
   };
 }
 
-bool _matches13(Object? value) => (_matches1(value));
+bool _matches15(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches14(Object? value) => (_matches1(value));
+bool _matches16(Object? value) => (_matches1(value));

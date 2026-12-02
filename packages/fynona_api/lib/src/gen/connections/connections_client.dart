@@ -355,7 +355,8 @@ class ConnectionsClient {
   /// and change nothing. Accepted ones are stored
   /// encrypted and never returned; the connection keeps its id, accounts
   /// and history, becomes `active` and a sync is queued. A connector with
-  /// webhooks gets a new webhook URL registered with them.
+  /// webhooks gets a new webhook URL registered with them. An omitted
+  /// `confirm_query_id` keeps the stored one; an empty one removes it.
   Future<models.Connection> updateConnectionCredentials({
     Map<String, Object?> extra = const {
       "openapi.servers": [

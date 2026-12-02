@@ -84,14 +84,25 @@ String formatDay(BuildContext context, String day) {
 /// rounding, no arithmetic.
 String formatMoney(Money money) => '${money.amount} ${money.currency}';
 
-/// The ledger [amount] minus the balance the provider [reported], exact at
-/// the larger scale of the two, as a wire string: the reconciliation
-/// difference DOM-17 shows. Both values are the server's; nothing is rounded.
-String balanceDifference(WireDecimal amount, WireDecimal reported) {
-  final scale = amount.scale > reported.scale ? amount.scale : reported.scale;
-  BigInt at(WireDecimal d) =>
-      d.unscaledValue * BigInt.from(10).pow(scale - d.scale);
-  final difference = at(amount) - at(reported);
+/// The ledger [amount] less its [provisional] part minus the balance the
+/// provider [reported], exact at the largest scale of them, as a wire
+/// string: the reconciliation difference DOM-17 shows. Provisional trades
+/// postdate the statement that reported the balance, so they are left out.
+/// All values are the server's; nothing is rounded.
+String balanceDifference(
+  WireDecimal amount,
+  WireDecimal reported, [
+  WireDecimal? provisional,
+]) {
+  final scale = [
+    amount.scale,
+    reported.scale,
+    provisional?.scale ?? 0,
+  ].reduce((a, b) => a > b ? a : b);
+  BigInt at(WireDecimal? d) => d == null
+      ? BigInt.zero
+      : d.unscaledValue * BigInt.from(10).pow(scale - d.scale);
+  final difference = at(amount) - at(provisional) - at(reported);
   final digits = difference.abs().toString().padLeft(scale + 1, '0');
   final point = digits.length - scale;
   return [
