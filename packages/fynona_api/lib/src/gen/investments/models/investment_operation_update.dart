@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar422 {
+abstract final class _Scalar424 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches13(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -21,7 +21,7 @@ abstract final class _Scalar422 {
   }
 }
 
-abstract final class _Scalar424 {
+abstract final class _Scalar426 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches14(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -63,12 +63,12 @@ class InvestmentOperationUpdate {
           ? DateTime.parse(json["occurred_at"] as String).toUtc()
           : null,
       quantity: json.containsKey("quantity")
-          ? _Scalar422.read(json["quantity"])
+          ? _Scalar424.read(json["quantity"])
           : null,
       amount: json.containsKey("amount")
           ? Money.fromJson(json["amount"] as Map<String, Object?>)
           : null,
-      fee: json.containsKey("fee") ? _Scalar424.read(json["fee"]) : null,
+      fee: json.containsKey("fee") ? _Scalar426.read(json["fee"]) : null,
       description: json.containsKey("description")
           ? json["description"] as String
           : null,
@@ -106,13 +106,13 @@ class InvestmentOperationUpdate {
     if (this.quantity != null)
       "quantity": switch (this.quantity) {
         null => null,
-        final item => _Scalar422.write(item),
+        final item => _Scalar424.write(item),
       },
     if (this.amount != null) "amount": this.amount?.toJson(),
     if (this.fee != null)
       "fee": switch (this.fee) {
         null => null,
-        final item => _Scalar424.write(item),
+        final item => _Scalar426.write(item),
       },
     if (this.description != null) "description": this.description,
     if (this.note != null) "note": this.note,

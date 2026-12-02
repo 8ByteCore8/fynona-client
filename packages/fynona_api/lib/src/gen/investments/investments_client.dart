@@ -811,7 +811,8 @@ class InvestmentsClient {
   /// ticker (`nbu` for the bank metals XAU, XAG, XPT and XPD in UAH;
   /// `coinbase` or, when Coinbase fails, `coingecko` for BTC, ETH and TRX
   /// in USD; shared by every instrument with that class and ticker) and
-  /// the caller's manual prices (`manual`). USDT and USDC have no
+  /// the caller's manual prices (`manual`) and the mark prices of the
+  /// caller's Interactive Brokers statements (`ibkr`). USDT and USDC have no
   /// snapshots: they are worth their USD value from the global settings
   /// (DOM-62). An instrument the caller does not see is `404`.
   Future<models.PriceList> listPrices({

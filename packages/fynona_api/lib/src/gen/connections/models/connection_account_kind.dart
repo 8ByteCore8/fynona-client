@@ -4,7 +4,9 @@ enum ConnectionAccountKindValue {
   bank("bank"),
   card("card"),
   acquiring("acquiring"),
-  cash("cash");
+  cash("cash"),
+  brokerCash("broker_cash"),
+  wallet("wallet");
 
   const ConnectionAccountKindValue(this.value);
   final String value;
@@ -23,6 +25,12 @@ sealed class ConnectionAccountKind {
   );
   static const cash = ConnectionAccountKindKnown(
     ConnectionAccountKindValue.cash,
+  );
+  static const brokerCash = ConnectionAccountKindKnown(
+    ConnectionAccountKindValue.brokerCash,
+  );
+  static const wallet = ConnectionAccountKindKnown(
+    ConnectionAccountKindValue.wallet,
   );
   factory ConnectionAccountKind.fromJson(Object? json) {
     if (!(json is String)) {

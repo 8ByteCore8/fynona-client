@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.20.0
+  version: 1.22.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -3153,7 +3153,8 @@ paths:
         ticker (`nbu` for the bank metals XAU, XAG, XPT and XPD in UAH;
         `coinbase` or, when Coinbase fails, `coingecko` for BTC, ETH and TRX
         in USD; shared by every instrument with that class and ticker) and
-        the caller's manual prices (`manual`). USDT and USDC have no
+        the caller's manual prices (`manual`) and the mark prices of the
+        caller's Interactive Brokers statements (`ibkr`). USDT and USDC have no
         snapshots: they are worth their USD value from the global settings
         (DOM-62). An instrument the caller does not see is `404`.
       security:
@@ -4303,7 +4304,7 @@ components:
         credential_kind:
           type: string
           enum: [token, token_request_id, public_address, license_pin]
-          description: 'Which `credentials` fields a connection needs: `token`; `token` and `request_id`; `address`; or `license_key` and `pin_code` (else `login` and `password`), optionally `test_mode`.'
+          description: 'Which `credentials` fields a connection needs: `token`; `token` and `request_id`; `address` and optionally `network`; or `license_key` and `pin_code` (else `login` and `password`), optionally `test_mode`.'
         capabilities:
           type: array
           items: {type: string}
@@ -4362,7 +4363,11 @@ components:
       properties:
         token: {type: string, minLength: 1, maxLength: 4096}
         request_id: {type: string, minLength: 1, maxLength: 256}
-        address: {type: string, minLength: 1, maxLength: 256}
+        address: {type: string, minLength: 1, maxLength: 256, description: 'A public address (`public_address` connectors); validated for the connector''s network, else `422`. Only masked (first 6 and last 4 characters) in responses, logs and audit.'}
+        network:
+          type: string
+          enum: [bitcoin, ethereum, tron]
+          description: 'The network of `address`; optional, the connector''s own network when absent (`onchain_btc` bitcoin, `onchain_evm` ethereum, `onchain_tron` tron); another one is `422`.'
         license_key: {type: string, minLength: 1, maxLength: 256, description: A cash register's licence key (Checkbox).}
         pin_code: {type: string, minLength: 1, maxLength: 64, description: The cashier's PIN for `license_key`.}
         login: {type: string, minLength: 1, maxLength: 256, description: 'The cashier''s login, instead of `license_key` and `pin_code`.'}
@@ -4386,8 +4391,8 @@ components:
         name: {type: string}
         kind:
           type: string
-          enum: [bank, card, acquiring, cash]
-          description: '`acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile''s «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile''s cash account «Каса», moved by the register''s cash receipts (DOM-54).'
+          enum: [bank, card, acquiring, cash, broker_cash, wallet]
+          description: '`wallet` is a public address of an on-chain connector (INT-6), its `external_id` the masked address: only an investment profile takes it, assigned to a `wallet` money account; each sync reads the coin and token balances and books every change since the book''s quantity as one adjustment valued at the snapshot''s price (an increase opens a lot with `estimated_cost`, a decrease consumes lots FIFO), and the holdings'' `reported_quantity` is the chain''s balance. `broker_cash` is a broker account of a positions and trades connector (INT-5): only an investment profile takes it; its syncs book trades, conversions, dividends, withheld taxes, fees, interest, deposits, withdrawals and splits, and its `balance` and the holdings'' `reported_quantity` come from the broker''s statement. `acquiring` is a merchant of an acquiring connector (INT-4): it holds no money; assigned to a fop or tov profile it posts to that profile''s «Расчёты с эквайрингом» (DOM-50), and `account_id` is that service account. `cash` is a cash register of a POS connector: assigned, it becomes the profile''s cash account «Каса», moved by the register''s cash receipts (DOM-54).'
         currency: {type: string, pattern: '^[A-Z]{3}$'}
         iban: {type: string}
         provider_type: {type: string, description: 'The provider''s own type of the account, e.g. a card tier, `fop` or `jar` for monobank; `qr:<n>` for a monobank QR merchant with n cash desks.'}
@@ -4564,6 +4569,7 @@ components:
         description: {type: string, maxLength: 500}
         note: {type: string, maxLength: 1000}
         source: {type: string, description: '`manual` or the connector.'}
+        estimated_cost: {type: boolean, description: 'A wallet balance change of an on-chain connector (INT-6): `amount` is the change valued at the snapshot''s price, not a price paid.'}
     InvestmentOperationList:
       type: object
       required: [items]
@@ -4598,7 +4604,7 @@ components:
         note: {type: string, maxLength: 1000}
     Lot:
       type: object
-      required: [account_id, instrument_id, commodity, operation_id, source, acquired_at, quantity, unit_cost, cost]
+      required: [account_id, instrument_id, commodity, operation_id, source, acquired_at, quantity, unit_cost, cost, estimated_cost]
       description: An open FIFO lot (DOM-71); cost includes the buy's commission.
       properties:
         account_id: {type: string, format: uuid}
@@ -4610,6 +4616,7 @@ components:
         quantity: {$ref: '#/components/schemas/Decimal'}
         unit_cost: {$ref: '#/components/schemas/Money'}
         cost: {$ref: '#/components/schemas/Money'}
+        estimated_cost: {type: boolean, description: 'The lot was opened by a wallet balance increase of an on-chain connector (INT-6): its cost is the increase valued at the snapshot''s price, not a price paid.'}
     LotMatch:
       type: object
       required: [lot_operation_id, acquired_at, quantity, cost, proceeds]
@@ -4691,7 +4698,7 @@ components:
           description: The date the price is of; null while unpriced.
         price_source:
           type: [string, 'null']
-          description: '`nbu`, `coinbase`, `coingecko`, `global_setting` (USDT, USDC), `manual`, `identity` for a currency; null while unpriced.'
+          description: '`nbu`, `coinbase`, `coingecko`, `global_setting` (USDT, USDC), `manual`, `ibkr` (a broker statement''s mark price), `identity` for a currency; null while unpriced.'
           examples: [nbu]
         value:
           anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
@@ -4725,7 +4732,7 @@ components:
         as_of: {type: string, format: date, description: The date the price is of.}
         source:
           type: string
-          description: '`nbu`, `coinbase`, `coingecko` for a provider price, `manual` for one the caller entered.'
+          description: '`nbu`, `coinbase`, `coingecko` for a provider price, `manual` for one the caller entered, `ibkr` for the mark price of an Interactive Brokers statement.'
           examples: [manual]
     PriceList:
       type: object

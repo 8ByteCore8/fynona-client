@@ -283,23 +283,24 @@ final class ResilientAdapter implements HttpClientAdapter {
       final status = response?.statusCode;
       final serverFailed = failure != null || (status != null && status >= 500);
       breaker.record(success: cancelled || !serverFailed);
+      final retryAfter = response?.headers.entries
+          .where((header) => header.key.toLowerCase() == 'retry-after')
+          .firstOrNull
+          ?.value
+          .firstOrNull;
 
       final again =
           !cancelled &&
           retryable &&
           retry < retryPolicy.maxRetries &&
           (failure != null || retryPolicy.isRetryableStatus(status!)) &&
+          !retryPolicy.waitsTooLong(retryAfter) &&
           breaker.state == CircuitState.closed &&
           retryBudget.tryRetry();
       if (!again) {
         if (failure != null) Error.throwWithStackTrace(failure, failureTrace!);
         return response!;
       }
-      final retryAfter = response?.headers.entries
-          .where((header) => header.key.toLowerCase() == 'retry-after')
-          .firstOrNull
-          ?.value
-          .firstOrNull;
       await response?.stream.drain<void>();
       await _sleep(retryPolicy.delay(retry, _random, retryAfter: retryAfter));
     }

@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar470 {
+abstract final class _Scalar473 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches20(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -21,7 +21,7 @@ abstract final class _Scalar470 {
   }
 }
 
-abstract final class _Scalar474 {
+abstract final class _Scalar477 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches21(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -38,7 +38,7 @@ abstract final class _Scalar474 {
   }
 }
 
-abstract final class _Scalar477 {
+abstract final class _Scalar480 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches22(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -86,7 +86,7 @@ class Holding {
     /// The date the price is of; null while unpriced.
     required this.priceAsOf,
 
-    /// `nbu`, `coinbase`, `coingecko`, `global_setting` (USDT, USDC), `manual`, `identity` for a currency; null while unpriced.
+    /// `nbu`, `coinbase`, `coingecko`, `global_setting` (USDT, USDC), `manual`, `ibkr` (a broker statement's mark price), `identity` for a currency; null while unpriced.
     required this.priceSource,
 
     /// quantity × price in the price currency, rounded half to even at its scale; null while unpriced.
@@ -129,20 +129,20 @@ class Holding {
       instrumentId: json.containsKey("instrument_id")
           ? json["instrument_id"] as String
           : null,
-      quantity: _Scalar470.read(json["quantity"]),
+      quantity: _Scalar473.read(json["quantity"]),
       costBasis: (json["cost_basis"] as List<Object?>)
           .map((item) => Money.fromJson(item as Map<String, Object?>))
           .toList(),
       reportedQuantity: switch (json["reported_quantity"]) {
         null => null,
-        final item => _Scalar474.read(item),
+        final item => _Scalar477.read(item),
       },
       reportedAt: json["reported_at"] == null
           ? null
           : DateTime.parse(json["reported_at"] as String).toUtc(),
       difference: switch (json["difference"]) {
         null => null,
-        final item => _Scalar477.read(item),
+        final item => _Scalar480.read(item),
       },
       price: json["price"] == null
           ? null
@@ -192,7 +192,7 @@ class Holding {
   /// The date the price is of; null while unpriced.
   final String? priceAsOf;
 
-  /// `nbu`, `coinbase`, `coingecko`, `global_setting` (USDT, USDC), `manual`, `identity` for a currency; null while unpriced.
+  /// `nbu`, `coinbase`, `coingecko`, `global_setting` (USDT, USDC), `manual`, `ibkr` (a broker statement's mark price), `identity` for a currency; null while unpriced.
   final String? priceSource;
 
   /// quantity × price in the price currency, rounded half to even at its scale; null while unpriced.
@@ -227,16 +227,16 @@ class Holding {
     "profile_id": this.profileId,
     "commodity": this.commodity,
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
-    "quantity": _Scalar470.write(this.quantity),
+    "quantity": _Scalar473.write(this.quantity),
     "cost_basis": this.costBasis.map((item) => item.toJson()).toList(),
     "reported_quantity": switch (this.reportedQuantity) {
       null => null,
-      final item => _Scalar474.write(item),
+      final item => _Scalar477.write(item),
     },
     "reported_at": this.reportedAt?.toUtc().toIso8601String(),
     "difference": switch (this.difference) {
       null => null,
-      final item => _Scalar477.write(item),
+      final item => _Scalar480.write(item),
     },
     "price": this.price?.toJson(),
     "price_as_of": this.priceAsOf,

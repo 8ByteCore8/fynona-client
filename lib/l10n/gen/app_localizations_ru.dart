@@ -1894,4 +1894,107 @@ class AppLocalizationsRu extends AppLocalizations {
   String overviewShare(int percent) {
     return '$percent %';
   }
+
+  @override
+  String get connectHintIbkr =>
+      'Fynona читает отчёты Interactive Brokers через Flex Web Service: только чтение, без доступа к торговле. Настройте его в Client Portal:';
+
+  @override
+  String get ibkrStepToken =>
+      'Performance & Reports → Flex Queries → Flex Web Service Configuration: включите сервис и создайте токен. Срок действия — от 6 часов до 1 года; когда он истечёт, подключение попросит новый токен. Ограничение по IP оставьте пустым: токен использует сервер Fynona, а не ваше устройство. Новый токен отменяет предыдущий.';
+
+  @override
+  String get ibkrStepQuery =>
+      'Flex Queries → Activity Flex Query → «+»: включите разделы Account Information, Cash Report, Cash Transactions, Corporate Actions, Open Positions, Financial Instrument Information и Trades, в каждом — все поля. Выберите для Trades — Execution; для Cash Transactions и Corporate Actions — Detail; для Open Positions — Summary.';
+
+  @override
+  String get ibkrStepFormat =>
+      'Delivery Configuration: формат XML, период Last 365 Calendar Days, формат даты yyyyMMdd или yyyy-MM-dd. Сохраните запрос.';
+
+  @override
+  String get ibkrStepPaste =>
+      'Скопируйте Query ID из списка запросов и вставьте его и токен ниже. Они хранятся только зашифрованными на сервере.';
+
+  @override
+  String get ibkrToken => 'Flex-токен';
+
+  @override
+  String get ibkrQueryId => 'Query ID';
+
+  @override
+  String get ibkrErrorToken =>
+      'IBKR не принял токен или Query ID: токен недействителен или срок его действия истёк. Создайте новый токен в Flex Web Service Configuration и проверьте Query ID.';
+
+  @override
+  String ibkrErrorRateLimit(int minutes) {
+    return 'IBKR ограничивает количество запросов этого токена (до 10 в минуту). Попробуйте снова через $minutes мин.';
+  }
+
+  @override
+  String get ibkrErrorUnavailable =>
+      'IBKR не ответил или отклонил запрос. Чаще всего токен ограничен IP-адресом: создайте новый токен без ограничения по IP. Также проверьте, что Query ID — это Activity Flex Query этого счёта. Иначе попробуйте позже.';
+
+  @override
+  String get connectHintWallet =>
+      'Вставьте публичный адрес кошелька: он позволяет только читать баланс. Fynona читает монету сети и популярные токены (USDT и USDC в Ethereum, USDT в Tron). В списках адрес показывается сокращённо.';
+
+  @override
+  String get walletNetwork => 'Сеть';
+
+  @override
+  String get networkBitcoin => 'Bitcoin';
+
+  @override
+  String get networkEthereum => 'Ethereum';
+
+  @override
+  String get networkTron => 'Tron';
+
+  @override
+  String walletAddressInvalid(String network) {
+    return 'Это не адрес сети $network. Проверьте, что он скопирован полностью.';
+  }
+
+  @override
+  String get investmentsConnect => 'Подключить IBKR или кошелёк';
+
+  @override
+  String get investmentsConnectHint =>
+      'Чтобы подключить IBKR или кошелёк, выберите инвестиционный профиль или создайте его.';
+
+  @override
+  String get reconTitle => 'Сверка с источником';
+
+  @override
+  String reconRow(String book, String reported) {
+    return 'Учёт: $book · Источник: $reported';
+  }
+
+  @override
+  String reconReportedAt(String date) {
+    return 'Данные источника на $date';
+  }
+
+  @override
+  String reconDifference(String difference) {
+    return 'Разница: $difference';
+  }
+
+  @override
+  String get reconMatch => 'Совпадает';
+
+  @override
+  String get reconMismatchHint =>
+      'Количество в учёте не совпадает с данными источника: часть операций не загружена или загружена дважды. Синхронизируйте подключение; для IBKR проверьте, что Flex Query охватывает все сделки, для кошелька — что ручные операции не дублируют синхронизированные.';
+
+  @override
+  String get reconNoReport =>
+      'Источник ещё не сообщил количество: синхронизируйте подключение.';
+
+  @override
+  String get investmentsEstimated => 'оценочная';
+
+  @override
+  String get investmentsEstimatedHint =>
+      'Оценочная себестоимость: прирост баланса кошелька по цене на момент снимка, а не цена покупки.';
 }

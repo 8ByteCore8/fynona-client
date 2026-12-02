@@ -78,6 +78,10 @@ final class FakeInvestmentServer extends FakeLedgerServer {
   /// Whether the lots of ACME include an oversold sale.
   bool oversold = true;
 
+  /// What the source reported per `account/commodity`: the quantity, when
+  /// and the difference to the book (INT-5, INT-6); none by default.
+  final reports = <String, (String, String, String)>{};
+
   static Map<String, Object?> _custody(
     String id,
     String name,
@@ -155,9 +159,9 @@ final class FakeInvestmentServer extends FakeLedgerServer {
     'instrument_id': ?instrument,
     'quantity': quantity,
     'cost_basis': cost,
-    'reported_quantity': null,
-    'reported_at': null,
-    'difference': null,
+    'reported_quantity': reports['$account/$commodity']?.$1,
+    'reported_at': reports['$account/$commodity']?.$2,
+    'difference': reports['$account/$commodity']?.$3,
     'price': price,
     'price_as_of': asOf,
     'price_source': source,
@@ -220,6 +224,7 @@ final class FakeInvestmentServer extends FakeLedgerServer {
         'quantity': '10',
         'unit_cost': _money('100.00', 'USD'),
         'cost': _money('1000.00', 'USD'),
+        'estimated_cost': false,
       },
     ],
     'sales': [
@@ -237,6 +242,26 @@ final class FakeInvestmentServer extends FakeLedgerServer {
         if (oversold) 'oversold_quantity': '3',
       },
     ],
+  };
+
+  /// The wallet's BTC: one lot opened by a balance increase, its cost
+  /// estimated at the snapshot's price (DOM-74).
+  Map<String, Object?> get _walletLots => {
+    'lots': [
+      {
+        'account_id': walletId,
+        'instrument_id': btcId,
+        'commodity': 'BTC',
+        'operation_id': 'iop-wallet',
+        'source': 'onchain_btc',
+        'acquired_at': '2026-11-26T12:00:00Z',
+        'quantity': '0.50000000',
+        'unit_cost': _money('90000.00', 'USD'),
+        'cost': _money('45000.00', 'USD'),
+        'estimated_cost': true,
+      },
+    ],
+    'sales': <Object?>[],
   };
 
   ResponseBody _json(int status, Object body) => ResponseBody.fromString(
@@ -297,12 +322,11 @@ final class FakeInvestmentServer extends FakeLedgerServer {
           ],
         });
       case ('GET', '/v1/lots'):
-        return _json(
-          200,
-          q['instrument'] == acmeId
-              ? _lots
-              : {'lots': <Object?>[], 'sales': <Object?>[]},
-        );
+        return _json(200, switch (q['instrument']) {
+          acmeId => _lots,
+          btcId => _walletLots,
+          _ => {'lots': <Object?>[], 'sales': <Object?>[]},
+        });
       case ('GET', '/v1/prices'):
         return _json(200, {
           'items': [

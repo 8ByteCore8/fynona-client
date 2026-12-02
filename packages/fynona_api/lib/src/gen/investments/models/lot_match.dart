@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar440 {
+abstract final class _Scalar443 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches16(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -44,7 +44,7 @@ class LotMatch {
   factory LotMatch.fromJson(Map<String, Object?> json) => LotMatch(
     lotOperationId: json["lot_operation_id"] as String,
     acquiredAt: DateTime.parse(json["acquired_at"] as String).toUtc(),
-    quantity: _Scalar440.read(json["quantity"]),
+    quantity: _Scalar443.read(json["quantity"]),
     cost: Money.fromJson(json["cost"] as Map<String, Object?>),
     proceeds: Money.fromJson(json["proceeds"] as Map<String, Object?>),
     realizedPnl: json.containsKey("realized_pnl")
@@ -88,7 +88,7 @@ class LotMatch {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "lot_operation_id": this.lotOperationId,
     "acquired_at": this.acquiredAt.toUtc().toIso8601String(),
-    "quantity": _Scalar440.write(this.quantity),
+    "quantity": _Scalar443.write(this.quantity),
     "cost": this.cost.toJson(),
     "proceeds": this.proceeds.toJson(),
     if (this.realizedPnl != null) "realized_pnl": this.realizedPnl?.toJson(),

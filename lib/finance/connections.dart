@@ -46,6 +46,43 @@ final connectionAccountsProvider = FutureProvider.autoDispose
 bool syncRunOpen(SyncRun run) =>
     run.status == SyncRunStatus.queued || run.status == SyncRunStatus.running;
 
+/// Whether [connector] brings instruments (INT-5, INT-6): it declares
+/// `positions`, like `ibkr_flex` and the `onchain_*` wallets. Only an
+/// investment profile takes its accounts.
+bool isInvestmentConnector(ConnectorManifest connector) =>
+    connector.capabilities.contains('positions');
+
+/// Whether investment connectors are offered: an investment profile is
+/// chosen, or, with every profile shown, the user has one (DOM-4).
+bool offersInvestmentConnectors({
+  required List<FinanceProfile> profiles,
+  required String? selected,
+}) {
+  bool investment(FinanceProfile p) =>
+      !p.archived && p.template == ProfileTemplate.investment;
+  final chosen = profiles.where((p) => p.id == selected).firstOrNull;
+  return chosen == null ? profiles.any(investment) : investment(chosen);
+}
+
+/// The catalog the user picks from: investment connectors only while
+/// [offersInvestmentConnectors]; [investmentOnly] keeps only them, for
+/// Інвестиції.
+List<ConnectorManifest> catalogFor(
+  List<ConnectorManifest> catalog, {
+  required List<FinanceProfile> profiles,
+  required String? selected,
+  bool investmentOnly = false,
+}) {
+  final offer = offersInvestmentConnectors(
+    profiles: profiles,
+    selected: selected,
+  );
+  return [
+    for (final c in catalog)
+      if (isInvestmentConnector(c) ? offer : !investmentOnly) c,
+  ];
+}
+
 /// The display name of the connector [id]: the catalog's name, else the id.
 String connectorName(List<ConnectorManifest>? catalog, String id) =>
     catalog?.where((c) => c.id == id).firstOrNull?.name ?? id;

@@ -92,6 +92,7 @@ export 'connections/models/connection_accounts_assign_accounts_item.dart';
 export 'connections/models/connection_accounts_assign_accounts_item_action.dart';
 export 'connections/models/connection_create.dart';
 export 'connections/models/connection_credentials.dart';
+export 'connections/models/connection_credentials_network.dart';
 export 'connections/models/connection_credentials_update.dart';
 export 'connections/models/connection_list.dart';
 export 'connections/models/connection_status.dart';
