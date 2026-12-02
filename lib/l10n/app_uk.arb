@@ -2761,5 +2761,313 @@
   "investmentsEstimatedHint": "Оціночна собівартість: приріст балансу гаманця за ціною на момент знімка, а не ціна купівлі.",
   "@investmentsEstimatedHint": {
     "description": "What an estimated cost is."
+  },
+  "portfolioTitle": "Портфель",
+  "@portfolioTitle": {
+    "description": "Portfolio screen title without a profile name."
+  },
+  "portfolioOf": "Портфель «{name}»",
+  "@portfolioOf": {
+    "description": "Portfolio of an investment profile: tile and screen title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioSubtitle": "Цільовий розподіл і ребалансування",
+  "@portfolioSubtitle": {
+    "description": "Portfolio tile subtitle."
+  },
+  "portfolioAllocation": "Розподіл: зараз і ціль",
+  "@portfolioAllocation": {
+    "description": "Portfolio: current vs target allocation section title."
+  },
+  "portfolioTotal": "Оцінено інструментів: {amount} на {date}",
+  "@portfolioTotal": {
+    "description": "Portfolio: value of the priced instruments and the valuation date.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioAllocationEmpty": "Оцінених інструментів ще немає.",
+  "@portfolioAllocationEmpty": {
+    "description": "Portfolio: no priced instruments."
+  },
+  "portfolioCash": "Гроші поза розподілом: {amount}",
+  "@portfolioCash": {
+    "description": "Portfolio: money on the profile's accounts, outside the weights.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioUnpriced": "Не враховано",
+  "@portfolioUnpriced": {
+    "description": "Portfolio: holdings left out of the weights section title."
+  },
+  "portfolioUnpricedRow": "{name}: {quantity} — {reason}",
+  "@portfolioUnpricedRow": {
+    "description": "Portfolio: one holding left out and why.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioNoPrice": "немає ціни",
+  "@portfolioNoPrice": {
+    "description": "Portfolio: left out, no price."
+  },
+  "portfolioNoRate": "немає курсу валюти ціни",
+  "@portfolioNoRate": {
+    "description": "Portfolio: left out, no rate of the price currency."
+  },
+  "portfolioRowLabel": "{name}: {value}, зараз {current} відсотків, ціль {target} відсотків",
+  "@portfolioRowLabel": {
+    "description": "Screen-reader label of an allocation row with a target.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioRowLabelNoTarget": "{name}: {value}, зараз {current} відсотків, без цілі",
+  "@portfolioRowLabelNoTarget": {
+    "description": "Screen-reader label of an allocation row without a target.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioCurrent": "Зараз: {percent} %",
+  "@portfolioCurrent": {
+    "description": "Allocation row: current weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioTarget": "Ціль: {percent} %",
+  "@portfolioTarget": {
+    "description": "Allocation row: target weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioNoTarget": "Без цілі",
+  "@portfolioNoTarget": {
+    "description": "Allocation row: held without a target."
+  },
+  "portfolioTargets": "Цільовий розподіл",
+  "@portfolioTargets": {
+    "description": "Portfolio: targets section title."
+  },
+  "portfolioTargetsEmpty": "Цілей ще немає.",
+  "@portfolioTargetsEmpty": {
+    "description": "Portfolio: no targets yet."
+  },
+  "portfolioPercent": "{percent} %",
+  "@portfolioPercent": {
+    "description": "A target weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioEditTargets": "Змінити цілі",
+  "@portfolioEditTargets": {
+    "description": "Portfolio: edit the targets (tile and dialog title)."
+  },
+  "portfolioBasis": "Цілі за",
+  "@portfolioBasis": {
+    "description": "Targets editor: what the targets are by."
+  },
+  "portfolioBasisClass": "класами інструментів",
+  "@portfolioBasisClass": {
+    "description": "Targets editor: by instrument class."
+  },
+  "portfolioBasisInstrument": "інструментами",
+  "@portfolioBasisInstrument": {
+    "description": "Targets editor: by instrument."
+  },
+  "portfolioNoInstruments": "У портфелі ще немає інструментів.",
+  "@portfolioNoInstruments": {
+    "description": "Targets editor: the profile holds no instrument."
+  },
+  "portfolioWeightInvalid": "Відсоток більше 0 і до 100, не більше 4 знаків після коми",
+  "@portfolioWeightInvalid": {
+    "description": "Targets editor: a weight the server refuses."
+  },
+  "portfolioSum": "Разом: {sum} %",
+  "@portfolioSum": {
+    "description": "Targets editor: live exact sum of the weights.",
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioSumNeeded": "має бути рівно 100 %",
+  "@portfolioSumNeeded": {
+    "description": "Targets editor: the sum must be exactly 100."
+  },
+  "calculatorTitle": "Калькулятор ребалансування",
+  "@calculatorTitle": {
+    "description": "Rebalancing calculator section title."
+  },
+  "calculatorNote": "Це лише розрахунок: нічого не купується й не продається, податки не враховано.",
+  "@calculatorNote": {
+    "description": "Calculator: nothing is executed, taxes ignored (DOM-76)."
+  },
+  "calculatorNeedsTargets": "Спершу задайте цілі.",
+  "@calculatorNeedsTargets": {
+    "description": "Calculator: no targets yet."
+  },
+  "calculatorMode": "Режим",
+  "@calculatorMode": {
+    "description": "Calculator: mode field."
+  },
+  "calculatorRebalance": "Ребалансування",
+  "@calculatorRebalance": {
+    "description": "Calculator mode: rebalance."
+  },
+  "calculatorDeposit": "Поповнення",
+  "@calculatorDeposit": {
+    "description": "Calculator mode: deposit."
+  },
+  "calculatorWithdraw": "Виведення",
+  "@calculatorWithdraw": {
+    "description": "Calculator mode: withdraw."
+  },
+  "calculatorAmount": "Сума",
+  "@calculatorAmount": {
+    "description": "Calculator: amount to deposit or withdraw."
+  },
+  "calculatorRun": "Розрахувати",
+  "@calculatorRun": {
+    "description": "Calculator: run."
+  },
+  "calculatorUpgrade": "Калькулятор не входить у ваш тариф. Цілі можна задавати на будь-якому тарифі.",
+  "@calculatorUpgrade": {
+    "description": "Calculator: not on the plan (402); targets stay editable."
+  },
+  "calculatorTrades": "Пропоновані угоди: {mode}",
+  "@calculatorTrades": {
+    "description": "Calculator: suggested trades title with the mode.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorBalanced": "Портфель уже відповідає цілям.",
+  "@calculatorBalanced": {
+    "description": "Calculator: no trades needed."
+  },
+  "calculatorBuy": "Купити {quantity} {name} на {amount}",
+  "@calculatorBuy": {
+    "description": "Calculator: a suggested buy.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorSell": "Продати {quantity} {name} на {amount}",
+  "@calculatorSell": {
+    "description": "Calculator: a suggested sale.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorPrice": "Ціна: {price}",
+  "@calculatorPrice": {
+    "description": "Calculator: unit price of a trade.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorTotals": "Вартість: {before} → {after}",
+  "@calculatorTotals": {
+    "description": "Calculator: value of the targeted holdings before and after.",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorCashLeft": "Залишок грошей: {amount}",
+  "@calculatorCashLeft": {
+    "description": "Calculator: money the trades leave.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorUnreachable": "Ціль «{name}» недосяжна: немає інструмента з ціною",
+  "@calculatorUnreachable": {
+    "description": "Calculator: a target without a priced instrument.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioPercentSign": "%",
+  "@portfolioPercentSign": {
+    "description": "Targets editor: the unit after a weight field."
   }
 }

@@ -100,6 +100,11 @@ base class FakeLedgerServer extends FakeOperationsServer {
   String holdingsTotal = '0.00';
   int unpriced = 0;
 
+  /// The money part and the per-class parts of the capital total (contract
+  /// 1.23); the money part is the whole total while [moneyTotal] is null.
+  String? moneyTotal;
+  List<Map<String, Object?>> capitalClasses = const [];
+
   final links = <Map<String, Object?>>[];
   final postings = <Map<String, Object?>>[];
 
@@ -328,12 +333,11 @@ base class FakeLedgerServer extends FakeOperationsServer {
     });
   }
 
+  String _capitalTotal(String scope) => scope == 'all' ? '12345.67' : '2345.67';
+
   Map<String, Object?> _capital(String scope) => {
     'scope': scope,
-    'total': {
-      'amount': scope == 'all' ? '12345.67' : '2345.67',
-      'currency': 'UAH',
-    },
+    'total': {'amount': _capitalTotal(scope), 'currency': 'UAH'},
     'date': '2026-11-28',
     'items': [
       {'amount': '10270.67', 'currency': 'UAH'},
@@ -341,6 +345,11 @@ base class FakeLedgerServer extends FakeOperationsServer {
     ],
     'holdings_total': {'amount': holdingsTotal, 'currency': 'UAH'},
     'unpriced': unpriced,
+    'money_total': {
+      'amount': moneyTotal ?? _capitalTotal(scope),
+      'currency': 'UAH',
+    },
+    'classes': capitalClasses,
     'rates': [
       {
         'base': 'USD',

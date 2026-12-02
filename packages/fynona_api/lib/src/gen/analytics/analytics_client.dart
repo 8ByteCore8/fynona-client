@@ -24,7 +24,12 @@ class AnalyticsClient {
   /// Instruments held on the money accounts count too (DOM-63, DOM-73):
   /// quantity × the latest price on or before today × the price
   /// currency's UAH rate, added exactly before the one division;
-  /// `holdings_total` is that part, rounded on its own. An instrument
+  /// `holdings_total` is that part. The parts add up exactly at the
+  /// display currency's scale: `money_total` + `holdings_total` =
+  /// `total`, and the `classes` totals sum to `holdings_total`; each part
+  /// is its exact value rounded down, and the units the rounded total
+  /// still lacks go one each to the parts with the largest remainders
+  /// (the money part, then the earlier class, on a tie). An instrument
   /// without any price is left out and counted in `unpriced`. A price
   /// provider that cannot be reached never fails this read: the latest
   /// stored price stands in. Without instruments the total is the cash

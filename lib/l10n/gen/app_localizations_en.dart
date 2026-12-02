@@ -1984,4 +1984,185 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get investmentsEstimatedHint =>
       'Estimated cost: the wallet balance increase valued at the snapshot\'s price, not a price paid.';
+
+  @override
+  String get portfolioTitle => 'Portfolio';
+
+  @override
+  String portfolioOf(String name) {
+    return 'Portfolio “$name”';
+  }
+
+  @override
+  String get portfolioSubtitle => 'Target allocation and rebalancing';
+
+  @override
+  String get portfolioAllocation => 'Allocation: current and target';
+
+  @override
+  String portfolioTotal(String amount, String date) {
+    return 'Instruments valued: $amount on $date';
+  }
+
+  @override
+  String get portfolioAllocationEmpty => 'No priced instruments yet.';
+
+  @override
+  String portfolioCash(String amount) {
+    return 'Money outside the allocation: $amount';
+  }
+
+  @override
+  String get portfolioUnpriced => 'Left out';
+
+  @override
+  String portfolioUnpricedRow(String name, String quantity, String reason) {
+    return '$name: $quantity — $reason';
+  }
+
+  @override
+  String get portfolioNoPrice => 'no price';
+
+  @override
+  String get portfolioNoRate => 'no rate for the price currency';
+
+  @override
+  String portfolioRowLabel(
+    String name,
+    String value,
+    String current,
+    String target,
+  ) {
+    return '$name: $value, now $current percent, target $target percent';
+  }
+
+  @override
+  String portfolioRowLabelNoTarget(String name, String value, String current) {
+    return '$name: $value, now $current percent, no target';
+  }
+
+  @override
+  String portfolioCurrent(String percent) {
+    return 'Now: $percent %';
+  }
+
+  @override
+  String portfolioTarget(String percent) {
+    return 'Target: $percent %';
+  }
+
+  @override
+  String get portfolioNoTarget => 'No target';
+
+  @override
+  String get portfolioTargets => 'Target allocation';
+
+  @override
+  String get portfolioTargetsEmpty => 'No targets yet.';
+
+  @override
+  String portfolioPercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get portfolioEditTargets => 'Edit targets';
+
+  @override
+  String get portfolioBasis => 'Targets by';
+
+  @override
+  String get portfolioBasisClass => 'instrument class';
+
+  @override
+  String get portfolioBasisInstrument => 'instrument';
+
+  @override
+  String get portfolioNoInstruments =>
+      'The portfolio holds no instruments yet.';
+
+  @override
+  String get portfolioWeightInvalid =>
+      'A percent above 0 and up to 100, at most 4 decimals';
+
+  @override
+  String portfolioSum(String sum) {
+    return 'Total: $sum %';
+  }
+
+  @override
+  String get portfolioSumNeeded => 'must be exactly 100 %';
+
+  @override
+  String get calculatorTitle => 'Rebalancing calculator';
+
+  @override
+  String get calculatorNote =>
+      'This is only a calculation: nothing is bought or sold, and taxes are ignored.';
+
+  @override
+  String get calculatorNeedsTargets => 'Set the targets first.';
+
+  @override
+  String get calculatorMode => 'Mode';
+
+  @override
+  String get calculatorRebalance => 'Rebalance';
+
+  @override
+  String get calculatorDeposit => 'Deposit';
+
+  @override
+  String get calculatorWithdraw => 'Withdraw';
+
+  @override
+  String get calculatorAmount => 'Amount';
+
+  @override
+  String get calculatorRun => 'Calculate';
+
+  @override
+  String get calculatorUpgrade =>
+      'The calculator is not on your plan. Targets can be set on any plan.';
+
+  @override
+  String calculatorTrades(String mode) {
+    return 'Suggested trades: $mode';
+  }
+
+  @override
+  String get calculatorBalanced => 'The portfolio already matches the targets.';
+
+  @override
+  String calculatorBuy(String quantity, String name, String amount) {
+    return 'Buy $quantity $name for $amount';
+  }
+
+  @override
+  String calculatorSell(String quantity, String name, String amount) {
+    return 'Sell $quantity $name for $amount';
+  }
+
+  @override
+  String calculatorPrice(String price) {
+    return 'Price: $price';
+  }
+
+  @override
+  String calculatorTotals(String before, String after) {
+    return 'Value: $before → $after';
+  }
+
+  @override
+  String calculatorCashLeft(String amount) {
+    return 'Money left: $amount';
+  }
+
+  @override
+  String calculatorUnreachable(String name) {
+    return 'Target “$name” is unreachable: no priced instrument';
+  }
+
+  @override
+  String get portfolioPercentSign => '%';
 }

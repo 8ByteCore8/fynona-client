@@ -20,9 +20,17 @@ import 'models/investment_operation_update.dart'
     as models
     show InvestmentOperationUpdate;
 import 'models/lot_report.dart' as models show LotReport;
+import 'models/portfolio.dart' as models show Portfolio;
+import 'models/portfolio_targets_update.dart'
+    as models
+    show PortfolioTargetsUpdate;
 import 'models/price_create.dart' as models show PriceCreate;
 import 'models/price_list.dart' as models show PriceList;
 import 'models/price_snapshot.dart' as models show PriceSnapshot;
+import 'models/rebalance_calculation.dart' as models show RebalanceCalculation;
+import 'models/rebalance_calculation_request.dart'
+    as models
+    show RebalanceCalculationRequest;
 
 class InvestmentsClient {
   InvestmentsClient(this._transport);
@@ -802,6 +810,264 @@ class InvestmentsClient {
       cancelToken: cancelToken,
     );
     return models.HoldingList.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The target allocation of a portfolio and its current allocation (DOM-75).
+  ///
+  /// Every plan may read and set targets. `allocation` has one item per
+  /// target, in target order, then one per class (or, for targets by
+  /// instrument, per instrument) held without a target. Values are of
+  /// `date`, today in Kyiv, in `currency` (by default the profile's base
+  /// currency): quantity × the latest price on or before that date,
+  /// converted with that day's rates into one unit price (18 decimals).
+  /// `weight` is the share of `total` in percent at 2 decimals. The item
+  /// values add up exactly to `total`, and the weights to 100.00 when
+  /// `total` is above zero: largest remainder, the earlier item first on
+  /// a tie. Holdings without a price, or whose price currency
+  /// has no rate, are listed in `unpriced` and left out of `total`; the
+  /// currencies on the profile's accounts are `cash`, outside the
+  /// weights.
+  Future<models.Portfolio> getPortfolioTargets({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The id of an investment profile; its portfolio is the instruments held on its money accounts. Any other profile is `404`.
+    required String id,
+
+    /// The currency of the values (UAH, USD, EUR); the profile's base currency when absent.
+    String? currency,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/portfolios/" + Uri.encodeComponent(id) + "/targets",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (currency != null) "currency": currency,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.Portfolio.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Replace the target allocation of a portfolio (DOM-75).
+  ///
+  /// The targets are all by instrument class or all by instrument (one
+  /// the caller sees), each class or instrument once, with a weight in
+  /// percent above 0, at most 100 and with at most 4 decimals. The
+  /// weights sum to exactly 100, otherwise `422` with code
+  /// `portfolio.targets_sum` (99.99 is refused). An empty list clears the
+  /// targets. The change is audited. The answer is `GET` of the profile's
+  /// base currency, valued before the change is saved: when today's
+  /// rates cannot be read the answer is `503` and nothing is saved. A
+  /// body that breaks these rules is `422` even then.
+  Future<models.Portfolio> setPortfolioTargets({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The id of an investment profile; its portfolio is the instruments held on its money accounts. Any other profile is `404`.
+    required String id,
+
+    /// UUIDv7 generated by the client and repeated unchanged on retry. Required
+    /// on POST, PUT, PATCH and DELETE except explicitly marked pure calculations.
+    /// A replay returns the stored response with `Idempotent-Replayed: true`;
+    /// the same key with another request is `422`, a key still in progress `409` (API-20).
+    required String idempotencyKey,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+    required models.PortfolioTargetsUpdate body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "Idempotency-Key": idempotencyKey,
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/portfolios/" + Uri.encodeComponent(id) + "/targets",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Portfolio.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Suggest the trades that bring a portfolio to its targets (DOM-75).
+  ///
+  /// Needs the entitlement `investments.rebalance` (MON-1): without it
+  /// `402` `entitlement.exceeded`. The calculation only suggests trades:
+  /// nothing is posted, stored or executed, and it ignores taxes (DOM-76;
+  /// `taxes_ignored` is always true). It is deterministic: the same
+  /// holdings, prices, rates and request give the same answer.
+  ///
+  /// Only the holdings with a target take part. The base is their value
+  /// (`total`), plus `amount` in `deposit` or minus it in `withdraw` (at
+  /// most `total`). Each target wants base × weight ÷ 100; a target
+  /// without a priced instrument is unreachable and its share stays
+  /// cash. `rebalance` (no `amount`) trades every gap, the sales paying
+  /// for the buys; `deposit` only buys and `withdraw` only sells, the
+  /// gaps scaled down to `amount`. A target by class is shared over its
+  /// instruments by their value. Quantities respect the instrument's
+  /// scale (whole units at scale 0): buys round down, sales round down
+  /// except in `withdraw`, where they round up to raise the amount, and
+  /// a sale never exceeds the quantity held. A trade worth less than
+  /// `min_trade_amount` is left out; when rounded buys would spend more
+  /// than the cash raised, the largest buys shrink. `cash_left` is the
+  /// money the trades leave (negative when the sales cannot raise a
+  /// whole withdrawal). An already balanced portfolio has no `trades`.
+  Future<models.RebalanceCalculation> createRebalanceCalculation({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The id of an investment profile.
+    required String id,
+
+    /// UUIDv7 generated by the client and repeated unchanged on retry. Required
+    /// on POST, PUT, PATCH and DELETE except explicitly marked pure calculations.
+    /// A replay returns the stored response with `Idempotent-Replayed: true`;
+    /// the same key with another request is `422`, a key still in progress `409` (API-20).
+    required String idempotencyKey,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+    required models.RebalanceCalculationRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "Idempotency-Key": idempotencyKey,
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/portfolios/" + Uri.encodeComponent(id) + "/rebalance-calculations",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.RebalanceCalculation.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   /// The stored prices of an instrument (DOM-73).

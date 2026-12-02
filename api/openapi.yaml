@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.22.0
+  version: 1.23.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -75,7 +75,7 @@ tags:
   - name: analytics
     description: Figures computed from the ledger; in this version the current capital (DOM-61, DOM-63).
   - name: investments
-    description: Instruments, manual investment operations, FIFO lots and holdings on custody accounts (DOM-4, DOM-70...DOM-72).
+    description: Instruments, manual investment operations, FIFO lots and holdings on custody accounts (DOM-4, DOM-70...DOM-72), portfolio targets and the rebalancing calculator (DOM-75).
 paths:
   /v1/auth/register:
     post:
@@ -2774,7 +2774,12 @@ paths:
         Instruments held on the money accounts count too (DOM-63, DOM-73):
         quantity × the latest price on or before today × the price
         currency's UAH rate, added exactly before the one division;
-        `holdings_total` is that part, rounded on its own. An instrument
+        `holdings_total` is that part. The parts add up exactly at the
+        display currency's scale: `money_total` + `holdings_total` =
+        `total`, and the `classes` totals sum to `holdings_total`; each part
+        is its exact value rounded down, and the units the rounded total
+        still lacks go one each to the parts with the largest remainders
+        (the money part, then the earlier class, on a tie). An instrument
         without any price is left out and counted in `unpriced`. A price
         provider that cannot be reached never fails this read: the latest
         stored price stands in. Without instruments the total is the cash
@@ -3141,6 +3146,156 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/portfolios/{id}/targets:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The id of an investment profile; its portfolio is the instruments held on its money accounts. Any other profile is `404`.
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getPortfolioTargets
+      tags: [investments]
+      summary: The target allocation of a portfolio and its current allocation (DOM-75).
+      description: |
+        Every plan may read and set targets. `allocation` has one item per
+        target, in target order, then one per class (or, for targets by
+        instrument, per instrument) held without a target. Values are of
+        `date`, today in Kyiv, in `currency` (by default the profile's base
+        currency): quantity × the latest price on or before that date,
+        converted with that day's rates into one unit price (18 decimals).
+        `weight` is the share of `total` in percent at 2 decimals. The item
+        values add up exactly to `total`, and the weights to 100.00 when
+        `total` is above zero: largest remainder, the earlier item first on
+        a tie. Holdings without a price, or whose price currency
+        has no rate, are listed in `unpriced` and left out of `total`; the
+        currencies on the profile's accounts are `cash`, outside the
+        weights.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: currency
+          in: query
+          required: false
+          description: The currency of the values (UAH, USD, EUR); the profile's base currency when absent.
+          schema: {type: string, pattern: '^[A-Z]{3}$'}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The targets and the current allocation.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Portfolio'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/RatesUnavailable'}
+        default: {$ref: '#/components/responses/Problem'}
+    put:
+      operationId: setPortfolioTargets
+      tags: [investments]
+      summary: Replace the target allocation of a portfolio (DOM-75).
+      description: |
+        The targets are all by instrument class or all by instrument (one
+        the caller sees), each class or instrument once, with a weight in
+        percent above 0, at most 100 and with at most 4 decimals. The
+        weights sum to exactly 100, otherwise `422` with code
+        `portfolio.targets_sum` (99.99 is refused). An empty list clears the
+        targets. The change is audited. The answer is `GET` of the profile's
+        base currency, valued before the change is saved: when today's
+        rates cannot be read the answer is `503` and nothing is saved. A
+        body that breaks these rules is `422` even then.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PortfolioTargetsUpdate'}
+      responses:
+        '200':
+          description: The targets and the current allocation after the change.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Portfolio'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/TargetsUnprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/RatesUnavailable'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/portfolios/{id}/rebalance-calculations:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The id of an investment profile.
+        schema: {type: string, format: uuid}
+    post:
+      operationId: createRebalanceCalculation
+      tags: [investments]
+      summary: Suggest the trades that bring a portfolio to its targets (DOM-75).
+      description: |
+        Needs the entitlement `investments.rebalance` (MON-1): without it
+        `402` `entitlement.exceeded`. The calculation only suggests trades:
+        nothing is posted, stored or executed, and it ignores taxes (DOM-76;
+        `taxes_ignored` is always true). It is deterministic: the same
+        holdings, prices, rates and request give the same answer.
+
+        Only the holdings with a target take part. The base is their value
+        (`total`), plus `amount` in `deposit` or minus it in `withdraw` (at
+        most `total`). Each target wants base × weight ÷ 100; a target
+        without a priced instrument is unreachable and its share stays
+        cash. `rebalance` (no `amount`) trades every gap, the sales paying
+        for the buys; `deposit` only buys and `withdraw` only sells, the
+        gaps scaled down to `amount`. A target by class is shared over its
+        instruments by their value. Quantities respect the instrument's
+        scale (whole units at scale 0): buys round down, sales round down
+        except in `withdraw`, where they round up to raise the amount, and
+        a sale never exceeds the quantity held. A trade worth less than
+        `min_trade_amount` is left out; when rounded buys would spend more
+        than the cash raised, the largest buys shrink. `cash_left` is the
+        money the trades leave (negative when the sales cannot raise a
+        whole withdrawal). An already balanced portfolio has no `trades`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RebalanceCalculationRequest'}
+      responses:
+        '200':
+          description: The suggested trades.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RebalanceCalculation'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '402': {$ref: '#/components/responses/EntitlementExceeded'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/RatesUnavailable'}
         default: {$ref: '#/components/responses/Problem'}
   /v1/prices:
     get:
@@ -3659,6 +3814,13 @@ components:
           schema: {$ref: '#/components/schemas/Problem'}
     Unprocessable:
       description: The request is well formed but a domain rule refuses it (code `request.unprocessable`); `errors[]` names the field and the rule.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    TargetsUnprocessable:
+      description: A domain rule refuses the targets (code `request.unprocessable`, `errors[]` names the field), or their weights do not sum to exactly 100 (code `portfolio.targets_sum`).
       headers:
         X-Request-ID: {$ref: '#/components/headers/XRequestId'}
       content:
@@ -4667,7 +4829,7 @@ components:
     Holding:
       type: object
       required: [account_id, profile_id, commodity, quantity, cost_basis, reported_quantity, reported_at, difference,
-        price, price_as_of, price_source, value, display_value]
+        price, price_as_of, price_source, value, display_value, unrealized_pnl, display_unrealized_pnl]
       description: The book quantity of one commodity on a custody account and, for reconciliation, the quantity its source reported.
       properties:
         account_id: {type: string, format: uuid}
@@ -4706,6 +4868,12 @@ components:
         display_value:
           anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
           description: The value in the display currency on the valuation date; null while unpriced or without a rate.
+        unrealized_pnl:
+          anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
+          description: The value in the cost currency (quantity × price × the price currency's rate ÷ the cost currency's rate, rounded half to even once) less `cost_basis`; null for a currency, while unpriced, when the open lots cost more than one currency, or without a rate.
+        display_unrealized_pnl:
+          anyOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
+          description: '`display_value` less the cost basis converted into the display currency on the valuation date; null whenever `unrealized_pnl` or `display_value` is.'
     HoldingList:
       type: object
       required: [items, currency, date]
@@ -5086,7 +5254,7 @@ components:
           items: {$ref: '#/components/schemas/RateLeg'}
     Capital:
       type: object
-      required: [scope, total, date, items, rates, holdings_total, unpriced]
+      required: [scope, total, date, items, rates, holdings_total, unpriced, money_total, classes]
       description: The current capital (DOM-61, DOM-63).
       properties:
         scope:
@@ -5107,11 +5275,198 @@ components:
           items: {$ref: '#/components/schemas/RateLeg'}
         holdings_total:
           allOf: [{$ref: '#/components/schemas/Money'}]
-          description: The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate, rounded on its own (DOM-63); zero without instruments.
+          description: The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate (DOM-63); zero without instruments. `money_total` + `holdings_total` = `total` exactly.
         unpriced:
           type: integer
           minimum: 0
           description: The instruments held without any price; they are left out of `total`.
+        money_total:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The part of `total` from the currencies on the money accounts; `money_total` + `holdings_total` = `total` exactly. Without instruments it equals `total`.
+        classes:
+          type: array
+          description: The part of `total` from the holdings per instrument class, in class name order; only classes held with a price. The class totals sum to `holdings_total` exactly.
+          items: {$ref: '#/components/schemas/CapitalClass'}
+    CapitalClass:
+      type: object
+      required: [class, total]
+      properties:
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        total: {$ref: '#/components/schemas/Money'}
+    PortfolioTargetsUpdate:
+      type: object
+      required: [targets]
+      additionalProperties: false
+      properties:
+        targets:
+          type: array
+          maxItems: 100
+          description: The whole new target set; empty clears it.
+          items: {$ref: '#/components/schemas/PortfolioTargetInput'}
+    PortfolioTargetInput:
+      type: object
+      required: [weight]
+      additionalProperties: false
+      description: A class or an instrument_id, not both.
+      properties:
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        instrument_id: {type: string, format: uuid}
+        weight: {$ref: '#/components/schemas/Decimal'}
+    PortfolioTarget:
+      type: object
+      required: [weight]
+      description: One target weight in percent, of a class or of an instrument.
+      properties:
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$', description: The instrument's commodity code.}
+        weight: {$ref: '#/components/schemas/Decimal'}
+    AllocationItem:
+      type: object
+      required: [targeted, target_weight, value, weight]
+      description: The current value and weight of a target, or of a class or instrument held without one.
+      properties:
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        targeted: {type: boolean}
+        target_weight:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The target in percent; 0 without one.
+        value: {$ref: '#/components/schemas/Money'}
+        weight:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The share of the portfolio's `total` in percent, 2 decimals.
+    UnpricedHolding:
+      type: object
+      required: [commodity, quantity, reason]
+      description: A holding left out of the weights.
+      properties:
+        instrument_id: {type: string, format: uuid, description: Absent for a currency.}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        quantity: {$ref: '#/components/schemas/Decimal'}
+        reason:
+          type: string
+          enum: [no_price, no_rate]
+          description: '`no_price`: the instrument has no price; `no_rate`: its price currency has no rate on the date.'
+    Portfolio:
+      type: object
+      required: [profile_id, basis, targets, currency, date, total, cash, allocation, unpriced]
+      description: The target allocation of an investment profile's portfolio and its current allocation (DOM-75).
+      properties:
+        profile_id: {type: string, format: uuid}
+        basis:
+          type: [string, 'null']
+          enum: [class, instrument, null]
+          description: What the targets are by; null without targets.
+        targets:
+          type: array
+          items: {$ref: '#/components/schemas/PortfolioTarget'}
+        currency: {type: string, examples: [UAH]}
+        date: {type: string, format: date, description: 'The valuation date, today in Kyiv.'}
+        total:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The value of the priced instruments held.
+        cash:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The currencies on the profile's money accounts that have a rate, outside the weights.
+        allocation:
+          type: array
+          items: {$ref: '#/components/schemas/AllocationItem'}
+        unpriced:
+          type: array
+          items: {$ref: '#/components/schemas/UnpricedHolding'}
+    RebalanceCalculationRequest:
+      type: object
+      required: [mode]
+      additionalProperties: false
+      properties:
+        mode:
+          type: string
+          enum: [rebalance, deposit, withdraw]
+          description: '`rebalance` adds no money, `deposit` invests `amount` with buys only, `withdraw` raises `amount` with sales only.'
+        amount:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: Positive, in `currency`; required for `deposit` and `withdraw`, absent for `rebalance`.
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: The calculation currency; the profile's base currency when absent.
+        min_trade_amount:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: Trades worth less than this, in `currency`, are left out; 0 when absent.
+    RebalanceTarget:
+      type: object
+      required: [weight, reachable, value, current_weight, value_after, weight_after]
+      properties:
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        weight:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The target in percent.
+        reachable: {type: boolean, description: False when no priced instrument can fill the target.}
+        value: {$ref: '#/components/schemas/Money'}
+        current_weight:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The share of `total` in percent, 2 decimals; the `value`s add up to `total` and these weights to 100.00 when it is above zero.
+        value_after: {$ref: '#/components/schemas/Money'}
+        weight_after:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The share of `total_after` in percent, 2 decimals; the `value_after`s add up to `total_after` and these weights to 100.00 when it is above zero.
+    RebalanceTrade:
+      type: object
+      required: [instrument_id, commodity, class, side, quantity, price, amount]
+      properties:
+        instrument_id: {type: string, format: uuid}
+        commodity: {type: string, pattern: '^[A-Z0-9]{2,16}$'}
+        class: {$ref: '#/components/schemas/InstrumentClass'}
+        side: {type: string, enum: [buy, sell]}
+        quantity:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: Units to trade, positive, at the instrument's scale.
+        price:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: One unit in the calculation currency, 18 decimals.
+        amount:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: quantity × price, rounded half to even at the currency's scale.
+    RebalanceCalculation:
+      type: object
+      required: [profile_id, mode, currency, date, amount, min_trade_amount, total, total_after, cash_left, targets, trades,
+        unpriced, taxes_ignored]
+      description: Suggested trades; nothing was posted or stored.
+      properties:
+        profile_id: {type: string, format: uuid}
+        mode: {type: string, enum: [rebalance, deposit, withdraw]}
+        currency: {type: string, examples: [UAH]}
+        date: {type: string, format: date, description: 'The valuation date, today in Kyiv.'}
+        amount: {$ref: '#/components/schemas/Money'}
+        min_trade_amount: {$ref: '#/components/schemas/Money'}
+        total:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The value of the targeted holdings before the trades.
+        total_after:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Their value after the trades.
+        cash_left:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: The deposit plus the sales less the buys and the withdrawal.
+        targets:
+          type: array
+          description: Every target in target order.
+          items: {$ref: '#/components/schemas/RebalanceTarget'}
+        trades:
+          type: array
+          description: The suggested trades in target order; empty when the portfolio is balanced.
+          items: {$ref: '#/components/schemas/RebalanceTrade'}
+        unpriced:
+          type: array
+          items: {$ref: '#/components/schemas/UnpricedHolding'}
+        taxes_ignored:
+          type: boolean
+          const: true
+          description: Always true; the calculation ignores taxes (DOM-76).
     ImportFormat:
       type: string
       enum: [csv, privat24_xlsx]

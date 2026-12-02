@@ -16,6 +16,7 @@ import '../connections/connections_screen.dart' show connectFlow;
 import '../profiles/profile_labels.dart';
 import 'investment_dialogs.dart';
 import 'investment_labels.dart';
+import 'portfolio_screen.dart';
 
 /// Key of the Інвестиції scroll view.
 const investmentsListKey = ValueKey('investments-list');
@@ -74,14 +75,30 @@ class InvestmentsScreen extends ConsumerStatefulWidget {
 }
 
 class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
-  /// The account in the detail pane of a wide window.
+  /// The account, or with [_portfolio] the investment profile, in the
+  /// detail pane of a wide window.
   String? _selected;
+  bool _portfolio = false;
 
   void _open(String id, bool wide) {
     if (wide) {
-      setState(() => _selected = id);
+      setState(() {
+        _selected = id;
+        _portfolio = false;
+      });
     } else {
       context.go(custodyAccountPath(id));
+    }
+  }
+
+  void _openPortfolio(String profileId, bool wide) {
+    if (wide) {
+      setState(() {
+        _selected = profileId;
+        _portfolio = true;
+      });
+    } else {
+      context.go(portfolioPath(profileId));
     }
   }
 
@@ -94,8 +111,10 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final selected = _selected;
     final list = _AccountList(
       wide: wide,
-      selected: wide ? selected : null,
+      selected: wide && !_portfolio ? selected : null,
+      selectedPortfolio: wide && _portfolio ? selected : null,
       onOpen: (id) => _open(id, wide),
+      onOpenPortfolio: (id) => _openPortfolio(id, wide),
     );
     return Material(
       type: MaterialType.transparency,
@@ -128,10 +147,16 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                             bottom: FynonaTokens.space24,
                           ),
                           children: [
-                            CustodyAccountDetails(
-                              key: ValueKey(selected),
-                              id: selected,
-                            ),
+                            if (_portfolio)
+                              PortfolioDetails(
+                                key: ValueKey('portfolio-$selected'),
+                                id: selected,
+                              )
+                            else
+                              CustodyAccountDetails(
+                                key: ValueKey(selected),
+                                id: selected,
+                              ),
                           ],
                         ),
                 ),
@@ -145,12 +170,16 @@ class _AccountList extends ConsumerWidget {
   const _AccountList({
     required this.wide,
     required this.selected,
+    required this.selectedPortfolio,
     required this.onOpen,
+    required this.onOpenPortfolio,
   });
 
   final bool wide;
   final String? selected;
+  final String? selectedPortfolio;
   final ValueChanged<String> onOpen;
+  final ValueChanged<String> onOpenPortfolio;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -207,6 +236,19 @@ class _AccountList extends ConsumerWidget {
                 key: investmentsConnectHintKey,
                 child: Text(l.investmentsConnectHint),
               ),
+            for (final profile
+                in ref.watch(financeProfilesProvider).value ??
+                    const <FinanceProfile>[])
+              if (!profile.archived &&
+                  profile.template == ProfileTemplate.investment)
+                ListTile(
+                  key: portfolioTileKey(profile.id),
+                  leading: const Icon(Icons.donut_large_rounded),
+                  title: Text(l.portfolioOf(profile.name)),
+                  subtitle: Text(l.portfolioSubtitle),
+                  selected: profile.id == selectedPortfolio,
+                  onTap: () => onOpenPortfolio(profile.id),
+                ),
             switch (accounts) {
               AsyncData(:final value) when value.isEmpty => SectionBody(
                 key: investmentsEmptyKey,
@@ -526,7 +568,8 @@ class _Holdings extends StatelessWidget {
 }
 
 /// One holding: quantity, price with its source and day (or «no price»),
-/// value in the display currency, cost basis and unrealized result. An
+/// value in the display currency, cost basis and the server's unrealized
+/// result (in the cost currency, and in the display one when it differs). An
 /// instrument opens to its lots, sales and prices.
 class _HoldingTile extends StatelessWidget {
   const _HoldingTile({
@@ -546,7 +589,8 @@ class _HoldingTile extends StatelessWidget {
     final h = holding;
     final price = h.price;
     final display = h.displayValue;
-    final pnl = unrealizedPnl(h);
+    final pnl = h.unrealizedPnl;
+    final displayPnl = h.displayUnrealizedPnl;
     final caption = FynonaTypography.caption.copyWith(
       color: c.contentSecondary,
     );
@@ -564,7 +608,14 @@ class _HoldingTile extends StatelessWidget {
           l.investmentsCostBasis(h.costBasis.map(formatMoney).join(' · ')),
           if (estimated) l.investmentsEstimated,
         ].join(' · '),
-      if (pnl != null) l.investmentsPnl(formatMoney(pnl)),
+      if (pnl != null)
+        l.investmentsPnl(
+          [
+            formatMoney(pnl),
+            if (displayPnl != null && displayPnl.currency != pnl.currency)
+              formatMoney(displayPnl),
+          ].join(' · '),
+        ),
     ];
     final subtitle = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1996,4 +1996,184 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get investmentsEstimatedHint =>
       'Оціночна собівартість: приріст балансу гаманця за ціною на момент знімка, а не ціна купівлі.';
+
+  @override
+  String get portfolioTitle => 'Портфель';
+
+  @override
+  String portfolioOf(String name) {
+    return 'Портфель «$name»';
+  }
+
+  @override
+  String get portfolioSubtitle => 'Цільовий розподіл і ребалансування';
+
+  @override
+  String get portfolioAllocation => 'Розподіл: зараз і ціль';
+
+  @override
+  String portfolioTotal(String amount, String date) {
+    return 'Оцінено інструментів: $amount на $date';
+  }
+
+  @override
+  String get portfolioAllocationEmpty => 'Оцінених інструментів ще немає.';
+
+  @override
+  String portfolioCash(String amount) {
+    return 'Гроші поза розподілом: $amount';
+  }
+
+  @override
+  String get portfolioUnpriced => 'Не враховано';
+
+  @override
+  String portfolioUnpricedRow(String name, String quantity, String reason) {
+    return '$name: $quantity — $reason';
+  }
+
+  @override
+  String get portfolioNoPrice => 'немає ціни';
+
+  @override
+  String get portfolioNoRate => 'немає курсу валюти ціни';
+
+  @override
+  String portfolioRowLabel(
+    String name,
+    String value,
+    String current,
+    String target,
+  ) {
+    return '$name: $value, зараз $current відсотків, ціль $target відсотків';
+  }
+
+  @override
+  String portfolioRowLabelNoTarget(String name, String value, String current) {
+    return '$name: $value, зараз $current відсотків, без цілі';
+  }
+
+  @override
+  String portfolioCurrent(String percent) {
+    return 'Зараз: $percent %';
+  }
+
+  @override
+  String portfolioTarget(String percent) {
+    return 'Ціль: $percent %';
+  }
+
+  @override
+  String get portfolioNoTarget => 'Без цілі';
+
+  @override
+  String get portfolioTargets => 'Цільовий розподіл';
+
+  @override
+  String get portfolioTargetsEmpty => 'Цілей ще немає.';
+
+  @override
+  String portfolioPercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get portfolioEditTargets => 'Змінити цілі';
+
+  @override
+  String get portfolioBasis => 'Цілі за';
+
+  @override
+  String get portfolioBasisClass => 'класами інструментів';
+
+  @override
+  String get portfolioBasisInstrument => 'інструментами';
+
+  @override
+  String get portfolioNoInstruments => 'У портфелі ще немає інструментів.';
+
+  @override
+  String get portfolioWeightInvalid =>
+      'Відсоток більше 0 і до 100, не більше 4 знаків після коми';
+
+  @override
+  String portfolioSum(String sum) {
+    return 'Разом: $sum %';
+  }
+
+  @override
+  String get portfolioSumNeeded => 'має бути рівно 100 %';
+
+  @override
+  String get calculatorTitle => 'Калькулятор ребалансування';
+
+  @override
+  String get calculatorNote =>
+      'Це лише розрахунок: нічого не купується й не продається, податки не враховано.';
+
+  @override
+  String get calculatorNeedsTargets => 'Спершу задайте цілі.';
+
+  @override
+  String get calculatorMode => 'Режим';
+
+  @override
+  String get calculatorRebalance => 'Ребалансування';
+
+  @override
+  String get calculatorDeposit => 'Поповнення';
+
+  @override
+  String get calculatorWithdraw => 'Виведення';
+
+  @override
+  String get calculatorAmount => 'Сума';
+
+  @override
+  String get calculatorRun => 'Розрахувати';
+
+  @override
+  String get calculatorUpgrade =>
+      'Калькулятор не входить у ваш тариф. Цілі можна задавати на будь-якому тарифі.';
+
+  @override
+  String calculatorTrades(String mode) {
+    return 'Пропоновані угоди: $mode';
+  }
+
+  @override
+  String get calculatorBalanced => 'Портфель уже відповідає цілям.';
+
+  @override
+  String calculatorBuy(String quantity, String name, String amount) {
+    return 'Купити $quantity $name на $amount';
+  }
+
+  @override
+  String calculatorSell(String quantity, String name, String amount) {
+    return 'Продати $quantity $name на $amount';
+  }
+
+  @override
+  String calculatorPrice(String price) {
+    return 'Ціна: $price';
+  }
+
+  @override
+  String calculatorTotals(String before, String after) {
+    return 'Вартість: $before → $after';
+  }
+
+  @override
+  String calculatorCashLeft(String amount) {
+    return 'Залишок грошей: $amount';
+  }
+
+  @override
+  String calculatorUnreachable(String name) {
+    return 'Ціль «$name» недосяжна: немає інструмента з ціною';
+  }
+
+  @override
+  String get portfolioPercentSign => '%';
 }

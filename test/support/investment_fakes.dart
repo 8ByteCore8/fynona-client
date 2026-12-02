@@ -21,13 +21,28 @@ const sellId = 'iop-sell';
 /// broker account (UAH, USD, ACME, BOND) holding 10 ACME bought at 1000.00
 /// USD (priced manually at 120.00 USD) and 5 BOND without a price, and a
 /// connected wallet holding 0.5 BTC (Coinbase). The capital counts the
-/// holdings (holdings_total) and one unpriced instrument. Investment
-/// operations and prices are kept; a quantity of `0` is refused with `422`
-/// on `quantity`, an ISIN `US0000000000` with `409 instrument.duplicate`.
+/// holdings (holdings_total), split into money and classes as the server
+/// apportioned them (deliberately not the holdings' display values), and
+/// one unpriced instrument. Investment operations and prices are kept; a
+/// quantity of `0` is refused with `422` on `quantity`, an ISIN
+/// `US0000000000` with `409 instrument.duplicate`. The portfolio keeps its
+/// targets; the calculator answers fixed trades per mode, or `402` while
+/// [rebalanceAllowed] is false.
 final class FakeInvestmentServer extends FakeLedgerServer {
   FakeInvestmentServer() {
     holdingsTotal = '5000.00';
     unpriced = 1;
+    moneyTotal = '7345.67';
+    capitalClasses = [
+      {
+        'class': 'crypto',
+        'total': {'amount': '1200.01', 'currency': 'UAH'},
+      },
+      {
+        'class': 'stock',
+        'total': {'amount': '3799.99', 'currency': 'UAH'},
+      },
+    ];
     profiles.add({
       'id': investId,
       'template': 'investment',
@@ -77,6 +92,16 @@ final class FakeInvestmentServer extends FakeLedgerServer {
 
   /// Whether the lots of ACME include an oversold sale.
   bool oversold = true;
+
+  /// The saved targets of the investment profile and what they are by.
+  List<Map<String, Object?>> targets = [];
+  String? basis;
+
+  /// Whether the plan has `investments.rebalance` (MON-1).
+  bool rebalanceAllowed = true;
+
+  /// A code `PUT targets` is refused with (`422`), when set.
+  String? refuseTargets;
 
   /// What the source reported per `account/commodity`: the quantity, when
   /// and the difference to the book (INT-5, INT-6); none by default.
@@ -152,6 +177,8 @@ final class FakeInvestmentServer extends FakeLedgerServer {
     String? source,
     Map<String, Object?>? value,
     Map<String, Object?>? display,
+    Map<String, Object?>? pnl,
+    Map<String, Object?>? displayPnl,
   }) => {
     'account_id': account,
     'profile_id': investId,
@@ -167,6 +194,8 @@ final class FakeInvestmentServer extends FakeLedgerServer {
     'price_source': source,
     'value': value,
     'display_value': display,
+    'unrealized_pnl': pnl,
+    'display_unrealized_pnl': displayPnl,
   };
 
   List<Map<String, Object?>> get _holdings => [
@@ -191,6 +220,8 @@ final class FakeInvestmentServer extends FakeLedgerServer {
       source: 'manual',
       value: _money('1200.00', 'USD'),
       display: _money('3800.00', 'UAH'),
+      pnl: _money('200.00', 'USD'),
+      displayPnl: _money('633.33', 'UAH'),
     ),
     _holding(
       brokerId,
@@ -209,6 +240,8 @@ final class FakeInvestmentServer extends FakeLedgerServer {
       source: 'coinbase',
       value: _money('45000.00', 'USD'),
       display: _money('1200.00', 'UAH'),
+      pnl: _money('0.00', 'USD'),
+      displayPnl: _money('0.00', 'UAH'),
     ),
   ];
 
@@ -291,6 +324,154 @@ final class FakeInvestmentServer extends FakeLedgerServer {
         },
       );
 
+  /// The value and current weight of a class or an instrument held.
+  static const _held = {
+    'stock': ('3800.00', '76.00'),
+    'crypto': ('1200.00', '24.00'),
+    acmeId: ('3800.00', '76.00'),
+    btcId: ('1200.00', '24.00'),
+  };
+
+  static const _commodities = {acmeId: 'ACME', btcId: 'BTC', bondId: 'BOND'};
+
+  Map<String, Object?> get _portfolio {
+    final byInstrument = basis == 'instrument';
+    final targeted = {
+      for (final t in targets) (t['instrument_id'] ?? t['class'])! as String,
+    };
+    Map<String, Object?> item(String id, String target) => {
+      if (byInstrument) ...{
+        'instrument_id': id,
+        'commodity': _commodities[id],
+      } else
+        'class': id,
+      'targeted': target != '0',
+      'target_weight': target,
+      'value': _money(_held[id]?.$1 ?? '0.00', 'UAH'),
+      'weight': _held[id]?.$2 ?? '0.00',
+    };
+    return {
+      'profile_id': investId,
+      'basis': basis,
+      'targets': [
+        for (final t in targets)
+          {
+            ...t,
+            if (t['instrument_id'] case final String id)
+              'commodity': _commodities[id],
+          },
+      ],
+      'currency': 'UAH',
+      'date': '2026-11-28',
+      'total': _money('5000.00', 'UAH'),
+      'cash': _money('2345.67', 'UAH'),
+      'allocation': [
+        for (final t in targets)
+          item(
+            (t['instrument_id'] ?? t['class'])! as String,
+            t['weight']! as String,
+          ),
+        for (final id in byInstrument ? [acmeId, btcId] : ['crypto', 'stock'])
+          if (!targeted.contains(id)) item(id, '0'),
+      ],
+      'unpriced': [
+        {
+          'instrument_id': bondId,
+          'commodity': 'BOND',
+          'quantity': '5',
+          'reason': 'no_price',
+        },
+      ],
+    };
+  }
+
+  Map<String, Object?> _trade(
+    String side,
+    String instrument,
+    String cls,
+    String quantity,
+    String price,
+    String amount,
+  ) => {
+    'instrument_id': instrument,
+    'commodity': _commodities[instrument],
+    'class': cls,
+    'side': side,
+    'quantity': quantity,
+    'price': _money(price, 'UAH'),
+    'amount': _money(amount, 'UAH'),
+  };
+
+  Map<String, Object?> _calculation(Map<String, Object?> body) {
+    final mode = body['mode']! as String;
+    final trades = switch (mode) {
+      'deposit' => [
+        _trade('buy', acmeId, 'stock', '2', '380.000000000000000000', '760.00'),
+        _trade(
+          'buy',
+          btcId,
+          'crypto',
+          '0.00010000',
+          '2400000.000000000000000000',
+          '240.00',
+        ),
+      ],
+      'withdraw' => [
+        _trade(
+          'sell',
+          acmeId,
+          'stock',
+          '3',
+          '380.000000000000000000',
+          '1140.00',
+        ),
+      ],
+      _ => [
+        _trade(
+          'sell',
+          acmeId,
+          'stock',
+          '3',
+          '380.000000000000000000',
+          '1140.00',
+        ),
+        _trade(
+          'buy',
+          btcId,
+          'crypto',
+          '0.00047000',
+          '2400000.000000000000000000',
+          '1128.00',
+        ),
+      ],
+    };
+    return {
+      'profile_id': investId,
+      'mode': mode,
+      'currency': 'UAH',
+      'date': '2026-11-28',
+      'amount': _money(body['amount'] as String? ?? '0.00', 'UAH'),
+      'min_trade_amount': _money('0.00', 'UAH'),
+      'total': _money('5000.00', 'UAH'),
+      'total_after': _money('5000.00', 'UAH'),
+      'cash_left': _money('12.00', 'UAH'),
+      'targets': [
+        for (final t in targets)
+          {
+            ...t,
+            'reachable': true,
+            'value': _money('0.00', 'UAH'),
+            'current_weight': '0.00',
+            'value_after': _money('0.00', 'UAH'),
+            'weight_after': '0.00',
+          },
+      ],
+      'trades': trades,
+      'unpriced': <Object?>[],
+      'taxes_ignored': true,
+    };
+  }
+
   @override
   ResponseBody? respondMore(RequestOptions o) {
     final q = o.queryParameters;
@@ -321,6 +502,41 @@ final class FakeInvestmentServer extends FakeLedgerServer {
               if (q['profile'] == null || q['profile'] == investId) h,
           ],
         });
+      case ('GET', '/v1/portfolios/$investId/targets'):
+        return _json(200, _portfolio);
+      case ('PUT', '/v1/portfolios/$investId/targets'):
+        final body = FakeAuthServer.bodyOf(o);
+        if (refuseTargets case final code?) {
+          return _refuse(422, code, '/targets', 'Цілі не прийнято');
+        }
+        targets = [
+          for (final t in body['targets']! as List<Object?>)
+            Map<String, Object?>.of(t! as Map<String, Object?>),
+        ];
+        basis = targets.isEmpty
+            ? null
+            : targets.first.containsKey('instrument_id')
+            ? 'instrument'
+            : 'class';
+        return _json(200, _portfolio);
+      case ('POST', '/v1/portfolios/$investId/rebalance-calculations'):
+        if (!rebalanceAllowed) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'type': 'urn:fynona:problem:entitlement.exceeded',
+              'title': 'Entitlement exceeded',
+              'status': 402,
+              'code': 'entitlement.exceeded',
+              'request_id': 'req-402',
+              'entitlement': 'investments.rebalance',
+            }),
+            402,
+            headers: {
+              Headers.contentTypeHeader: ['application/problem+json'],
+            },
+          );
+        }
+        return _json(200, _calculation(FakeAuthServer.bodyOf(o)));
       case ('GET', '/v1/lots'):
         return _json(200, switch (q['instrument']) {
           acmeId => _lots,

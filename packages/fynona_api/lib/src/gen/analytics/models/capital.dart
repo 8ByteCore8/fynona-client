@@ -2,6 +2,7 @@
 
 import '../../accounts/models/money.dart';
 import '../../rates/models/rate_leg.dart';
+import 'capital_class.dart';
 
 /// The current capital (DOM-61, DOM-63).
 class Capital {
@@ -21,11 +22,17 @@ class Capital {
     /// The rates used, each once.
     required this.rates,
 
-    /// The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate, rounded on its own (DOM-63); zero without instruments.
+    /// The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate (DOM-63); zero without instruments. `money_total` + `holdings_total` = `total` exactly.
     required this.holdingsTotal,
 
     /// The instruments held without any price; they are left out of `total`.
     required this.unpriced,
+
+    /// The part of `total` from the currencies on the money accounts; `money_total` + `holdings_total` = `total` exactly. Without instruments it equals `total`.
+    required this.moneyTotal,
+
+    /// The part of `total` from the holdings per instrument class, in class name order; only classes held with a price. The class totals sum to `holdings_total` exactly.
+    required this.classes,
     this.additionalProperties = const {},
   });
 
@@ -43,6 +50,10 @@ class Capital {
       json["holdings_total"] as Map<String, Object?>,
     ),
     unpriced: json["unpriced"] as int,
+    moneyTotal: Money.fromJson(json["money_total"] as Map<String, Object?>),
+    classes: (json["classes"] as List<Object?>)
+        .map((item) => CapitalClass.fromJson(item as Map<String, Object?>))
+        .toList(),
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -64,11 +75,17 @@ class Capital {
   /// The rates used, each once.
   final List<RateLeg> rates;
 
-  /// The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate, rounded on its own (DOM-63); zero without instruments.
+  /// The part of `total` from the instruments held on the money accounts, each at quantity × its latest price × the price currency's rate (DOM-63); zero without instruments. `money_total` + `holdings_total` = `total` exactly.
   final Money holdingsTotal;
 
   /// The instruments held without any price; they are left out of `total`.
   final int unpriced;
+
+  /// The part of `total` from the currencies on the money accounts; `money_total` + `holdings_total` = `total` exactly. Without instruments it equals `total`.
+  final Money moneyTotal;
+
+  /// The part of `total` from the holdings per instrument class, in class name order; only classes held with a price. The class totals sum to `holdings_total` exactly.
+  final List<CapitalClass> classes;
 
   static const _knownKeys = <String>{
     "scope",
@@ -78,6 +95,8 @@ class Capital {
     "rates",
     "holdings_total",
     "unpriced",
+    "money_total",
+    "classes",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -92,5 +111,7 @@ class Capital {
     "rates": this.rates.map((item) => item.toJson()).toList(),
     "holdings_total": this.holdingsTotal.toJson(),
     "unpriced": this.unpriced,
+    "money_total": this.moneyTotal.toJson(),
+    "classes": this.classes.map((item) => item.toJson()).toList(),
   };
 }

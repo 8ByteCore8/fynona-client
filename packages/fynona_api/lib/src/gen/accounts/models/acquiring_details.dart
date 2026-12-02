@@ -2,7 +2,7 @@
 
 import 'package:fynona_core/fynona_core.dart' as mapped1;
 
-abstract final class _Scalar555 {
+abstract final class _Scalar559 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches25(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -19,7 +19,7 @@ abstract final class _Scalar555 {
   }
 }
 
-abstract final class _Scalar556 {
+abstract final class _Scalar560 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches26(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -36,7 +36,7 @@ abstract final class _Scalar556 {
   }
 }
 
-abstract final class _Scalar557 {
+abstract final class _Scalar561 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches27(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -82,9 +82,9 @@ class AcquiringDetails {
 
   factory AcquiringDetails.fromJson(Map<String, Object?> json) =>
       AcquiringDetails(
-        gross: _Scalar555.read(json["gross"]),
-        fee: _Scalar556.read(json["fee"]),
-        net: _Scalar557.read(json["net"]),
+        gross: _Scalar559.read(json["gross"]),
+        fee: _Scalar560.read(json["fee"]),
+        net: _Scalar561.read(json["net"]),
         rrn: json["rrn"] as String,
         approvalCode: json["approval_code"] as String,
         shortQrId: json["short_qr_id"] as String,
@@ -139,9 +139,9 @@ class AcquiringDetails {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "gross": _Scalar555.write(this.gross),
-    "fee": _Scalar556.write(this.fee),
-    "net": _Scalar557.write(this.net),
+    "gross": _Scalar559.write(this.gross),
+    "fee": _Scalar560.write(this.fee),
+    "net": _Scalar561.write(this.net),
     "rrn": this.rrn,
     "approval_code": this.approvalCode,
     "short_qr_id": this.shortQrId,

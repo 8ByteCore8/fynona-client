@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'receipt_payment_method.dart';
 
-abstract final class _Scalar579 {
+abstract final class _Scalar583 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches28(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -41,7 +41,7 @@ class ReceiptPayment {
 
   factory ReceiptPayment.fromJson(Map<String, Object?> json) => ReceiptPayment(
     method: ReceiptPaymentMethod.fromJson(json["method"]),
-    amount: _Scalar579.read(json["amount"]),
+    amount: _Scalar583.read(json["amount"]),
     rrn: json.containsKey("rrn") ? json["rrn"] as String : null,
     authCode: json.containsKey("auth_code")
         ? json["auth_code"] as String
@@ -88,7 +88,7 @@ class ReceiptPayment {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "method": this.method.toJson(),
-    "amount": _Scalar579.write(this.amount),
+    "amount": _Scalar583.write(this.amount),
     if (this.rrn != null) "rrn": this.rrn,
     if (this.authCode != null) "auth_code": this.authCode,
     if (this.cardMask != null) "card_mask": this.cardMask,

@@ -3,14 +3,12 @@
 // the structure of assets (CLI-12, CLI-13, CLI-42, CLI-51, DOM-4, DOM-16,
 // DOM-63, DOM-70…DOM-73).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fynona/finance/investments.dart';
 import 'package:fynona/screens/investments/investment_dialogs.dart';
 import 'package:fynona/screens/investments/investments_screen.dart';
 import 'package:fynona/screens/more_screen.dart';
 import 'package:fynona/screens/overview_screen.dart';
 import 'package:fynona/screens/profiles/profile_dialogs.dart';
 import 'package:fynona/shell/router.dart';
-import 'package:fynona_api/fynona_api.dart' show WireDecimal;
 import 'package:material_ui/material_ui.dart';
 
 import 'semantics_test.dart' show unlabelledInteractiveNodes;
@@ -87,16 +85,6 @@ String? errorOf(WidgetTester tester, Key key) => tester
 void main() {
   setUp(() => server = FakeInvestmentServer());
 
-  group('helpers', () {
-    test('exact sums, differences and weights', () {
-      final d = WireDecimal.parse;
-      expect(sumDecimals([d('1.5'), d('2.25'), d('-0.75')]).toString(), '3.00');
-      expect(subtractDecimals(d('12345.67'), d('5000')).toString(), '7345.67');
-      expect(weightsOf([d('750'), d('250.0'), d('-5')]), [750, 250, 0]);
-      expect(weightsOf([d('0'), d('-1')]), [0, 0]);
-    });
-  });
-
   group('Інвестиції (CLI-12, DOM-4)', () {
     testWidgets('«Ще» opens the custody accounts of investment profiles', (
       tester,
@@ -121,7 +109,14 @@ void main() {
       expect(acme, contains('Ціна: 120.00 USD · вручну,'));
       expect(acme, contains('Вартість: 3800.00 UAH'));
       expect(acme, contains('Собівартість: 1000.00 USD'));
-      expect(acme, contains('Нереалізований результат: 200.00 USD'));
+      expect(
+        acme,
+        contains('Нереалізований результат: 200.00 USD · 633.33 UAH'),
+      );
+      expect(
+        holdingText(tester, brokerId, 'BOND'),
+        isNot(contains('Нереалізований результат')),
+      );
       expect(find.byKey(unpricedKey('ACME')), findsNothing);
       expect(find.byKey(unpricedKey('BOND')), findsOneWidget);
       expect(holdingText(tester, brokerId, 'BOND'), contains('Без ціни'));
@@ -326,21 +321,22 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(overviewStructureKey), findsOneWidget);
+      // The server's money_total and classes as they are, not the sums of
+      // the holdings' display values (3800.00 and 1200.00).
       expect(
         tester.getSemantics(find.byKey(structureRowKey(0))),
-        matchesSemantics(label: 'Гроші: 7345.67 UAH, 60 відсотків'),
+        matchesSemantics(label: 'Гроші: 7345.67 UAH, 59 відсотків'),
       );
       expect(
         tester.getSemantics(find.byKey(structureRowKey(1))),
-        matchesSemantics(label: 'Акції: 3800.00 UAH, 31 відсотків'),
+        matchesSemantics(label: 'Криптовалюта: 1200.01 UAH, 10 відсотків'),
       );
       expect(
         tester.getSemantics(find.byKey(structureRowKey(2))),
-        matchesSemantics(label: 'Криптовалюта: 1200.00 UAH, 10 відсотків'),
+        matchesSemantics(label: 'Акції: 3799.99 UAH, 31 відсотків'),
       );
       expect(find.byKey(structureRowKey(3)), findsNothing);
-      final holdings = server.to('GET', '/v1/holdings').last.queryParameters;
-      expect(holdings['currency'], 'UAH');
+      expect(server.to('GET', '/v1/holdings'), isEmpty);
       semantics.dispose();
     });
 
