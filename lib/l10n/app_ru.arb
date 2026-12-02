@@ -579,5 +579,313 @@
   "reconMismatchHint": "Количество в учёте не совпадает с данными источника: часть операций не загружена или загружена дважды. Синхронизируйте подключение; для IBKR проверьте, что Flex Query охватывает все сделки, для кошелька — что ручные операции не дублируют синхронизированные.",
   "reconNoReport": "Источник ещё не сообщил количество: синхронизируйте подключение.",
   "investmentsEstimated": "оценочная",
-  "investmentsEstimatedHint": "Оценочная себестоимость: прирост баланса кошелька по цене на момент снимка, а не цена покупки."
+  "investmentsEstimatedHint": "Оценочная себестоимость: прирост баланса кошелька по цене на момент снимка, а не цена покупки.",
+  "portfolioTitle": "Портфель",
+  "@portfolioTitle": {
+    "description": "Portfolio screen title without a profile name."
+  },
+  "portfolioOf": "Портфель «{name}»",
+  "@portfolioOf": {
+    "description": "Portfolio of an investment profile: tile and screen title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioSubtitle": "Целевое распределение и ребалансировка",
+  "@portfolioSubtitle": {
+    "description": "Portfolio tile subtitle."
+  },
+  "portfolioAllocation": "Распределение: сейчас и цель",
+  "@portfolioAllocation": {
+    "description": "Portfolio: current vs target allocation section title."
+  },
+  "portfolioTotal": "Оценено инструментов: {amount} на {date}",
+  "@portfolioTotal": {
+    "description": "Portfolio: value of the priced instruments and the valuation date.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioAllocationEmpty": "Оценённых инструментов пока нет.",
+  "@portfolioAllocationEmpty": {
+    "description": "Portfolio: no priced instruments."
+  },
+  "portfolioCash": "Деньги вне распределения: {amount}",
+  "@portfolioCash": {
+    "description": "Portfolio: money on the profile's accounts, outside the weights.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioUnpriced": "Не учтено",
+  "@portfolioUnpriced": {
+    "description": "Portfolio: holdings left out of the weights section title."
+  },
+  "portfolioUnpricedRow": "{name}: {quantity} — {reason}",
+  "@portfolioUnpricedRow": {
+    "description": "Portfolio: one holding left out and why.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioNoPrice": "нет цены",
+  "@portfolioNoPrice": {
+    "description": "Portfolio: left out, no price."
+  },
+  "portfolioNoRate": "нет курса валюты цены",
+  "@portfolioNoRate": {
+    "description": "Portfolio: left out, no rate of the price currency."
+  },
+  "portfolioRowLabel": "{name}: {value}, сейчас {current} процентов, цель {target} процентов",
+  "@portfolioRowLabel": {
+    "description": "Screen-reader label of an allocation row with a target.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioRowLabelNoTarget": "{name}: {value}, сейчас {current} процентов, без цели",
+  "@portfolioRowLabelNoTarget": {
+    "description": "Screen-reader label of an allocation row without a target.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioCurrent": "Сейчас: {percent} %",
+  "@portfolioCurrent": {
+    "description": "Allocation row: current weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioTarget": "Цель: {percent} %",
+  "@portfolioTarget": {
+    "description": "Allocation row: target weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioNoTarget": "Без цели",
+  "@portfolioNoTarget": {
+    "description": "Allocation row: held without a target."
+  },
+  "portfolioTargets": "Целевое распределение",
+  "@portfolioTargets": {
+    "description": "Portfolio: targets section title."
+  },
+  "portfolioTargetsEmpty": "Целей пока нет.",
+  "@portfolioTargetsEmpty": {
+    "description": "Portfolio: no targets yet."
+  },
+  "portfolioPercent": "{percent} %",
+  "@portfolioPercent": {
+    "description": "A target weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioEditTargets": "Изменить цели",
+  "@portfolioEditTargets": {
+    "description": "Portfolio: edit the targets (tile and dialog title)."
+  },
+  "portfolioBasis": "Цели по",
+  "@portfolioBasis": {
+    "description": "Targets editor: what the targets are by."
+  },
+  "portfolioBasisClass": "классам инструментов",
+  "@portfolioBasisClass": {
+    "description": "Targets editor: by instrument class."
+  },
+  "portfolioBasisInstrument": "инструментам",
+  "@portfolioBasisInstrument": {
+    "description": "Targets editor: by instrument."
+  },
+  "portfolioNoInstruments": "В портфеле пока нет инструментов.",
+  "@portfolioNoInstruments": {
+    "description": "Targets editor: the profile holds no instrument."
+  },
+  "portfolioWeightInvalid": "Процент больше 0 и до 100, не более 4 знаков после запятой",
+  "@portfolioWeightInvalid": {
+    "description": "Targets editor: a weight the server refuses."
+  },
+  "portfolioSum": "Итого: {sum} %",
+  "@portfolioSum": {
+    "description": "Targets editor: live exact sum of the weights.",
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioSumNeeded": "должно быть ровно 100 %",
+  "@portfolioSumNeeded": {
+    "description": "Targets editor: the sum must be exactly 100."
+  },
+  "calculatorTitle": "Калькулятор ребалансировки",
+  "@calculatorTitle": {
+    "description": "Rebalancing calculator section title."
+  },
+  "calculatorNote": "Это только расчёт: ничего не покупается и не продаётся, налоги не учтены.",
+  "@calculatorNote": {
+    "description": "Calculator: nothing is executed, taxes ignored (DOM-76)."
+  },
+  "calculatorNeedsTargets": "Сначала задайте цели.",
+  "@calculatorNeedsTargets": {
+    "description": "Calculator: no targets yet."
+  },
+  "calculatorMode": "Режим",
+  "@calculatorMode": {
+    "description": "Calculator: mode field."
+  },
+  "calculatorRebalance": "Ребалансировка",
+  "@calculatorRebalance": {
+    "description": "Calculator mode: rebalance."
+  },
+  "calculatorDeposit": "Пополнение",
+  "@calculatorDeposit": {
+    "description": "Calculator mode: deposit."
+  },
+  "calculatorWithdraw": "Вывод",
+  "@calculatorWithdraw": {
+    "description": "Calculator mode: withdraw."
+  },
+  "calculatorAmount": "Сумма",
+  "@calculatorAmount": {
+    "description": "Calculator: amount to deposit or withdraw."
+  },
+  "calculatorRun": "Рассчитать",
+  "@calculatorRun": {
+    "description": "Calculator: run."
+  },
+  "calculatorUpgrade": "Калькулятор не входит в ваш тариф. Цели можно задавать на любом тарифе.",
+  "@calculatorUpgrade": {
+    "description": "Calculator: not on the plan (402); targets stay editable."
+  },
+  "calculatorTrades": "Предлагаемые сделки: {mode}",
+  "@calculatorTrades": {
+    "description": "Calculator: suggested trades title with the mode.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorBalanced": "Портфель уже соответствует целям.",
+  "@calculatorBalanced": {
+    "description": "Calculator: no trades needed."
+  },
+  "calculatorBuy": "Купить {quantity} {name} на {amount}",
+  "@calculatorBuy": {
+    "description": "Calculator: a suggested buy.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorSell": "Продать {quantity} {name} на {amount}",
+  "@calculatorSell": {
+    "description": "Calculator: a suggested sale.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorPrice": "Цена: {price}",
+  "@calculatorPrice": {
+    "description": "Calculator: unit price of a trade.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorTotals": "Стоимость: {before} → {after}",
+  "@calculatorTotals": {
+    "description": "Calculator: value of the targeted holdings before and after.",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorCashLeft": "Остаток денег: {amount}",
+  "@calculatorCashLeft": {
+    "description": "Calculator: money the trades leave.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorUnreachable": "Цель «{name}» недостижима: нет инструмента с ценой",
+  "@calculatorUnreachable": {
+    "description": "Calculator: a target without a priced instrument.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioPercentSign": "%",
+  "@portfolioPercentSign": {
+    "description": "Targets editor: the unit after a weight field."
+  }
 }

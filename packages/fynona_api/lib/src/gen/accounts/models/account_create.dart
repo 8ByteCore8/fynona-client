@@ -6,7 +6,7 @@ import 'account_kind.dart';
 import 'iban.dart';
 import 'money.dart';
 
-abstract final class _Scalar516 {
+abstract final class _Scalar520 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches23(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -63,7 +63,7 @@ class AccountCreate {
       name: json["name"] as String,
       iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
       openingBalance: json.containsKey("opening_balance")
-          ? _Scalar516.read(json["opening_balance"])
+          ? _Scalar520.read(json["opening_balance"])
           : null,
       openingBalances: json.containsKey("opening_balances")
           ? (json["opening_balances"] as List<Object?>)
@@ -117,7 +117,7 @@ class AccountCreate {
     if (this.openingBalance != null)
       "opening_balance": switch (this.openingBalance) {
         null => null,
-        final item => _Scalar516.write(item),
+        final item => _Scalar520.write(item),
       },
     if (this.openingBalances != null)
       "opening_balances": this.openingBalances

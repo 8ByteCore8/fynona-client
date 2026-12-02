@@ -94,6 +94,12 @@ class Holding {
 
     /// The value in the display currency on the valuation date; null while unpriced or without a rate.
     required this.displayValue,
+
+    /// The value in the cost currency (quantity × price × the price currency's rate ÷ the cost currency's rate, rounded half to even once) less `cost_basis`; null for a currency, while unpriced, when the open lots cost more than one currency, or without a rate.
+    required this.unrealizedPnl,
+
+    /// `display_value` less the cost basis converted into the display currency on the valuation date; null whenever `unrealized_pnl` or `display_value` is.
+    required this.displayUnrealizedPnl,
     this.additionalProperties = const {},
   });
 
@@ -121,6 +127,12 @@ class Holding {
     }
     if (!json.containsKey("display_value")) {
       throw ArgumentError("Missing required property: display_value");
+    }
+    if (!json.containsKey("unrealized_pnl")) {
+      throw ArgumentError("Missing required property: unrealized_pnl");
+    }
+    if (!json.containsKey("display_unrealized_pnl")) {
+      throw ArgumentError("Missing required property: display_unrealized_pnl");
     }
     return Holding(
       accountId: json["account_id"] as String,
@@ -155,6 +167,14 @@ class Holding {
       displayValue: json["display_value"] == null
           ? null
           : Money.fromJson(json["display_value"] as Map<String, Object?>),
+      unrealizedPnl: json["unrealized_pnl"] == null
+          ? null
+          : Money.fromJson(json["unrealized_pnl"] as Map<String, Object?>),
+      displayUnrealizedPnl: json["display_unrealized_pnl"] == null
+          ? null
+          : Money.fromJson(
+              json["display_unrealized_pnl"] as Map<String, Object?>,
+            ),
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -201,6 +221,12 @@ class Holding {
   /// The value in the display currency on the valuation date; null while unpriced or without a rate.
   final Money? displayValue;
 
+  /// The value in the cost currency (quantity × price × the price currency's rate ÷ the cost currency's rate, rounded half to even once) less `cost_basis`; null for a currency, while unpriced, when the open lots cost more than one currency, or without a rate.
+  final Money? unrealizedPnl;
+
+  /// `display_value` less the cost basis converted into the display currency on the valuation date; null whenever `unrealized_pnl` or `display_value` is.
+  final Money? displayUnrealizedPnl;
+
   static const _knownKeys = <String>{
     "account_id",
     "profile_id",
@@ -216,6 +242,8 @@ class Holding {
     "price_source",
     "value",
     "display_value",
+    "unrealized_pnl",
+    "display_unrealized_pnl",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -243,6 +271,8 @@ class Holding {
     "price_source": this.priceSource,
     "value": this.value?.toJson(),
     "display_value": this.displayValue?.toJson(),
+    "unrealized_pnl": this.unrealizedPnl?.toJson(),
+    "display_unrealized_pnl": this.displayUnrealizedPnl?.toJson(),
   };
 }
 

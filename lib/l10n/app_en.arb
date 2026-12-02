@@ -579,5 +579,313 @@
   "reconMismatchHint": "The book quantity differs from the source's: some operations are missing or loaded twice. Sync the connection; for IBKR check that the Flex Query covers every trade, for a wallet that manual operations do not repeat synced ones.",
   "reconNoReport": "The source has not reported a quantity yet: sync the connection.",
   "investmentsEstimated": "estimated",
-  "investmentsEstimatedHint": "Estimated cost: the wallet balance increase valued at the snapshot's price, not a price paid."
+  "investmentsEstimatedHint": "Estimated cost: the wallet balance increase valued at the snapshot's price, not a price paid.",
+  "portfolioTitle": "Portfolio",
+  "@portfolioTitle": {
+    "description": "Portfolio screen title without a profile name."
+  },
+  "portfolioOf": "Portfolio “{name}”",
+  "@portfolioOf": {
+    "description": "Portfolio of an investment profile: tile and screen title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioSubtitle": "Target allocation and rebalancing",
+  "@portfolioSubtitle": {
+    "description": "Portfolio tile subtitle."
+  },
+  "portfolioAllocation": "Allocation: current and target",
+  "@portfolioAllocation": {
+    "description": "Portfolio: current vs target allocation section title."
+  },
+  "portfolioTotal": "Instruments valued: {amount} on {date}",
+  "@portfolioTotal": {
+    "description": "Portfolio: value of the priced instruments and the valuation date.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioAllocationEmpty": "No priced instruments yet.",
+  "@portfolioAllocationEmpty": {
+    "description": "Portfolio: no priced instruments."
+  },
+  "portfolioCash": "Money outside the allocation: {amount}",
+  "@portfolioCash": {
+    "description": "Portfolio: money on the profile's accounts, outside the weights.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioUnpriced": "Left out",
+  "@portfolioUnpriced": {
+    "description": "Portfolio: holdings left out of the weights section title."
+  },
+  "portfolioUnpricedRow": "{name}: {quantity} — {reason}",
+  "@portfolioUnpricedRow": {
+    "description": "Portfolio: one holding left out and why.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioNoPrice": "no price",
+  "@portfolioNoPrice": {
+    "description": "Portfolio: left out, no price."
+  },
+  "portfolioNoRate": "no rate for the price currency",
+  "@portfolioNoRate": {
+    "description": "Portfolio: left out, no rate of the price currency."
+  },
+  "portfolioRowLabel": "{name}: {value}, now {current} percent, target {target} percent",
+  "@portfolioRowLabel": {
+    "description": "Screen-reader label of an allocation row with a target.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioRowLabelNoTarget": "{name}: {value}, now {current} percent, no target",
+  "@portfolioRowLabelNoTarget": {
+    "description": "Screen-reader label of an allocation row without a target.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioCurrent": "Now: {percent} %",
+  "@portfolioCurrent": {
+    "description": "Allocation row: current weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioTarget": "Target: {percent} %",
+  "@portfolioTarget": {
+    "description": "Allocation row: target weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioNoTarget": "No target",
+  "@portfolioNoTarget": {
+    "description": "Allocation row: held without a target."
+  },
+  "portfolioTargets": "Target allocation",
+  "@portfolioTargets": {
+    "description": "Portfolio: targets section title."
+  },
+  "portfolioTargetsEmpty": "No targets yet.",
+  "@portfolioTargetsEmpty": {
+    "description": "Portfolio: no targets yet."
+  },
+  "portfolioPercent": "{percent} %",
+  "@portfolioPercent": {
+    "description": "A target weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioEditTargets": "Edit targets",
+  "@portfolioEditTargets": {
+    "description": "Portfolio: edit the targets (tile and dialog title)."
+  },
+  "portfolioBasis": "Targets by",
+  "@portfolioBasis": {
+    "description": "Targets editor: what the targets are by."
+  },
+  "portfolioBasisClass": "instrument class",
+  "@portfolioBasisClass": {
+    "description": "Targets editor: by instrument class."
+  },
+  "portfolioBasisInstrument": "instrument",
+  "@portfolioBasisInstrument": {
+    "description": "Targets editor: by instrument."
+  },
+  "portfolioNoInstruments": "The portfolio holds no instruments yet.",
+  "@portfolioNoInstruments": {
+    "description": "Targets editor: the profile holds no instrument."
+  },
+  "portfolioWeightInvalid": "A percent above 0 and up to 100, at most 4 decimals",
+  "@portfolioWeightInvalid": {
+    "description": "Targets editor: a weight the server refuses."
+  },
+  "portfolioSum": "Total: {sum} %",
+  "@portfolioSum": {
+    "description": "Targets editor: live exact sum of the weights.",
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioSumNeeded": "must be exactly 100 %",
+  "@portfolioSumNeeded": {
+    "description": "Targets editor: the sum must be exactly 100."
+  },
+  "calculatorTitle": "Rebalancing calculator",
+  "@calculatorTitle": {
+    "description": "Rebalancing calculator section title."
+  },
+  "calculatorNote": "This is only a calculation: nothing is bought or sold, and taxes are ignored.",
+  "@calculatorNote": {
+    "description": "Calculator: nothing is executed, taxes ignored (DOM-76)."
+  },
+  "calculatorNeedsTargets": "Set the targets first.",
+  "@calculatorNeedsTargets": {
+    "description": "Calculator: no targets yet."
+  },
+  "calculatorMode": "Mode",
+  "@calculatorMode": {
+    "description": "Calculator: mode field."
+  },
+  "calculatorRebalance": "Rebalance",
+  "@calculatorRebalance": {
+    "description": "Calculator mode: rebalance."
+  },
+  "calculatorDeposit": "Deposit",
+  "@calculatorDeposit": {
+    "description": "Calculator mode: deposit."
+  },
+  "calculatorWithdraw": "Withdraw",
+  "@calculatorWithdraw": {
+    "description": "Calculator mode: withdraw."
+  },
+  "calculatorAmount": "Amount",
+  "@calculatorAmount": {
+    "description": "Calculator: amount to deposit or withdraw."
+  },
+  "calculatorRun": "Calculate",
+  "@calculatorRun": {
+    "description": "Calculator: run."
+  },
+  "calculatorUpgrade": "The calculator is not on your plan. Targets can be set on any plan.",
+  "@calculatorUpgrade": {
+    "description": "Calculator: not on the plan (402); targets stay editable."
+  },
+  "calculatorTrades": "Suggested trades: {mode}",
+  "@calculatorTrades": {
+    "description": "Calculator: suggested trades title with the mode.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorBalanced": "The portfolio already matches the targets.",
+  "@calculatorBalanced": {
+    "description": "Calculator: no trades needed."
+  },
+  "calculatorBuy": "Buy {quantity} {name} for {amount}",
+  "@calculatorBuy": {
+    "description": "Calculator: a suggested buy.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorSell": "Sell {quantity} {name} for {amount}",
+  "@calculatorSell": {
+    "description": "Calculator: a suggested sale.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorPrice": "Price: {price}",
+  "@calculatorPrice": {
+    "description": "Calculator: unit price of a trade.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorTotals": "Value: {before} → {after}",
+  "@calculatorTotals": {
+    "description": "Calculator: value of the targeted holdings before and after.",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorCashLeft": "Money left: {amount}",
+  "@calculatorCashLeft": {
+    "description": "Calculator: money the trades leave.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorUnreachable": "Target “{name}” is unreachable: no priced instrument",
+  "@calculatorUnreachable": {
+    "description": "Calculator: a target without a priced instrument.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioPercentSign": "%",
+  "@portfolioPercentSign": {
+    "description": "Targets editor: the unit after a weight field."
+  }
 }

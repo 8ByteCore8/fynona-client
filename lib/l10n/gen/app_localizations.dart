@@ -3584,6 +3584,287 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Оціночна собівартість: приріст балансу гаманця за ціною на момент знімка, а не ціна купівлі.'**
   String get investmentsEstimatedHint;
+
+  /// Portfolio screen title without a profile name.
+  ///
+  /// In uk, this message translates to:
+  /// **'Портфель'**
+  String get portfolioTitle;
+
+  /// Portfolio of an investment profile: tile and screen title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Портфель «{name}»'**
+  String portfolioOf(String name);
+
+  /// Portfolio tile subtitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цільовий розподіл і ребалансування'**
+  String get portfolioSubtitle;
+
+  /// Portfolio: current vs target allocation section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розподіл: зараз і ціль'**
+  String get portfolioAllocation;
+
+  /// Portfolio: value of the priced instruments and the valuation date.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оцінено інструментів: {amount} на {date}'**
+  String portfolioTotal(String amount, String date);
+
+  /// Portfolio: no priced instruments.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оцінених інструментів ще немає.'**
+  String get portfolioAllocationEmpty;
+
+  /// Portfolio: money on the profile's accounts, outside the weights.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гроші поза розподілом: {amount}'**
+  String portfolioCash(String amount);
+
+  /// Portfolio: holdings left out of the weights section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не враховано'**
+  String get portfolioUnpriced;
+
+  /// Portfolio: one holding left out and why.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: {quantity} — {reason}'**
+  String portfolioUnpricedRow(String name, String quantity, String reason);
+
+  /// Portfolio: left out, no price.
+  ///
+  /// In uk, this message translates to:
+  /// **'немає ціни'**
+  String get portfolioNoPrice;
+
+  /// Portfolio: left out, no rate of the price currency.
+  ///
+  /// In uk, this message translates to:
+  /// **'немає курсу валюти ціни'**
+  String get portfolioNoRate;
+
+  /// Screen-reader label of an allocation row with a target.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: {value}, зараз {current} відсотків, ціль {target} відсотків'**
+  String portfolioRowLabel(
+    String name,
+    String value,
+    String current,
+    String target,
+  );
+
+  /// Screen-reader label of an allocation row without a target.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: {value}, зараз {current} відсотків, без цілі'**
+  String portfolioRowLabelNoTarget(String name, String value, String current);
+
+  /// Allocation row: current weight.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зараз: {percent} %'**
+  String portfolioCurrent(String percent);
+
+  /// Allocation row: target weight.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціль: {percent} %'**
+  String portfolioTarget(String percent);
+
+  /// Allocation row: held without a target.
+  ///
+  /// In uk, this message translates to:
+  /// **'Без цілі'**
+  String get portfolioNoTarget;
+
+  /// Portfolio: targets section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цільовий розподіл'**
+  String get portfolioTargets;
+
+  /// Portfolio: no targets yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цілей ще немає.'**
+  String get portfolioTargetsEmpty;
+
+  /// A target weight.
+  ///
+  /// In uk, this message translates to:
+  /// **'{percent} %'**
+  String portfolioPercent(String percent);
+
+  /// Portfolio: edit the targets (tile and dialog title).
+  ///
+  /// In uk, this message translates to:
+  /// **'Змінити цілі'**
+  String get portfolioEditTargets;
+
+  /// Targets editor: what the targets are by.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цілі за'**
+  String get portfolioBasis;
+
+  /// Targets editor: by instrument class.
+  ///
+  /// In uk, this message translates to:
+  /// **'класами інструментів'**
+  String get portfolioBasisClass;
+
+  /// Targets editor: by instrument.
+  ///
+  /// In uk, this message translates to:
+  /// **'інструментами'**
+  String get portfolioBasisInstrument;
+
+  /// Targets editor: the profile holds no instrument.
+  ///
+  /// In uk, this message translates to:
+  /// **'У портфелі ще немає інструментів.'**
+  String get portfolioNoInstruments;
+
+  /// Targets editor: a weight the server refuses.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відсоток більше 0 і до 100, не більше 4 знаків після коми'**
+  String get portfolioWeightInvalid;
+
+  /// Targets editor: live exact sum of the weights.
+  ///
+  /// In uk, this message translates to:
+  /// **'Разом: {sum} %'**
+  String portfolioSum(String sum);
+
+  /// Targets editor: the sum must be exactly 100.
+  ///
+  /// In uk, this message translates to:
+  /// **'має бути рівно 100 %'**
+  String get portfolioSumNeeded;
+
+  /// Rebalancing calculator section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Калькулятор ребалансування'**
+  String get calculatorTitle;
+
+  /// Calculator: nothing is executed, taxes ignored (DOM-76).
+  ///
+  /// In uk, this message translates to:
+  /// **'Це лише розрахунок: нічого не купується й не продається, податки не враховано.'**
+  String get calculatorNote;
+
+  /// Calculator: no targets yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'Спершу задайте цілі.'**
+  String get calculatorNeedsTargets;
+
+  /// Calculator: mode field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим'**
+  String get calculatorMode;
+
+  /// Calculator mode: rebalance.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ребалансування'**
+  String get calculatorRebalance;
+
+  /// Calculator mode: deposit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поповнення'**
+  String get calculatorDeposit;
+
+  /// Calculator mode: withdraw.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виведення'**
+  String get calculatorWithdraw;
+
+  /// Calculator: amount to deposit or withdraw.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума'**
+  String get calculatorAmount;
+
+  /// Calculator: run.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розрахувати'**
+  String get calculatorRun;
+
+  /// Calculator: not on the plan (402); targets stay editable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Калькулятор не входить у ваш тариф. Цілі можна задавати на будь-якому тарифі.'**
+  String get calculatorUpgrade;
+
+  /// Calculator: suggested trades title with the mode.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропоновані угоди: {mode}'**
+  String calculatorTrades(String mode);
+
+  /// Calculator: no trades needed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Портфель уже відповідає цілям.'**
+  String get calculatorBalanced;
+
+  /// Calculator: a suggested buy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Купити {quantity} {name} на {amount}'**
+  String calculatorBuy(String quantity, String name, String amount);
+
+  /// Calculator: a suggested sale.
+  ///
+  /// In uk, this message translates to:
+  /// **'Продати {quantity} {name} на {amount}'**
+  String calculatorSell(String quantity, String name, String amount);
+
+  /// Calculator: unit price of a trade.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціна: {price}'**
+  String calculatorPrice(String price);
+
+  /// Calculator: value of the targeted holdings before and after.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вартість: {before} → {after}'**
+  String calculatorTotals(String before, String after);
+
+  /// Calculator: money the trades leave.
+  ///
+  /// In uk, this message translates to:
+  /// **'Залишок грошей: {amount}'**
+  String calculatorCashLeft(String amount);
+
+  /// Calculator: a target without a priced instrument.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціль «{name}» недосяжна: немає інструмента з ціною'**
+  String calculatorUnreachable(String name);
+
+  /// Targets editor: the unit after a weight field.
+  ///
+  /// In uk, this message translates to:
+  /// **'%'**
+  String get portfolioPercentSign;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import '../screens/categories/categories_screen.dart';
 import '../screens/connections/connections_screen.dart';
 import '../screens/imports/import_screen.dart';
 import '../screens/investments/investments_screen.dart';
+import '../screens/investments/portfolio_screen.dart';
 import '../screens/links/reconciliation_screen.dart';
 import '../screens/links/transfers_screen.dart';
 import '../screens/more_screen.dart';
@@ -54,6 +55,11 @@ const investmentsPath = '$morePath/investments';
 /// One custody account on its own screen (compact windows; CLI-13).
 String custodyAccountPath(String id) =>
     '$investmentsPath/${Uri.encodeComponent(id)}';
+
+/// The portfolio of one investment profile on its own screen (compact
+/// windows; CLI-13, DOM-75).
+String portfolioPath(String profileId) =>
+    '$investmentsPath/portfolio/${Uri.encodeComponent(profileId)}';
 
 /// The statement import (DOM-16).
 const importPath = '$operationsPath/import';
@@ -226,6 +232,11 @@ GoRouter buildRouter({
                   path: 'investments',
                   builder: (context, state) => const InvestmentsScreen(),
                   routes: [
+                    GoRoute(
+                      path: 'portfolio/:id',
+                      builder: (context, state) =>
+                          PortfolioScreen(id: state.pathParameters['id']!),
+                    ),
                     GoRoute(
                       path: ':id',
                       builder: (context, state) =>

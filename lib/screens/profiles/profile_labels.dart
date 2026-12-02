@@ -112,7 +112,8 @@ String problemText(AppLocalizations l, Object error) => switch (error) {
   ApiProblemException(
     code: 'request.unprocessable' ||
         'request.invalid' ||
-        'connection.credentials_mismatch',
+        'connection.credentials_mismatch' ||
+        'portfolio.targets_sum',
     :final problem,
   ) =>
     _serverText(problem),

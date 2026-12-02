@@ -4,8 +4,6 @@ import 'package:fynona_ui/fynona_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../finance/finance.dart';
-import '../finance/investments.dart';
 import '../finance/operations.dart';
 import '../finance/overview.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -200,9 +198,10 @@ class _Total extends StatelessWidget {
 }
 
 /// «Структура активів» (CLI-51): money and each instrument class of the
-/// capital, with their share, when the context holds instruments. The sums
-/// are the server's: money is the total less its holdings part, a class the
-/// display values of its holdings (DOM-63); the shares only size the bar.
+/// capital, with their share, when the context holds instruments. The parts
+/// are the server's `money_total` and `classes`, which add up to the total
+/// exactly (DOM-63); their amounts at the currency's scale only size the bar
+/// and the rounded share.
 class _Structure extends ConsumerWidget {
   const _Structure();
 
@@ -216,22 +215,11 @@ class _Structure extends ConsumerWidget {
             capital.unpriced == 0)) {
       return const SizedBox.shrink();
     }
-    final holdings = ref
-        .watch(
-          holdingsProvider((
-            profile: ref.watch(selectedProfileProvider),
-            currency: capital.total.currency,
-          )),
-        )
-        .value;
-    final instruments = ref.watch(instrumentsProvider).value;
-    if (holdings == null || instruments == null) {
-      return const SizedBox.shrink();
-    }
-    final parts = assetStructure(capital, holdings.items, {
-      for (final i in instruments) i.id: i,
-    });
-    final weights = weightsOf([for (final p in parts) p.amount]);
+    final parts = <(String, Money)>[
+      (l.assetsMoney, capital.moneyTotal),
+      for (final part in capital.classes)
+        (instrumentClassLabel(l, part.class2), part.total),
+    ];
     return Padding(
       key: overviewStructureKey,
       padding: const EdgeInsetsDirectional.only(
@@ -255,16 +243,11 @@ class _Structure extends ConsumerWidget {
           Allocation(
             sliceKey: structureRowKey,
             slices: [
-              for (final (i, p) in parts.indexed)
+              for (final (label, money) in parts)
                 AllocationSlice(
-                  label: switch (p.assetClass) {
-                    null => l.assetsMoney,
-                    final cls => instrumentClassLabel(l, cls),
-                  },
-                  value: formatMoney(
-                    Money(amount: p.amount, currency: capital.total.currency),
-                  ),
-                  weight: weights[i],
+                  label: label,
+                  value: formatMoney(money),
+                  weight: money.amount.unscaledValue.toInt(),
                 ),
             ],
             shareText: l.overviewShare,

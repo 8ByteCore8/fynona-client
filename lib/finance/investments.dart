@@ -6,6 +6,7 @@ import '../auth/auth.dart';
 import 'finance.dart';
 import 'operations.dart';
 import 'overview.dart';
+import 'portfolio.dart';
 
 /// Whether [account] keeps instruments: a `broker_cash` or `wallet` account
 /// (DOM-4).
@@ -89,109 +90,10 @@ void refreshInvestments(WidgetRef ref) {
   ref.invalidate(holdingsProvider);
   ref.invalidate(lotsProvider);
   ref.invalidate(pricesProvider);
+  ref.invalidate(portfolioProvider);
   ref.invalidate(allAccountsProvider);
   ref.invalidate(accountsProvider);
   ref.invalidate(balancesProvider);
   ref.read(operationsProvider.notifier).reload();
   refreshOverview(ref);
-}
-
-BigInt _at(WireDecimal d, int scale) =>
-    d.unscaledValue * BigInt.from(10).pow(scale - d.scale);
-
-WireDecimal _wire(BigInt value, int scale) {
-  final digits = value.abs().toString().padLeft(scale + 1, '0');
-  final point = digits.length - scale;
-  return WireDecimal.parse(
-    [
-      if (value.isNegative) '-',
-      digits.substring(0, point),
-      if (scale > 0) '.${digits.substring(point)}',
-    ].join(),
-  );
-}
-
-/// The exact sum of [values] at their largest scale; nothing is rounded.
-WireDecimal sumDecimals(Iterable<WireDecimal> values) {
-  final list = values.toList();
-  final scale = list.fold(0, (s, d) => d.scale > s ? d.scale : s);
-  return _wire(list.fold(BigInt.zero, (sum, d) => sum + _at(d, scale)), scale);
-}
-
-/// [a] − [b] exactly, at the larger scale of the two.
-WireDecimal subtractDecimals(WireDecimal a, WireDecimal b) {
-  final scale = a.scale > b.scale ? a.scale : b.scale;
-  return _wire(_at(a, scale) - _at(b, scale), scale);
-}
-
-/// The unrealized profit or loss of [holding]: its value less the cost of
-/// its open lots in the same currency, exact; null while unpriced or when
-/// no lot was bought in the price currency.
-Money? unrealizedPnl(Holding holding) {
-  final value = holding.value;
-  if (value == null || holding.instrumentId == null) return null;
-  final cost = holding.costBasis
-      .where((m) => m.currency == value.currency)
-      .firstOrNull;
-  if (cost == null) return null;
-  return Money(
-    amount: subtractDecimals(value.amount, cost.amount),
-    currency: value.currency,
-  );
-}
-
-/// One part of the structure of assets: an instrument class, or `null` for
-/// money, and its sum in the display currency.
-typedef AssetPart = ({InstrumentClass? assetClass, WireDecimal amount});
-
-/// The structure of assets of a [capital] (CLI-51): money (the total less
-/// the holdings part, as the server split it) and each instrument class
-/// with the sum of its holdings' display values. Holdings without a price
-/// or a rate are left out, like from the total (DOM-63). Classes keep the
-/// contract's order.
-List<AssetPart> assetStructure(
-  Capital capital,
-  List<Holding> holdings,
-  Map<String, Instrument> instruments,
-) {
-  final byClass = <InstrumentClass, List<WireDecimal>>{};
-  for (final h in holdings) {
-    final instrument = instruments[h.instrumentId];
-    final value = h.displayValue;
-    if (instrument == null || value == null) continue;
-    if (value.currency != capital.total.currency) continue;
-    (byClass[instrument.class2] ??= []).add(value.amount);
-  }
-  final order = [
-    for (final v in InstrumentClassValue.values) InstrumentClassKnown(v),
-  ];
-  return [
-    (
-      assetClass: null,
-      amount: subtractDecimals(
-        capital.total.amount,
-        capital.holdingsTotal.amount,
-      ),
-    ),
-    for (final c in [
-      ...order.where(byClass.containsKey),
-      ...byClass.keys.where((k) => !order.contains(k)),
-    ])
-      (assetClass: c, amount: sumDecimals(byClass[c]!)),
-  ];
-}
-
-/// The integer weights of [amounts] in tenths of a percent of their
-/// positive sum, for drawing; a negative amount weighs nothing.
-List<int> weightsOf(List<WireDecimal> amounts) {
-  final scale = amounts.fold(0, (s, d) => d.scale > s ? d.scale : s);
-  final values = [for (final a in amounts) _at(a, scale)];
-  final total = values
-      .where((v) => v > BigInt.zero)
-      .fold(BigInt.zero, (s, v) => s + v);
-  if (total == BigInt.zero) return [for (final _ in values) 0];
-  return [
-    for (final v in values)
-      v > BigInt.zero ? (v * BigInt.from(1000) ~/ total).toInt() : 0,
-  ];
 }
