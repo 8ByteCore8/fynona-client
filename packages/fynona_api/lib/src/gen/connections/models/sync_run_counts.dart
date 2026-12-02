@@ -13,6 +13,15 @@ class SyncRunCounts {
 
     /// Card holds left until their final item.
     required this.holds,
+
+    /// Provisional trades the statements confirmed as booked; absent when none.
+    this.confirmed,
+
+    /// Provisional trades the statements replaced with their own figures (also in `posted`); absent when none.
+    this.replaced,
+
+    /// Provisional trades reversed because the statement of their day lacks the execution; absent when none.
+    this.reversed,
     this.additionalProperties = const {},
   });
 
@@ -21,6 +30,9 @@ class SyncRunCounts {
     posted: json["posted"] as int,
     duplicates: json["duplicates"] as int,
     holds: json["holds"] as int,
+    confirmed: json.containsKey("confirmed") ? json["confirmed"] as int : null,
+    replaced: json.containsKey("replaced") ? json["replaced"] as int : null,
+    reversed: json.containsKey("reversed") ? json["reversed"] as int : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -39,11 +51,23 @@ class SyncRunCounts {
   /// Card holds left until their final item.
   final int holds;
 
+  /// Provisional trades the statements confirmed as booked; absent when none.
+  final int? confirmed;
+
+  /// Provisional trades the statements replaced with their own figures (also in `posted`); absent when none.
+  final int? replaced;
+
+  /// Provisional trades reversed because the statement of their day lacks the execution; absent when none.
+  final int? reversed;
+
   static const _knownKeys = <String>{
     "fetched",
     "posted",
     "duplicates",
     "holds",
+    "confirmed",
+    "replaced",
+    "reversed",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -55,5 +79,8 @@ class SyncRunCounts {
     "posted": this.posted,
     "duplicates": this.duplicates,
     "holds": this.holds,
+    if (this.confirmed != null) "confirmed": this.confirmed,
+    if (this.replaced != null) "replaced": this.replaced,
+    if (this.reversed != null) "reversed": this.reversed,
   };
 }

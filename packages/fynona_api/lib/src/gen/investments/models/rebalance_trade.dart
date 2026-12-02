@@ -6,9 +6,9 @@ import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 import 'rebalance_trade_side.dart';
 
-abstract final class _Scalar756 {
+abstract final class _Scalar765 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches51(value) || value == null) {
+    if (!_matches55(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -16,7 +16,7 @@ abstract final class _Scalar756 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches51(wire)) {
+    if (!_matches55(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -48,7 +48,7 @@ class RebalanceTrade {
     commodity: json["commodity"] as String,
     class2: InstrumentClass.fromJson(json["class"]),
     side: RebalanceTradeSide.fromJson(json["side"]),
-    quantity: _Scalar756.read(json["quantity"]),
+    quantity: _Scalar765.read(json["quantity"]),
     price: Money.fromJson(json["price"] as Map<String, Object?>),
     amount: Money.fromJson(json["amount"] as Map<String, Object?>),
     additionalProperties: {
@@ -94,14 +94,14 @@ class RebalanceTrade {
     "commodity": this.commodity,
     "class": this.class2.toJson(),
     "side": this.side.toJson(),
-    "quantity": _Scalar756.write(this.quantity),
+    "quantity": _Scalar765.write(this.quantity),
     "price": this.price.toJson(),
     "amount": this.amount.toJson(),
   };
 }
 
-bool _matches51(Object? value) => (_matches52(value));
-bool _matches52(Object? value) => (_matches1(value));
+bool _matches55(Object? value) => (_matches56(value));
+bool _matches56(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

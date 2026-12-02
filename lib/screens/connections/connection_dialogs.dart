@@ -14,6 +14,7 @@ import '../profiles/profile_labels.dart';
 
 const connectTokenFieldKey = ValueKey('connect-token');
 const connectRequestIdFieldKey = ValueKey('connect-request-id');
+const connectConfirmQueryIdFieldKey = ValueKey('connect-confirm-query-id');
 const connectAddressFieldKey = ValueKey('connect-address');
 const connectLicenseKeyFieldKey = ValueKey('connect-license-key');
 const connectPinCodeFieldKey = ValueKey('connect-pin-code');
@@ -178,16 +179,22 @@ typedef ReauthResult = ({Connection? updated, bool connectNew});
 /// (`PUT /v1/connections/{id}/credentials`, INT-14): the connection keeps
 /// its id, accounts and history. Credentials of another provider customer
 /// (`422 connection.credentials_mismatch`) show the server's text and offer
-/// a new connection instead.
+/// a new connection instead. An IBKR connection keeps its stored Trade
+/// Confirmation Query ID while its field stays empty; [confirmations] asks
+/// for one, to add same-day trades to a connection made without it.
 Future<ReauthResult?> showReauthDialog(
   BuildContext context,
   ConnectorManifest connector,
-  String connectionId,
-) async {
+  String connectionId, {
+  bool confirmations = false,
+}) async {
   final result = await showDialog<_ConnectResult>(
     context: context,
-    builder: (_) =>
-        _ConnectDialog(connector: connector, connectionId: connectionId),
+    builder: (_) => _ConnectDialog(
+      connector: connector,
+      connectionId: connectionId,
+      confirmations: confirmations,
+    ),
   );
   if (result == null) return null;
   return (updated: result.connection, connectNew: result.connectNew);
@@ -196,12 +203,19 @@ Future<ReauthResult?> showReauthDialog(
 typedef _ConnectResult = ({Connection? connection, bool connectNew});
 
 class _ConnectDialog extends ConsumerStatefulWidget {
-  const _ConnectDialog({required this.connector, this.connectionId});
+  const _ConnectDialog({
+    required this.connector,
+    this.connectionId,
+    this.confirmations = false,
+  });
 
   final ConnectorManifest connector;
 
   /// The connection that gets new credentials; null connects a new one.
   final String? connectionId;
+
+  /// The Trade Confirmation Query ID is what the form is for: required.
+  final bool confirmations;
 
   @override
   ConsumerState<_ConnectDialog> createState() => _ConnectDialogState();
@@ -211,6 +225,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     with AuthFormState {
   final _token = TextEditingController();
   final _requestId = TextEditingController();
+  final _confirmQueryId = TextEditingController();
   final _address = TextEditingController();
   final _licenseKey = TextEditingController();
   final _pinCode = TextEditingController();
@@ -238,6 +253,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
   void dispose() {
     _token.dispose();
     _requestId.dispose();
+    _confirmQueryId.dispose();
     _address.dispose();
     _licenseKey.dispose();
     _pinCode.dispose();
@@ -250,6 +266,12 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     ConnectorManifestCredentialKind.tokenRequestId => ConnectionCredentials(
       token: _token.text.trim(),
       requestId: _requestId.text.trim(),
+      // An empty field sends nothing: a new connection has none, a re-auth
+      // keeps the stored one.
+      confirmQueryId: switch (_confirmQueryId.text.trim()) {
+        final id when _ibkr && id.isNotEmpty => id,
+        _ => null,
+      },
     ),
     ConnectorManifestCredentialKind.publicAddress => ConnectionCredentials(
       address: _address.text.trim(),
@@ -401,7 +423,11 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
     final (hint, fields) = switch (_kind) {
       ConnectorManifestCredentialKind.token => (_tokenHint(l), [token()]),
       ConnectorManifestCredentialKind.tokenRequestId => (
-        _ibkr ? l.connectHintIbkr : l.connectHintTokenRequestId,
+        !_ibkr
+            ? l.connectHintTokenRequestId
+            : widget.confirmations
+            ? l.ibkrConfirmsHint
+            : l.connectHintIbkr,
         [
           if (_ibkr) const _IbkrInstruction(),
           token(),
@@ -415,6 +441,31 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
             ),
             validator: required,
           ),
+          if (_ibkr)
+            TextFormField(
+              key: connectConfirmQueryIdFieldKey,
+              controller: _confirmQueryId,
+              autocorrect: false,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: widget.confirmations
+                    ? l.ibkrConfirmQueryId
+                    : l.ibkrConfirmQueryIdOptional,
+                helperText: widget.connectionId != null && !widget.confirmations
+                    ? l.ibkrConfirmQueryIdKeep
+                    : null,
+                helperMaxLines: 3,
+              ),
+              validator: (v) {
+                final id = v?.trim() ?? '';
+                if (id.isEmpty) {
+                  return widget.confirmations ? l.connectFieldRequired : null;
+                }
+                return RegExp(r'^[0-9]+$').hasMatch(id)
+                    ? null
+                    : l.ibkrConfirmQueryIdDigits;
+              },
+            ),
         ],
       ),
       ConnectorManifestCredentialKind.publicAddress => (
@@ -536,7 +587,9 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog>
 
 /// The step-by-step setup of an IBKR Flex Query in Client Portal (survey
 /// Q1): token with its lifetime and IP restriction, the query's sections,
-/// format and period, then where the Query ID is.
+/// format and period, where the Query ID is, then the optional Trade
+/// Confirmation Flex Query (XML, period Today, the fields the server reads)
+/// for same-day trades.
 class _IbkrInstruction extends StatelessWidget {
   const _IbkrInstruction();
 
@@ -548,6 +601,7 @@ class _IbkrInstruction extends StatelessWidget {
       l.ibkrStepQuery,
       l.ibkrStepFormat,
       l.ibkrStepPaste,
+      l.ibkrStepConfirms,
     ];
     return Padding(
       key: ibkrInstructionKey,

@@ -212,6 +212,7 @@ final class FakeConnectionsServer {
                 ],
                 'rate_limit': {'requests': 1, 'per_seconds': 60},
                 'min_interval_seconds': 300,
+                if (id == 'ibkr_flex') 'fresh_interval_seconds': 900,
                 'business': false,
               },
           ],

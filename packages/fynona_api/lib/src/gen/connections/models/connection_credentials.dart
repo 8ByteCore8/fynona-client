@@ -8,6 +8,9 @@ class ConnectionCredentials {
     this.token,
     this.requestId,
 
+    /// Optional, `ibkr_flex` only: the id of a Trade Confirmation Flex Query of the same token. The connection then reads the day's executions every `fresh_interval_seconds` and books them at once as `provisional` trades, which the next Activity statement confirms, replaces or reverses. Checked with the provider when given (`422` `connection.credentials_invalid` when refused). On `PUT .../credentials` an omitted value keeps the stored id and an empty string removes it; on create an empty string is none.
+    this.confirmQueryId,
+
     /// A public address (`public_address` connectors); validated for the connector's network, else `422`. Only masked (first 6 and last 4 characters) in responses, logs and audit.
     this.address,
 
@@ -37,6 +40,9 @@ class ConnectionCredentials {
       requestId: json.containsKey("request_id")
           ? json["request_id"] as String
           : null,
+      confirmQueryId: json.containsKey("confirm_query_id")
+          ? json["confirm_query_id"] as String
+          : null,
       address: json.containsKey("address") ? json["address"] as String : null,
       network: json.containsKey("network")
           ? ConnectionCredentialsNetwork.fromJson(json["network"])
@@ -58,6 +64,9 @@ class ConnectionCredentials {
   final String? token;
 
   final String? requestId;
+
+  /// Optional, `ibkr_flex` only: the id of a Trade Confirmation Flex Query of the same token. The connection then reads the day's executions every `fresh_interval_seconds` and books them at once as `provisional` trades, which the next Activity statement confirms, replaces or reverses. Checked with the provider when given (`422` `connection.credentials_invalid` when refused). On `PUT .../credentials` an omitted value keeps the stored id and an empty string removes it; on create an empty string is none.
+  final String? confirmQueryId;
 
   /// A public address (`public_address` connectors); validated for the connector's network, else `422`. Only masked (first 6 and last 4 characters) in responses, logs and audit.
   final String? address;
@@ -82,6 +91,7 @@ class ConnectionCredentials {
   static const _knownKeys = <String>{
     "token",
     "request_id",
+    "confirm_query_id",
     "address",
     "network",
     "license_key",
@@ -94,6 +104,7 @@ class ConnectionCredentials {
   Map<String, Object?> toJson() => {
     if (this.token != null) "token": this.token,
     if (this.requestId != null) "request_id": this.requestId,
+    if (this.confirmQueryId != null) "confirm_query_id": this.confirmQueryId,
     if (this.address != null) "address": this.address,
     if (this.network != null) "network": this.network?.toJson(),
     if (this.licenseKey != null) "license_key": this.licenseKey,

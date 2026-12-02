@@ -16,6 +16,7 @@ const btcId = 'ins-btc';
 const bondId = 'ins-bond';
 const buyId = 'iop-buy';
 const sellId = 'iop-sell';
+const provisionalBuyId = 'iop-provisional-buy';
 
 /// [FakeLedgerServer] with an investment profile «Інвестиції»: a manual
 /// broker account (UAH, USD, ACME, BOND) holding 10 ACME bought at 1000.00
@@ -92,6 +93,10 @@ final class FakeInvestmentServer extends FakeLedgerServer {
 
   /// Whether the lots of ACME include an oversold sale.
   bool oversold = true;
+
+  /// Today's IBKR trade confirmations of ACME not yet in a statement: a
+  /// provisional buy of 2 (its lot and holding part) and the sale.
+  bool provisional = false;
 
   /// The saved targets of the investment profile and what they are by.
   List<Map<String, Object?>> targets = [];
@@ -196,6 +201,7 @@ final class FakeInvestmentServer extends FakeLedgerServer {
     'display_value': display,
     'unrealized_pnl': pnl,
     'display_unrealized_pnl': displayPnl,
+    if (provisional && commodity == 'ACME') 'provisional_quantity': '2',
   };
 
   List<Map<String, Object?>> get _holdings => [
@@ -259,6 +265,20 @@ final class FakeInvestmentServer extends FakeLedgerServer {
         'cost': _money('1000.00', 'USD'),
         'estimated_cost': false,
       },
+      if (provisional)
+        {
+          'account_id': brokerId,
+          'instrument_id': acmeId,
+          'commodity': 'ACME',
+          'operation_id': provisionalBuyId,
+          'source': 'ibkr_flex',
+          'acquired_at': '2026-11-28T15:00:00Z',
+          'quantity': '2',
+          'unit_cost': _money('120.00', 'USD'),
+          'cost': _money('240.00', 'USD'),
+          'estimated_cost': false,
+          'provisional': true,
+        },
     ],
     'sales': [
       {
@@ -567,6 +587,32 @@ final class FakeInvestmentServer extends FakeLedgerServer {
         };
         prices.add(stored);
         return _json(201, stored);
+      case ('GET', '/v1/investment-operations'):
+        return _json(200, {
+          'items': [
+            for (final (id, type, flag) in [
+              (buyId, 'buy', false),
+              (sellId, 'sell', provisional),
+              if (provisional) (provisionalBuyId, 'buy', true),
+            ])
+              if (q['instrument'] == acmeId)
+                {
+                  'id': id,
+                  'profile_id': investId,
+                  'account_id': brokerId,
+                  'instrument_id': acmeId,
+                  'commodity': 'ACME',
+                  'type': type,
+                  'occurred_at': '2026-11-28T15:00:00Z',
+                  'fee': '0',
+                  'description': '',
+                  'note': '',
+                  'source': flag ? 'ibkr_flex' : 'manual',
+                  if (flag) 'provisional': true,
+                },
+            ...investmentOperations,
+          ],
+        });
       case ('POST', '/v1/investment-operations'):
         final body = FakeAuthServer.bodyOf(o);
         if (body['quantity'] == '0') {

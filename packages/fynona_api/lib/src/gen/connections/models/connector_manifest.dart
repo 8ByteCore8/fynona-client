@@ -23,6 +23,9 @@ class ConnectorManifest {
     /// The shortest interval between two scheduled syncs the provider tolerates.
     required this.minIntervalSeconds,
 
+    /// The interval of the short runs between two full syncs that read only the day's executions, for a connection whose credentials name a confirmations query (`ibkr_flex` with `confirm_query_id`); the plan's sync interval still applies. Absent for a connector without them.
+    this.freshIntervalSeconds,
+
     /// An acquiring or POS connector; connecting it needs `connectors.business` (MON-1).
     required this.business,
     this.additionalProperties = const {},
@@ -46,6 +49,9 @@ class ConnectorManifest {
           json["rate_limit"] as Map<String, Object?>,
         ),
         minIntervalSeconds: json["min_interval_seconds"] as int,
+        freshIntervalSeconds: json.containsKey("fresh_interval_seconds")
+            ? json["fresh_interval_seconds"] as int
+            : null,
         business: json["business"] as bool,
         additionalProperties: {
           for (final entry in json.entries)
@@ -73,6 +79,9 @@ class ConnectorManifest {
   /// The shortest interval between two scheduled syncs the provider tolerates.
   final int minIntervalSeconds;
 
+  /// The interval of the short runs between two full syncs that read only the day's executions, for a connection whose credentials name a confirmations query (`ibkr_flex` with `confirm_query_id`); the plan's sync interval still applies. Absent for a connector without them.
+  final int? freshIntervalSeconds;
+
   /// An acquiring or POS connector; connecting it needs `connectors.business` (MON-1).
   final bool business;
 
@@ -85,6 +94,7 @@ class ConnectorManifest {
     "capabilities",
     "rate_limit",
     "min_interval_seconds",
+    "fresh_interval_seconds",
     "business",
   };
 
@@ -101,6 +111,8 @@ class ConnectorManifest {
     "capabilities": this.capabilities.map((item) => item).toList(),
     "rate_limit": this.rateLimit.toJson(),
     "min_interval_seconds": this.minIntervalSeconds,
+    if (this.freshIntervalSeconds != null)
+      "fresh_interval_seconds": this.freshIntervalSeconds,
     "business": this.business,
   };
 }

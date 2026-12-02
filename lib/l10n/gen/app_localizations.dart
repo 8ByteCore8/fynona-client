@@ -3865,6 +3865,78 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'%'**
   String get portfolioPercentSign;
+
+  /// Connected broker account: the part of the balance in one currency posted by provisional trades (IBKR trade confirmations), left out of the reconciliation difference.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попередні угоди: {amount} — їх підтвердить наступна щоденна виписка, у різницю з банком вони не входять'**
+  String moneyAccountProvisional(String amount);
+
+  /// Reconciliation row: the part of the book quantity held by provisional trades.
+  ///
+  /// In uk, this message translates to:
+  /// **'З них попередні: {quantity} — угоди за сьогодні, джерело ще їх не звітувало, тож у звірку вони не входять'**
+  String reconProvisional(String quantity);
+
+  /// Holding: the part of the quantity held by provisional trades.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попередня: {quantity} — угоди за сьогодні, їх підтвердить наступна щоденна виписка'**
+  String investmentsProvisionalQuantity(String quantity);
+
+  /// Marks a provisional trade or lot (IBKR trade confirmation not yet in the daily statement).
+  ///
+  /// In uk, this message translates to:
+  /// **'попередня'**
+  String get investmentsProvisional;
+
+  /// What a provisional trade is.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попередня угода: IBKR підтвердив виконання, але щоденна виписка її ще не містить. Наступна виписка підтвердить угоду, виправить її суми або скасує.'**
+  String get investmentsProvisionalHint;
+
+  /// IBKR setup: the optional Trade Confirmation Flex Query.
+  ///
+  /// In uk, this message translates to:
+  /// **'Необов\'язково, для угод за сьогодні: Flex Queries → Trade Confirmation Flex Query → «+»: увімкніть розділ Trade Confirmations з полями Account ID, Trade ID, Execution ID, Symbol, Asset Category, Currency, Buy/Sell, Quantity, Price, Commission, Date/Time і Trade Date (або всі поля); формат XML, період Today. Збережіть запит і вставте його Query ID у поле «Query ID підтверджень угод». Тоді угоди з\'являтимуться за кілька хвилин як попередні, а щоденна виписка їх підтвердить.'**
+  String get ibkrStepConfirms;
+
+  /// Field: the Query ID of the IBKR Trade Confirmation Flex Query.
+  ///
+  /// In uk, this message translates to:
+  /// **'Query ID підтверджень угод'**
+  String get ibkrConfirmQueryId;
+
+  /// Field: the optional Query ID of the IBKR Trade Confirmation Flex Query.
+  ///
+  /// In uk, this message translates to:
+  /// **'Query ID підтверджень угод (необов\'язково)'**
+  String get ibkrConfirmQueryIdOptional;
+
+  /// Re-auth: leaving the confirmations Query ID empty keeps the stored one.
+  ///
+  /// In uk, this message translates to:
+  /// **'Порожнє поле залишає збережений Query ID підтверджень без змін.'**
+  String get ibkrConfirmQueryIdKeep;
+
+  /// Validation: the confirmations Query ID is not digits.
+  ///
+  /// In uk, this message translates to:
+  /// **'Query ID складається лише з цифр.'**
+  String get ibkrConfirmQueryIdDigits;
+
+  /// Hint of the form that adds a Trade Confirmation Query ID to an IBKR connection.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте Trade Confirmation Flex Query, щоб угоди за сьогодні з\'являлися одразу як попередні. IBKR перевіряє запити разом із токеном, тож введіть токен і Query ID звіту ще раз:'**
+  String get ibkrConfirmsHint;
+
+  /// Action on an IBKR connection: add the Trade Confirmation Query ID.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати для угод за сьогодні'**
+  String get connectionAddConfirms;
 }
 
 class _AppLocalizationsDelegate

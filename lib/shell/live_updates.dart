@@ -114,6 +114,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       ref.invalidate(accountBalancesProvider);
       ref.invalidate(holdingsProvider);
       ref.invalidate(lotsProvider);
+      ref.invalidate(provisionalTradesProvider);
       ref.invalidate(pricesProvider);
       ref.invalidate(portfolioProvider);
     }

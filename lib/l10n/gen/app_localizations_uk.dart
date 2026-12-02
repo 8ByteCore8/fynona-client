@@ -2176,4 +2176,51 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get portfolioPercentSign => '%';
+
+  @override
+  String moneyAccountProvisional(String amount) {
+    return 'Попередні угоди: $amount — їх підтвердить наступна щоденна виписка, у різницю з банком вони не входять';
+  }
+
+  @override
+  String reconProvisional(String quantity) {
+    return 'З них попередні: $quantity — угоди за сьогодні, джерело ще їх не звітувало, тож у звірку вони не входять';
+  }
+
+  @override
+  String investmentsProvisionalQuantity(String quantity) {
+    return 'Попередня: $quantity — угоди за сьогодні, їх підтвердить наступна щоденна виписка';
+  }
+
+  @override
+  String get investmentsProvisional => 'попередня';
+
+  @override
+  String get investmentsProvisionalHint =>
+      'Попередня угода: IBKR підтвердив виконання, але щоденна виписка її ще не містить. Наступна виписка підтвердить угоду, виправить її суми або скасує.';
+
+  @override
+  String get ibkrStepConfirms =>
+      'Необов\'язково, для угод за сьогодні: Flex Queries → Trade Confirmation Flex Query → «+»: увімкніть розділ Trade Confirmations з полями Account ID, Trade ID, Execution ID, Symbol, Asset Category, Currency, Buy/Sell, Quantity, Price, Commission, Date/Time і Trade Date (або всі поля); формат XML, період Today. Збережіть запит і вставте його Query ID у поле «Query ID підтверджень угод». Тоді угоди з\'являтимуться за кілька хвилин як попередні, а щоденна виписка їх підтвердить.';
+
+  @override
+  String get ibkrConfirmQueryId => 'Query ID підтверджень угод';
+
+  @override
+  String get ibkrConfirmQueryIdOptional =>
+      'Query ID підтверджень угод (необов\'язково)';
+
+  @override
+  String get ibkrConfirmQueryIdKeep =>
+      'Порожнє поле залишає збережений Query ID підтверджень без змін.';
+
+  @override
+  String get ibkrConfirmQueryIdDigits => 'Query ID складається лише з цифр.';
+
+  @override
+  String get ibkrConfirmsHint =>
+      'Додайте Trade Confirmation Flex Query, щоб угоди за сьогодні з\'являлися одразу як попередні. IBKR перевіряє запити разом із токеном, тож введіть токен і Query ID звіту ще раз:';
+
+  @override
+  String get connectionAddConfirms => 'Додати для угод за сьогодні';
 }

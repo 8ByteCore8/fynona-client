@@ -35,6 +35,7 @@ const connectionDetailKey = ValueKey('connection-detail');
 const connectionStatusKey = ValueKey('connection-status');
 const connectionSyncKey = ValueKey('connection-sync');
 const connectionReauthKey = ValueKey('connection-reauth');
+const connectionConfirmsKey = ValueKey('connection-confirms');
 const connectionAccountsKey = ValueKey('connection-accounts');
 const connectionDeleteKey = ValueKey('connection-delete');
 const syncRunKey = ValueKey('sync-run');
@@ -91,6 +92,7 @@ void _refreshLedger(WidgetRef ref) {
   ref.invalidate(unmatchedReceiptsProvider);
   ref.invalidate(holdingsProvider);
   ref.invalidate(lotsProvider);
+  ref.invalidate(provisionalTradesProvider);
   refreshOverview(ref);
 }
 
@@ -406,13 +408,22 @@ class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
 
   /// New credentials for the same connection (INT-14); credentials of
   /// another customer can become a new connection instead.
-  Future<void> _reauth(Connection connection) async {
+  /// [confirmations] asks for an IBKR Trade Confirmation Query ID with them.
+  Future<void> _reauth(
+    Connection connection, {
+    bool confirmations = false,
+  }) async {
     final catalog = await ref.read(connectorsProvider.future);
     final connector = catalog
         .where((c) => c.id == connection.connector)
         .firstOrNull;
     if (connector == null || !mounted) return;
-    final result = await showReauthDialog(context, connector, connection.id);
+    final result = await showReauthDialog(
+      context,
+      connector,
+      connection.id,
+      confirmations: confirmations,
+    );
     if (result == null || !mounted) return;
     if (result.connectNew) {
       await connectFlow(context, ref, connector: connector);
@@ -474,10 +485,18 @@ class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
 
   Widget _body(BuildContext context, AppLocalizations l, Connection c) {
     final colors = context.fynonaColors;
-    final name = connectorName(
-      ref.watch(connectorsProvider).value,
-      c.connector,
-    );
+    final catalog = ref.watch(connectorsProvider).value;
+    final name = connectorName(catalog, c.connector);
+    // The connection's credentials are never returned (SEC-32): any IBKR
+    // connection of a server that reads confirmations offers to add them.
+    final confirms =
+        c.connector == ibkrConnectorId &&
+        c.status != ConnectionStatus.disabled &&
+        catalog
+                ?.where((m) => m.id == c.connector)
+                .firstOrNull
+                ?.freshIntervalSeconds !=
+            null;
     final run = _run;
     final syncing = run != null && syncRunOpen(run);
     final lastSync = c.lastSyncAt;
@@ -546,6 +565,13 @@ class _ConnectionDetailsState extends ConsumerState<ConnectionDetails> {
                         ? null
                         : _sync,
                   ),
+                  if (confirms)
+                    OutlinedButton.icon(
+                      key: connectionConfirmsKey,
+                      icon: const Icon(Icons.bolt_rounded),
+                      label: Text(l.connectionAddConfirms),
+                      onPressed: () => _reauth(c, confirmations: true),
+                    ),
                   OutlinedButton.icon(
                     key: connectionAccountsKey,
                     icon: const Icon(Icons.account_balance_wallet_outlined),

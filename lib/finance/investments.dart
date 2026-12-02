@@ -53,6 +53,26 @@ final lotsProvider = FutureProvider.autoDispose
       );
     }, retry: noRetry);
 
+/// The ids of the provisional trades of an instrument on an account: IBKR
+/// trade confirmations the next Activity statement has not confirmed yet.
+final provisionalTradesProvider = FutureProvider.autoDispose
+    .family<Set<String>, ({String account, String instrument})>((
+      ref,
+      key,
+    ) async {
+      final transport = ref.watch(apiTransportProvider);
+      final list = await transport.call(
+        (api) => api.investments.listInvestmentOperations(
+          account: key.account,
+          instrument: key.instrument,
+        ),
+      );
+      return {
+        for (final o in list.items)
+          if (o.provisional ?? false) o.id,
+      };
+    }, retry: noRetry);
+
 /// The stored prices of an instrument, oldest first (DOM-73).
 final pricesProvider = FutureProvider.autoDispose
     .family<List<PriceSnapshot>, String>((ref, instrument) async {
@@ -89,6 +109,7 @@ void refreshInvestments(WidgetRef ref) {
   ref.invalidate(instrumentsProvider);
   ref.invalidate(holdingsProvider);
   ref.invalidate(lotsProvider);
+  ref.invalidate(provisionalTradesProvider);
   ref.invalidate(pricesProvider);
   ref.invalidate(portfolioProvider);
   ref.invalidate(allAccountsProvider);

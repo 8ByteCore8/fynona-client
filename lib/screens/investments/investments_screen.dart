@@ -40,6 +40,8 @@ ValueKey<String> reconRowKey(String accountId, String commodity) =>
     ValueKey('recon-$accountId-$commodity');
 ValueKey<String> reconMismatchKey(String accountId, String commodity) =>
     ValueKey('recon-mismatch-$accountId-$commodity');
+ValueKey<String> provisionalQuantityKey(String accountId, String commodity) =>
+    ValueKey('provisional-$accountId-$commodity');
 ValueKey<String> lotKey(String operationId) => ValueKey('lot-$operationId');
 ValueKey<String> saleKey(String operationId) => ValueKey('sale-$operationId');
 ValueKey<String> oversoldKey(String operationId) =>
@@ -487,11 +489,17 @@ class _Reconciliation extends StatelessWidget {
     }
     final mismatch =
         difference != null && difference.unscaledValue != BigInt.zero;
+    final provisional = h.provisionalQuantity;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(name, style: body),
         Text(l.reconRow('${h.quantity}', '$reported'), style: caption),
+        if (provisional != null)
+          Text(
+            l.reconProvisional('$provisional ${h.commodity}'),
+            style: caption,
+          ),
         if (reportedAt != null)
           Text(
             l.reconReportedAt(formatDateTime(context, reportedAt)),
@@ -591,6 +599,7 @@ class _HoldingTile extends StatelessWidget {
     final display = h.displayValue;
     final pnl = h.unrealizedPnl;
     final displayPnl = h.displayUnrealizedPnl;
+    final provisional = h.provisionalQuantity;
     final caption = FynonaTypography.caption.copyWith(
       color: c.contentSecondary,
     );
@@ -621,6 +630,12 @@ class _HoldingTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final line in lines) Text(line, style: caption),
+        if (provisional != null)
+          Text(
+            l.investmentsProvisionalQuantity('$provisional ${h.commodity}'),
+            key: provisionalQuantityKey(h.accountId, h.commodity),
+            style: caption,
+          ),
         if (price == null && h.instrumentId != null)
           Padding(
             key: unpricedKey(h.commodity),
@@ -690,6 +705,16 @@ class _HoldingDetails extends ConsumerWidget {
       lotsProvider((account: accountId, instrument: instrument.id)),
     );
     final prices = ref.watch(pricesProvider(instrument.id));
+    final provisional =
+        ref
+            .watch(
+              provisionalTradesProvider((
+                account: accountId,
+                instrument: instrument.id,
+              )),
+            )
+            .value ??
+        const <String>{};
     Widget row(Key key, String text, {String? note, bool warn = false}) =>
         MergeSemantics(
           key: key,
@@ -742,22 +767,33 @@ class _HoldingDetails extends ConsumerWidget {
                     formatMoney(lot.cost),
                   ),
                   if (lot.estimatedCost) l.investmentsEstimated,
+                  if (lot.provisional ?? false) l.investmentsProvisional,
                 ].join(' · '),
-                note: lot.estimatedCost ? l.investmentsEstimatedHint : null,
+                note: (lot.provisional ?? false)
+                    ? l.investmentsProvisionalHint
+                    : lot.estimatedCost
+                    ? l.investmentsEstimatedHint
+                    : null,
               ),
             if (value.sales.isNotEmpty) SectionTitle(l.investmentsSales),
             for (final sale in value.sales)
               row(
                 saleKey(sale.operationId),
-                l.investmentsSale(
-                  formatDateTime(context, sale.soldAt),
-                  sale.quantity.toString(),
-                  formatMoney(sale.proceeds),
-                ),
+                [
+                  l.investmentsSale(
+                    formatDateTime(context, sale.soldAt),
+                    sale.quantity.toString(),
+                    formatMoney(sale.proceeds),
+                  ),
+                  if (provisional.contains(sale.operationId))
+                    l.investmentsProvisional,
+                ].join(' · '),
                 note: sale.oversold
                     ? l.investmentsOversold(
                         sale.oversoldQuantity?.toString() ?? '',
                       )
+                    : provisional.contains(sale.operationId)
+                    ? l.investmentsProvisionalHint
                     : sale.realizedPnl.isEmpty
                     ? null
                     : l.investmentsRealized(
@@ -767,7 +803,10 @@ class _HoldingDetails extends ConsumerWidget {
               ),
           ],
           AsyncError(:final error) => [
-            failed(error, () => ref.invalidate(lotsProvider)),
+            failed(error, () {
+              ref.invalidate(lotsProvider);
+              ref.invalidate(provisionalTradesProvider);
+            }),
           ],
           _ => [loading],
         },
