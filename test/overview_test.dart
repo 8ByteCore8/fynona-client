@@ -5,7 +5,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fynona/finance/analytics.dart';
 import 'package:fynona/finance/finance.dart';
 import 'package:fynona/finance/imports.dart';
 import 'package:fynona/finance/links.dart';
@@ -288,6 +290,33 @@ void main() {
       expect(find.text('Проведено 1 операцію'), findsOneWidget);
       await tapKey(tester, importDoneKey);
       expect(find.byKey(operationsListKey), findsOneWidget);
+    });
+
+    testWidgets('a post reads the Операції totals and Аналітика again', (
+      tester,
+    ) async {
+      await pumpAt(tester, importPath, files: [file('statement.csv')]);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ImportScreen)),
+      );
+      final totals = container.listen(transactionTotalsProvider, (_, _) {});
+      final cashFlow = container.listen(cashFlowProvider, (_, _) {});
+      addTearDown(totals.close);
+      addTearDown(cashFlow.close);
+      await tester.pumpAndSettle();
+      int reads(String path) => server.to('GET', path).length;
+      final totalsBefore = reads('/v1/transactions/totals');
+      final cashFlowBefore = reads('/v1/analytics/cash-flow');
+      expect(totalsBefore, greaterThan(0));
+      expect(cashFlowBefore, greaterThan(0));
+
+      await tapKey(tester, importPickKey);
+      await tapKey(tester, importUploadKey);
+      await reveal(tester, importPostKey);
+      await tapKey(tester, importPostKey);
+      expect(server.posts, hasLength(1));
+      expect(reads('/v1/transactions/totals'), greaterThan(totalsBefore));
+      expect(reads('/v1/analytics/cash-flow'), greaterThan(cashFlowBefore));
     });
 
     testWidgets('a multi-currency account asks for the rows\' currency', (

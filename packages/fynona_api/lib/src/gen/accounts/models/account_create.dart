@@ -6,9 +6,9 @@ import 'account_kind.dart';
 import 'iban.dart';
 import 'money.dart';
 
-abstract final class _Scalar529 {
+abstract final class _Scalar531 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches27(value) || value == null) {
+    if (!_matches28(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -16,7 +16,7 @@ abstract final class _Scalar529 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches27(wire)) {
+    if (!_matches28(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -63,7 +63,7 @@ class AccountCreate {
       name: json["name"] as String,
       iban: json.containsKey("iban") ? Iban.fromJson(json["iban"]) : null,
       openingBalance: json.containsKey("opening_balance")
-          ? _Scalar529.read(json["opening_balance"])
+          ? _Scalar531.read(json["opening_balance"])
           : null,
       openingBalances: json.containsKey("opening_balances")
           ? (json["opening_balances"] as List<Object?>)
@@ -117,7 +117,7 @@ class AccountCreate {
     if (this.openingBalance != null)
       "opening_balance": switch (this.openingBalance) {
         null => null,
-        final item => _Scalar529.write(item),
+        final item => _Scalar531.write(item),
       },
     if (this.openingBalances != null)
       "opening_balances": this.openingBalances
@@ -126,8 +126,8 @@ class AccountCreate {
   };
 }
 
-bool _matches27(Object? value) => (_matches28(value));
-bool _matches28(Object? value) => (_matches1(value));
+bool _matches28(Object? value) => (_matches29(value));
+bool _matches29(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

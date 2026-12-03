@@ -11,6 +11,7 @@ import '../accounts/models/operation_status.dart'
 import '../accounts/models/transaction.dart' as models show Transaction;
 import 'models/transaction_create.dart' as models show TransactionCreate;
 import 'models/transaction_list.dart' as models show TransactionList;
+import 'models/transaction_totals.dart' as models show TransactionTotals;
 import 'models/transaction_update.dart' as models show TransactionUpdate;
 
 class TransactionsClient {
@@ -65,6 +66,9 @@ class TransactionsClient {
     String? to,
     models.OperationKind? kind,
     models.OperationStatus? status,
+
+    /// Only transactions whose description, counterparty or note contains this text, case-insensitive (API-32).
+    String? q,
     int? limit,
 
     /// `next_cursor` of the previous page.
@@ -103,6 +107,7 @@ class TransactionsClient {
         if (to != null) "to": to,
         if (kind != null) "kind": kind.toJson(),
         if (status != null) "status": status.toJson(),
+        if (q != null) "q": q,
         if (limit != null) "limit": limit,
         if (cursor != null) "cursor": cursor,
       },
@@ -185,6 +190,108 @@ class TransactionsClient {
       cancelToken: cancelToken,
     );
     return models.Transaction.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The totals of the transactions a filter selects (API-32; the profile report).
+  ///
+  /// Takes exactly the filters of `GET /v1/transactions` and sums the
+  /// items that list would show over all its pages: the amount each item
+  /// shows (with `account_id` that account's leg, otherwise the leg with
+  /// the smallest amount). `items` are per native currency: the number of
+  /// transactions, `inflow` (the positive amounts), `outflow` (the
+  /// negative ones, as a positive number) and `net` = `inflow` −
+  /// `outflow`. `display` is the same in `currency`, each transaction at
+  /// the NBU rate of its local date (DOM-61), rounded half to even once
+  /// per figure. A rate that is not stored never fails the request: the
+  /// transactions it would convert are left out of `display`, `partial` is
+  /// `true` and `missing_rates` names them.
+  Future<models.TransactionTotals> getTransactionTotals({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Only this profile's transactions; all profiles when absent.
+    String? profileId,
+
+    /// Only transactions that post to this money account.
+    String? accountId,
+
+    /// Only transactions in this category (not its subcategories).
+    String? categoryId,
+
+    /// First local date, inclusive (DOM-12).
+    String? from,
+
+    /// Last local date, inclusive.
+    String? to,
+    models.OperationKind? kind,
+    models.OperationStatus? status,
+
+    /// Only transactions whose description, counterparty or note contains this text, case-insensitive (API-32).
+    String? q,
+
+    /// The display currency (UAH, USD, EUR); the caller's display currency when absent.
+    String? currency,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/transactions/totals",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (profileId != null) "profile_id": profileId,
+        if (accountId != null) "account_id": accountId,
+        if (categoryId != null) "category_id": categoryId,
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+        if (kind != null) "kind": kind.toJson(),
+        if (status != null) "status": status.toJson(),
+        if (q != null) "q": q,
+        if (currency != null) "currency": currency,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.TransactionTotals.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   /// One of the caller's transactions; `ETag` is its version for `If-Match` (API-23).

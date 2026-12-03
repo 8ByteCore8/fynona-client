@@ -112,6 +112,7 @@ void main() {
             'kind': 'expense',
             'name': 'Кава',
             'system': false,
+            'revenue': false,
           },
           headers: {'ETag': '"2"'},
         ),

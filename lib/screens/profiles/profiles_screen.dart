@@ -685,10 +685,7 @@ class _Balance extends ConsumerWidget {
       if (connected)
         for (final b in account.balances)
           if (b.reported case final r?)
-            b.commodity: l.moneyAccountReported(
-              '$r ${b.commodity}',
-              '${balanceDifference(b.amount, r, b.provisional)} ${b.commodity}',
-            ),
+            b.commodity: reportedText(l, r, b.commodity, b.difference),
     };
     final provisional = {
       if (connected)

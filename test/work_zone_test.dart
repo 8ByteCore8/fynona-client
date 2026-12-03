@@ -1,5 +1,5 @@
 // ignore_for_file: avoid_print
-// CLI-20…CLI-22 work-zone rule on the Операції placeholder: the visible list
+// CLI-20…CLI-22 work-zone rule on Операції with its totals bar: the visible list
 // area (between the bottom of the header and the top of the bottom bar, or
 // the window bottom when the bar is hidden) is measured, not estimated.
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +42,8 @@ void main() {
       ) async {
         await pumpOperations(tester, size, scale);
         expect(barVisible(tester), isTrue);
+        // The totals bar of the filters scrolls with the list (API-32).
+        expect(find.byKey(operationsTotalsKey), findsOneWidget);
         final share = visibleListShare(tester);
         print(
           'work-zone initial $label share=${(share * 100).toStringAsFixed(1)}%',

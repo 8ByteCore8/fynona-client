@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'rebalance_calculation_request_mode.dart';
 
-abstract final class _Scalar747 {
+abstract final class _Scalar877 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches45(value) || value == null) {
+    if (!_matches50(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,16 +14,16 @@ abstract final class _Scalar747 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches45(wire)) {
+    if (!_matches50(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
   }
 }
 
-abstract final class _Scalar749 {
+abstract final class _Scalar879 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches47(value) || value == null) {
+    if (!_matches52(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -31,7 +31,7 @@ abstract final class _Scalar749 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches47(wire)) {
+    if (!_matches52(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -60,13 +60,13 @@ class RebalanceCalculationRequest {
     return RebalanceCalculationRequest(
       mode: RebalanceCalculationRequestMode.fromJson(json["mode"]),
       amount: json.containsKey("amount")
-          ? _Scalar747.read(json["amount"])
+          ? _Scalar877.read(json["amount"])
           : null,
       currency: json.containsKey("currency")
           ? json["currency"] as String
           : null,
       minTradeAmount: json.containsKey("min_trade_amount")
-          ? _Scalar749.read(json["min_trade_amount"])
+          ? _Scalar879.read(json["min_trade_amount"])
           : null,
     );
   }
@@ -95,22 +95,22 @@ class RebalanceCalculationRequest {
     if (this.amount != null)
       "amount": switch (this.amount) {
         null => null,
-        final item => _Scalar747.write(item),
+        final item => _Scalar877.write(item),
       },
     if (this.currency != null) "currency": this.currency,
     if (this.minTradeAmount != null)
       "min_trade_amount": switch (this.minTradeAmount) {
         null => null,
-        final item => _Scalar749.write(item),
+        final item => _Scalar879.write(item),
       },
   };
 }
 
-bool _matches45(Object? value) => (_matches46(value));
-bool _matches46(Object? value) => (_matches1(value));
+bool _matches50(Object? value) => (_matches51(value));
+bool _matches51(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches47(Object? value) => (_matches48(value));
-bool _matches48(Object? value) => (_matches1(value));
+bool _matches52(Object? value) => (_matches53(value));
+bool _matches53(Object? value) => (_matches1(value));

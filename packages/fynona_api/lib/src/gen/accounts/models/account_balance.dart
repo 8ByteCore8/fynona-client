@@ -53,6 +53,23 @@ abstract final class _Scalar243 {
   }
 }
 
+abstract final class _Scalar245 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches9(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches9(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
 /// The balance of one commodity on an account, derived from its postings (DOM-12).
 class AccountBalance {
   const AccountBalance({
@@ -69,26 +86,38 @@ class AccountBalance {
 
     /// The part of `amount` posted by provisional trades (trade confirmations the provider's statement does not cover yet); absent when none. `reported` reconciles with `amount` minus `provisional`.
     this.provisional,
+
+    /// The reconciliation difference (DOM-17): `reported` − the book balance as of the report, which is `amount` less `provisional` (provisional trades all postdate the statement); computed by the server, exact, at the largest scale of its terms. null without `reported`.
+    required this.difference,
     this.additionalProperties = const {},
   });
 
-  factory AccountBalance.fromJson(Map<String, Object?> json) => AccountBalance(
-    commodity: json["commodity"] as String,
-    amount: _Scalar240.read(json["amount"]),
-    reported: json.containsKey("reported")
-        ? _Scalar241.read(json["reported"])
-        : null,
-    reportedAt: json.containsKey("reported_at")
-        ? DateTime.parse(json["reported_at"] as String).toUtc()
-        : null,
-    provisional: json.containsKey("provisional")
-        ? _Scalar243.read(json["provisional"])
-        : null,
-    additionalProperties: {
-      for (final entry in json.entries)
-        if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    },
-  );
+  factory AccountBalance.fromJson(Map<String, Object?> json) {
+    if (!json.containsKey("difference")) {
+      throw ArgumentError("Missing required property: difference");
+    }
+    return AccountBalance(
+      commodity: json["commodity"] as String,
+      amount: _Scalar240.read(json["amount"]),
+      reported: json.containsKey("reported")
+          ? _Scalar241.read(json["reported"])
+          : null,
+      reportedAt: json.containsKey("reported_at")
+          ? DateTime.parse(json["reported_at"] as String).toUtc()
+          : null,
+      provisional: json.containsKey("provisional")
+          ? _Scalar243.read(json["provisional"])
+          : null,
+      difference: switch (json["difference"]) {
+        null => null,
+        final item => _Scalar245.read(item),
+      },
+      additionalProperties: {
+        for (final entry in json.entries)
+          if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+      },
+    );
+  }
 
   final String commodity;
 
@@ -104,12 +133,16 @@ class AccountBalance {
   /// The part of `amount` posted by provisional trades (trade confirmations the provider's statement does not cover yet); absent when none. `reported` reconciles with `amount` minus `provisional`.
   final mapped1.WireDecimal? provisional;
 
+  /// The reconciliation difference (DOM-17): `reported` − the book balance as of the report, which is `amount` less `provisional` (provisional trades all postdate the statement); computed by the server, exact, at the largest scale of its terms. null without `reported`.
+  final mapped1.WireDecimal? difference;
+
   static const _knownKeys = <String>{
     "commodity",
     "amount",
     "reported",
     "reported_at",
     "provisional",
+    "difference",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -131,6 +164,10 @@ class AccountBalance {
         null => null,
         final item => _Scalar243.write(item),
       },
+    "difference": switch (this.difference) {
+      null => null,
+      final item => _Scalar245.write(item),
+    },
   };
 }
 
@@ -144,3 +181,4 @@ bool _matches5(Object? value) => (_matches6(value));
 bool _matches6(Object? value) => (_matches1(value));
 bool _matches7(Object? value) => (_matches8(value));
 bool _matches8(Object? value) => (_matches1(value));
+bool _matches9(Object? value) => (_matches1(value));

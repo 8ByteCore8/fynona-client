@@ -2,7 +2,9 @@
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/commodity_code.dart' as models show CommodityCode;
+import '../transactions/models/commodity_code.dart'
+    as models
+    show CommodityCode;
 import 'models/rate.dart' as models show Rate;
 
 class RatesClient {

@@ -154,12 +154,6 @@ abstract class AppLocalizations {
   /// **'Профіль'**
   String get profileSheetTitle;
 
-  /// Placeholder body of the analytics screen.
-  ///
-  /// In uk, this message translates to:
-  /// **'Тут будуть графіки та звіти.'**
-  String get analyticsPlaceholder;
-
   /// More: profiles section.
   ///
   /// In uk, this message translates to:
@@ -1467,12 +1461,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Залишок: {balance}'**
   String moneyAccountBalanceLabel(String balance);
-
-  /// Connected account: the balance the provider reported in one currency and the difference to the ledger balance.
-  ///
-  /// In uk, this message translates to:
-  /// **'Банк: {reported} · різниця {difference}'**
-  String moneyAccountReported(String reported, String difference);
 
   /// Create account dialog: further currencies besides the primary one.
   ///
@@ -3937,6 +3925,263 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Додати для угод за сьогодні'**
   String get connectionAddConfirms;
+
+  /// Analytics: go to the previous month.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попередній місяць'**
+  String get analyticsPrevMonth;
+
+  /// Analytics: go to the next month.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наступний місяць'**
+  String get analyticsNextMonth;
+
+  /// Analytics: the period button read by a screen reader; tapping it picks a custom range.
+  ///
+  /// In uk, this message translates to:
+  /// **'Період: {period}. Обрати інший'**
+  String analyticsPeriodLabel(String period);
+
+  /// Analytics: the display currency menu.
+  ///
+  /// In uk, this message translates to:
+  /// **'Валюта показу'**
+  String get analyticsCurrency;
+
+  /// Analytics: the user's own display currency in the currency menu.
+  ///
+  /// In uk, this message translates to:
+  /// **'Моя валюта'**
+  String get analyticsCurrencyDefault;
+
+  /// Analytics: open Операції filtered by the selected profile and the period (the profile report).
+  ///
+  /// In uk, this message translates to:
+  /// **'Звіт профілю'**
+  String get analyticsProfileReport;
+
+  /// Analytics: cash flow section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Грошовий потік'**
+  String get analyticsCashFlow;
+
+  /// Analytics: categories section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорії'**
+  String get analyticsCategories;
+
+  /// Analytics: capital trend section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Динаміка капіталу'**
+  String get analyticsCapitalTrend;
+
+  /// Analytics: FOP turnover section title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оборот ФОП'**
+  String get analyticsFopTurnover;
+
+  /// Analytics: a period without operations.
+  ///
+  /// In uk, this message translates to:
+  /// **'За цей період операцій немає'**
+  String get analyticsEmpty;
+
+  /// Analytics: a period without capital points.
+  ///
+  /// In uk, this message translates to:
+  /// **'За цей період даних про капітал немає'**
+  String get analyticsCapitalEmpty;
+
+  /// Analytics: the cash flow of the whole period.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надходження {inflow} · витрати {outflow} · різниця {net}'**
+  String analyticsFlowSummary(String inflow, String outflow, String net);
+
+  /// Analytics: what a screen reader says for one period of the cash flow chart.
+  ///
+  /// In uk, this message translates to:
+  /// **'{period}: надходження {inflow}, витрати {outflow}, різниця {net}'**
+  String analyticsBucketLabel(
+    String period,
+    String inflow,
+    String outflow,
+    String net,
+  );
+
+  /// Analytics: money between the user's profiles, shown apart for one profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Між профілями: надійшло {inflow}, передано {outflow}'**
+  String analyticsInterProfile(String inflow, String outflow);
+
+  /// Analytics: what a screen reader says for one point of the capital trend.
+  ///
+  /// In uk, this message translates to:
+  /// **'{date}: капітал {total}'**
+  String analyticsPointLabel(String date, String total);
+
+  /// Analytics: the capital at the end of the period.
+  ///
+  /// In uk, this message translates to:
+  /// **'На кінець періоду: {total}'**
+  String analyticsCapitalLast(String total);
+
+  /// Analytics: show expense categories.
+  ///
+  /// In uk, this message translates to:
+  /// **'Витрати'**
+  String get analyticsExpense;
+
+  /// Analytics: show income categories.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надходження'**
+  String get analyticsIncome;
+
+  /// Analytics: what a screen reader says for one category row.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: {value}'**
+  String analyticsCategoryLabel(String name, String value);
+
+  /// Analytics: the FOP turnover in percent of the limit, as the server rounded it.
+  ///
+  /// In uk, this message translates to:
+  /// **'{percent} %'**
+  String analyticsPercent(String percent);
+
+  /// Analytics: FOP revenue against the group limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'{revenue} з {limit}'**
+  String analyticsFopDetail(String revenue, String limit);
+
+  /// Analytics: FOP turnover below 80 % of the limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'У межах ліміту'**
+  String get analyticsFopOk;
+
+  /// Analytics: FOP turnover from 80 % of the limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Понад 80 % ліміту'**
+  String get analyticsFopWarning;
+
+  /// Analytics: FOP turnover from 100 % of the limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ліміт перевищено'**
+  String get analyticsFopExceeded;
+
+  /// Analytics: what a screen reader says for one FOP turnover bar.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}, {regime}: оборот {revenue} з ліміту {limit}, {percent} %. {state}'**
+  String analyticsFopLabel(
+    String name,
+    String regime,
+    String revenue,
+    String limit,
+    String percent,
+    String state,
+  );
+
+  /// Analytics: FOP turnover of a profile of another template.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: це не профіль ФОП'**
+  String analyticsFopNotFop(String name);
+
+  /// Analytics: a FOP without a tax regime on the date.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: на цю дату не вказано групу оподаткування'**
+  String analyticsFopNoRegime(String name);
+
+  /// Analytics: a FOP group without a revenue limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: для цієї групи ліміту обороту немає'**
+  String analyticsFopNoLimit(String name);
+
+  /// Analytics: the limit of the year is not in the reference data yet.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: ліміт на цей рік ще не внесено'**
+  String analyticsFopNoLimitVersion(String name);
+
+  /// Analytics and totals: some amounts are left out for missing rates.
+  ///
+  /// In uk, this message translates to:
+  /// **'Неповні дані: немає курсів {list}'**
+  String analyticsPartialRates(String list);
+
+  /// Analytics: some instruments are left out for missing prices.
+  ///
+  /// In uk, this message translates to:
+  /// **'Неповні дані: немає цін {list}'**
+  String analyticsPartialPrices(String list);
+
+  /// A shortened list with the number of items left out.
+  ///
+  /// In uk, this message translates to:
+  /// **'{list} та ще {count}'**
+  String analyticsListMore(String list, String count);
+
+  /// Операції totals bar: the number of operations the filters select.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{{count} операція} few{{count} операції} many{{count} операцій} other{{count} операції}}'**
+  String operationsTotalsCount(int count);
+
+  /// Операції totals bar: the totals in one currency.
+  ///
+  /// In uk, this message translates to:
+  /// **'{currency}: надходження {inflow}, витрати {outflow}, разом {net}'**
+  String operationsTotalsLine(
+    String currency,
+    String inflow,
+    String outflow,
+    String net,
+  );
+
+  /// Операції totals bar: all currencies converted into the display currency.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усього: надходження {inflow}, витрати {outflow}, разом {net}'**
+  String operationsTotalsDisplay(String inflow, String outflow, String net);
+
+  /// Connected account: the provider reported more than the ledger balance by the difference.
+  ///
+  /// In uk, this message translates to:
+  /// **'Банк: {reported} · у банку на {difference} більше'**
+  String moneyAccountReportedMore(String reported, String difference);
+
+  /// Connected account: the provider reported less than the ledger balance by the difference.
+  ///
+  /// In uk, this message translates to:
+  /// **'Банк: {reported} · у банку на {difference} менше'**
+  String moneyAccountReportedLess(String reported, String difference);
+
+  /// Connected account: the provider's balance matches the ledger.
+  ///
+  /// In uk, this message translates to:
+  /// **'Банк: {reported} · збігається з обліком'**
+  String moneyAccountReportedMatch(String reported);
+
+  /// Analytics: a FOP turnover bar title, the profile and its tax group.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name} · {regime}'**
+  String analyticsFopTitle(String name, String regime);
 }
 
 class _AppLocalizationsDelegate

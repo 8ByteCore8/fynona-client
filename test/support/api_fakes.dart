@@ -71,23 +71,27 @@ ResponseBody Function(RequestOptions) problem(int status, String code) =>
 /// [account] as contract 1.18 serves it: a fake account without
 /// `commodities` holds only its `currency`, and without `balances` it is at
 /// [balances] (`{amount, currency}` items as the balances route returns
-/// them), else at zero in its currency.
+/// them), else at zero in its currency. A balance without `difference`
+/// (contract 1.25) has none.
 Map<String, Object?> accountJson(
   Map<String, Object?> account, [
   List<Map<String, Object?>>? balances,
 ]) => {
   ...account,
   'commodities': account['commodities'] ?? [account['currency']],
-  'balances':
-      account['balances'] ??
-      [
-        for (final b
-            in balances ??
-                [
-                  {'amount': '0.00', 'currency': account['currency']},
-                ])
-          {'commodity': b['currency'], 'amount': b['amount']},
-      ],
+  'balances': [
+    for (final b
+        in (account['balances'] as List?)?.cast<Map<String, Object?>>() ??
+            [
+              for (final b
+                  in balances ??
+                      [
+                        {'amount': '0.00', 'currency': account['currency']},
+                      ])
+                {'commodity': b['currency'], 'amount': b['amount']},
+            ])
+      {'difference': null, ...b},
+  ],
 };
 
 /// The app's transport over [adapter], without real waiting between retries

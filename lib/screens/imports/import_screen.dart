@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../account/account.dart' show newIdempotencyKey;
 import '../../api/api.dart';
+import '../../finance/analytics.dart';
 import '../../finance/finance.dart';
 import '../../finance/imports.dart';
 import '../../finance/links.dart';
@@ -200,6 +201,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen>
       ref.read(linksProvider.notifier).reload();
       ref.read(reconciliationProvider.notifier).reload();
       refreshOverview(ref);
+      refreshAnalytics(ref);
     } on ApiProblemException catch (e) {
       if (e.code == 'import.expired' && mounted) {
         setState(() {

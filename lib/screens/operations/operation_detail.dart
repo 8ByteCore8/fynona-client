@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../account/account.dart' show newIdempotencyKey;
 import '../../api/api.dart';
+import '../../finance/analytics.dart';
 import '../../finance/links.dart';
 import '../../finance/operations.dart';
 import '../../finance/overview.dart';
@@ -106,6 +107,7 @@ class _Details extends ConsumerWidget {
     ref.invalidate(transactionProvider(operation.id));
     ref.read(operationsProvider.notifier).reload();
     refreshOverview(ref);
+    refreshAnalytics(ref);
   }
 
   /// Patches the operation against the version read last; a `412` reloads
@@ -187,6 +189,7 @@ class _Details extends ConsumerWidget {
       return;
     }
     ref.read(operationsProvider.notifier).reload();
+    refreshAnalytics(ref);
     onDeleted();
   }
 

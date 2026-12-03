@@ -159,6 +159,7 @@ base class FakeOperationsServer {
     'kind': ?kind,
     'name': name,
     'system': system,
+    'revenue': id == fopIncomeId,
   };
 
   static Map<String, Object?> _operation(

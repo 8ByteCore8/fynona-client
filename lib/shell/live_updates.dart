@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 
 import '../api/live.dart';
+import '../finance/analytics.dart';
 import '../finance/connections.dart';
 import '../finance/finance.dart';
 import '../finance/investments.dart';
@@ -117,6 +118,11 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       ref.invalidate(provisionalTradesProvider);
       ref.invalidate(pricesProvider);
       ref.invalidate(portfolioProvider);
+      ref.invalidate(cashFlowProvider);
+      ref.invalidate(categoryTotalsProvider);
+      ref.invalidate(capitalHistoryProvider);
+      ref.invalidate(fopTurnoverProvider);
+      ref.invalidate(transactionTotalsProvider);
     }
     if (any(const ['connection', 'sync_run'])) {
       ref.invalidate(connectionsProvider);
