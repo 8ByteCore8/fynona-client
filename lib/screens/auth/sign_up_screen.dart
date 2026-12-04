@@ -126,6 +126,7 @@ class VerifyPendingScreen extends ConsumerWidget {
       title: l.authVerifyPendingTitle,
       children: [
         if (email != null) AuthMessage(l.authVerifyPendingMessage(email)),
+        AuthMessage(l.authVerifyPendingInvite),
         AuthMessage(l.authVerifyPendingHint),
         ResendVerification(email: email == null ? null : () => email),
         const SizedBox(height: FynonaTokens.space16),

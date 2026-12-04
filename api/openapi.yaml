@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.28.0
+  version: 1.29.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -76,6 +76,8 @@ tags:
     description: Figures computed from the ledger (DOM-61, DOM-63) - the current capital and its history, cash flow and totals per category.
   - name: investments
     description: Instruments, manual investment operations, FIFO lots and holdings on custody accounts (DOM-4, DOM-70...DOM-72), portfolio targets and the rebalancing calculator (DOM-75).
+  - name: exports
+    description: Files of the transaction table (XLSX, ODS, JSON, PDF, OFX) built in the background and downloaded by a signed link (API-33, API-34).
 paths:
   /v1/auth/register:
     post:
@@ -2700,8 +2702,9 @@ paths:
         `connection.status_changed` (INT-14); a sync run sends its status as
         its type (`sync_run.queued`, `sync_run.running`, `sync_run.succeeded`,
         `sync_run.failed`) and `sync_run.progress` when only its counters
-        changed (INT-12). An event names the resource only: re-read it by
-        REST (SEC-32). Control messages carry no `id`: `heartbeat` every
+        changed (INT-12); a transaction export that succeeded or failed sends
+        `export.ready` with kind `export` and a null version (API-42). An
+        event names the resource only: re-read it by REST (SEC-32). Control messages carry no `id`: `heartbeat` every
         30 s, and `resync` when `since` is older than the 24 h retention or
         too far behind: reload every visible resource then.
 
@@ -3123,6 +3126,169 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/DashboardWidgetKindList'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/exports:
+    post:
+      operationId: createTransactionExport
+      tags: [exports]
+      summary: Start an export of the transactions a filter selects (API-33).
+      description: |
+        Takes `format` and exactly the filters of `GET /v1/transactions`
+        and queues the build of a file of every transaction that list would
+        show over all its pages, oldest first: one row per transaction with
+        15 columns (`transaction_id`, `local_date`, `occurred_at`, `kind`,
+        `status`, `profile`, `account`, `amount`, `currency`, `description`,
+        `category`, `counterparty`, `note`, `link_id`, `source`). Headers and
+        the PDF title follow `Accept-Language` (`uk`, `ru`, `en`, API-25);
+        category names are resolved; IBANs, card numbers and wallet
+        addresses in the texts are masked (SEC-32). Amounts are decimal
+        strings; XLSX and ODS make an amount a number cell when it has at
+        most 15 significant digits, otherwise exact text. JSON is an array of
+        objects keyed by the column names. OFX is 1.02 SGML with one
+        statement per account and currency, `FITID` the transaction id.
+
+        A format outside the plan's `exports` list is `402`
+        `entitlement.exceeded` naming `exports` (MON-4; Free: `json` only).
+        More than 20 exports started within an hour is `429` with
+        `Retry-After`. The result is announced by the event `export.ready`
+        (API-42); a selection of more than 50 000 transactions fails with
+        `error_code` `export.too_large`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: Accept-Language
+          in: header
+          required: false
+          description: The language of the headers and titles (`uk`, `ru`, `en`; `uk` by default).
+          schema: {type: string}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransactionExportRequest'}
+      responses:
+        '202':
+          description: The export is queued.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionExport'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '402': {$ref: '#/components/responses/EntitlementExceeded'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+    get:
+      operationId: listTransactionExports
+      tags: [exports]
+      summary: The caller's transaction exports, newest first, one page at a time (API-31, API-33).
+      description: A cursor this server did not issue is `400`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Page size, 20 by default.
+          schema: {type: integer, minimum: 1, maximum: 100}
+        - name: cursor
+          in: query
+          required: false
+          description: '`next_cursor` of the previous page.'
+          schema: {type: string, maxLength: 200}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: One page of exports.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionExportList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/exports/{id}:
+    get:
+      operationId: getTransactionExport
+      tags: [exports]
+      summary: The state of one of the caller's transaction exports (API-33, API-34).
+      description: |
+        While the file is kept (24 h after it was built) a succeeded export
+        carries `download_url`, a link valid for 10 minutes that needs no
+        bearer token; read the export again for a fresh link. Another
+        user's export or an unknown one is `404`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The export.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionExport'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/exports/{id}/file:
+    get:
+      operationId: downloadTransactionExport
+      tags: [exports]
+      summary: Download the file of an export by its signed link (API-34).
+      description: |
+        The link of `download_url` is the only credential: no bearer token.
+        A signature this server did not make is `403`
+        `export.link_invalid`; a link past its `expires` is `410`
+        `export.link_expired`; a file already purged is `410`
+        `export.expired`.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: expires
+          in: query
+          required: true
+          description: The Unix time the link expires.
+          schema: {type: integer, format: int64}
+        - name: signature
+          in: query
+          required: true
+          description: The server's signature of the export and `expires`, base64url.
+          schema: {type: string, maxLength: 100}
+        - $ref: '#/components/parameters/XRequestId'
+      responses:
+        '200':
+          description: The file; its media type is that of the format.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+            Content-Disposition:
+              description: '`attachment; filename="fynona-transactions-<date>-<id prefix>.<format>"`.'
+              schema: {type: string}
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '403': {$ref: '#/components/responses/ExportLinkInvalid'}
+        '410': {$ref: '#/components/responses/ExportGone'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
   /v1/analytics/capital/history:
@@ -4192,6 +4358,20 @@ components:
       content:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}
+    ExportLinkInvalid:
+      description: The download link was not signed by this server (code `export.link_invalid`).
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    ExportGone:
+      description: The download link has expired (code `export.link_expired`; read the export for a fresh one) or the file was purged 24 h after it was built (code `export.expired`).
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
     EntitlementExceeded:
       description: 'The action is over the caller''s plan (code `entitlement.exceeded`, MON-4); `entitlement` names the entitlement, e.g. `profiles.max`.'
       headers:
@@ -5031,14 +5211,14 @@ components:
         not. Nothing but the resource's identity travels (SEC-32).
       properties:
         id: {type: string, pattern: '^[0-9]{1,19}$', description: 'The cursor to pass as `since` on reconnect.'}
-        type: {type: string, description: 'For example `transaction.created`, `connection.status_changed`, `sync_run.succeeded`, `heartbeat`, `resync`.'}
+        type: {type: string, description: 'For example `transaction.created`, `connection.status_changed`, `sync_run.succeeded`, `export.ready`, `heartbeat`, `resync`.'}
         occurred_at: {type: string, format: date-time}
         profile_id: {type: string, format: uuid, description: 'The profile of the resource, where it has one.'}
         data:
           type: object
           required: [kind, id, version]
           properties:
-            kind: {type: string, enum: [profile, account, transaction, import, link, connection, sync_run]}
+            kind: {type: string, enum: [profile, account, transaction, import, link, connection, sync_run, export]}
             id: {type: string, format: uuid}
             version:
               type: [integer, 'null']
@@ -5848,6 +6028,51 @@ components:
           description: The widgets in display order; `settings` is always present.
           items: {$ref: '#/components/schemas/DashboardWidget'}
         default: {type: boolean, description: '`true` while the scope shows its default layout, which is not stored.'}
+    ExportFormat:
+      type: string
+      enum: [xlsx, ods, json, pdf, ofx]
+    TransactionExportRequest:
+      type: object
+      additionalProperties: false
+      required: [format]
+      description: The format and the filters of `GET /v1/transactions`, with the same meaning.
+      properties:
+        format: {$ref: '#/components/schemas/ExportFormat'}
+        profile_id: {type: string, format: uuid, description: Only this profile's transactions; all profiles when absent.}
+        account_id: {type: string, format: uuid, description: Only transactions that post to this money account.}
+        category_id: {type: string, format: uuid, description: Only transactions in this category (not its subcategories).}
+        from: {type: string, format: date, description: 'First local date, inclusive (DOM-12).'}
+        to: {type: string, format: date, description: 'Last local date, inclusive.'}
+        kind: {$ref: '#/components/schemas/OperationKind'}
+        status: {$ref: '#/components/schemas/OperationStatus'}
+        q: {type: string, minLength: 1, maxLength: 200, description: 'Only transactions whose description, counterparty or note contains this text, case-insensitive (API-32).'}
+    TransactionExport:
+      type: object
+      required: [id, format, language, status, created_at]
+      description: A transaction export (API-33).
+      properties:
+        id: {type: string, format: uuid}
+        format: {$ref: '#/components/schemas/ExportFormat'}
+        language: {type: string, enum: [uk, ru, en], description: The language of the headers and titles.}
+        status: {type: string, enum: [queued, running, succeeded, failed]}
+        error_code: {type: string, enum: [export.too_large, export.failed], description: 'Why a failed export failed: more than 50 000 transactions, or the build failed after its retries.'}
+        rows: {type: integer, description: The number of transactions in the file of a succeeded export.}
+        created_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time, description: When the file is purged (24 h after it was built).}
+        download_url:
+          type: string
+          description: The signed download link (`/v1/exports/{id}/file?expires=…&signature=…`, relative to the API base), valid 10 minutes; present while the file is kept.
+        download_expires_at: {type: string, format: date-time, description: When `download_url` stops working.}
+        filename: {type: string, description: 'The file name the download carries, e.g. `fynona-transactions-2026-12-03-0193a1b2.xlsx`.'}
+    TransactionExportList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/TransactionExport'}
+        next_cursor: {type: string, description: Absent on the last page (API-31).}
     DashboardUpdate:
       type: object
       additionalProperties: false

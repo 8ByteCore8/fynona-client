@@ -66,6 +66,87 @@
   "@moreExports": {
     "description": "More: exports section."
   },
+  "exportsEmpty": "Вивантажень ще немає.",
+  "exportRowTitle": "{format} · {created}",
+  "@exportRowTitle": {
+    "description": "Exports: a row's title, the format and when it was started.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "XLSX"
+      },
+      "created": {
+        "type": "String",
+        "example": "4 груд. 2026 р., 10:00"
+      }
+    }
+  },
+  "@exportsEmpty": {
+    "description": "Exports: the user has started none."
+  },
+  "exportsNew": "Нове вивантаження",
+  "@exportsNew": {
+    "description": "Exports: title of the new-export form and its button."
+  },
+  "exportAction": "Вивантажити",
+  "@exportAction": {
+    "description": "Button that starts an export, also on Операції."
+  },
+  "exportFormat": "Формат",
+  "@exportFormat": {
+    "description": "New export: the file format."
+  },
+  "exportProfile": "Профіль",
+  "@exportProfile": {
+    "description": "New export: whose transactions."
+  },
+  "exportProfileAll": "Усі профілі",
+  "@exportProfileAll": {
+    "description": "New export: every profile."
+  },
+  "exportFormatLocked": "{format}: немає у вашому тарифі",
+  "@exportFormatLocked": {
+    "description": "New export: a format the plan does not allow; tapping it shows the plan offer.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "PDF"
+      }
+    }
+  },
+  "exportStatusQueued": "У черзі",
+  "@exportStatusQueued": {
+    "description": "Export status queued."
+  },
+  "exportStatusRunning": "Готуємо файл…",
+  "@exportStatusRunning": {
+    "description": "Export status running."
+  },
+  "exportStatusReady": "Готово, рядків: {rows}",
+  "@exportStatusReady": {
+    "description": "Export status succeeded with its row count.",
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "exportTooLarge": "Забагато операцій: понад 50 000. Звузьте період або фільтри.",
+  "@exportTooLarge": {
+    "description": "Export failed with export.too_large."
+  },
+  "exportFailed": "Не вдалося підготувати файл. Спробуйте ще раз.",
+  "@exportFailed": {
+    "description": "Export failed with export.failed or an unknown reason."
+  },
+  "exportGone": "Файл більше не зберігається. Почніть нове вивантаження.",
+  "@exportGone": {
+    "description": "The export's file was purged (24 h) or its link refused."
+  },
+  "exportStarted": "Вивантаження почато: файл з'явиться в списку.",
+  "@exportStarted": {
+    "description": "Notice after an export was queued."
+  },
   "moreSubscription": "Підписка",
   "@moreSubscription": {
     "description": "More: subscription section."
@@ -230,14 +311,18 @@
   "@authVerifyPendingTitle": {
     "description": "Title: the confirmation email is on its way."
   },
-  "authVerifyPendingMessage": "Ми надіслали лист на {email}. Перейдіть за посиланням у ньому, щоб завершити реєстрацію.",
+  "authVerifyPendingMessage": "Ми надіслали лист на {email}: у ньому наступний крок реєстрації.",
   "@authVerifyPendingMessage": {
-    "description": "Body after sign-up; the same text whether or not the email was already registered.",
+    "description": "Body after sign-up; the same text whether or not the email was already registered or invited.",
     "placeholders": {
       "email": {
         "type": "String"
       }
     }
+  },
+  "authVerifyPendingInvite": "Якщо реєстрація тут лише за запрошеннями, лист пояснить, що робити далі.",
+  "@authVerifyPendingInvite": {
+    "description": "After sign-up: in invitation-only mode the email explains it; the client never knows or shows the mode."
   },
   "authVerifyPendingHint": "Листа немає? Перевірте вхідні та теку «Спам» або надішліть лист ще раз.",
   "@authVerifyPendingHint": {

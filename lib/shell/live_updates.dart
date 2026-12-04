@@ -8,6 +8,7 @@ import '../api/live.dart';
 import '../finance/analytics.dart';
 import '../finance/connections.dart';
 import '../finance/dashboard.dart';
+import '../finance/exports.dart';
 import '../finance/finance.dart';
 import '../finance/investments.dart';
 import '../finance/links.dart';
@@ -130,6 +131,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       ref.invalidate(dashboardLayoutProvider);
       ref.invalidate(dashboardCatalogProvider);
     }
+    if (any(const ['export'])) ref.invalidate(transactionExportsProvider);
     if (any(const ['connection', 'sync_run'])) {
       ref.invalidate(connectionsProvider);
       ref.invalidate(connectionProvider);

@@ -57,6 +57,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreExports => 'Exports';
 
   @override
+  String get exportsEmpty => 'No exports yet.';
+
+  @override
+  String exportRowTitle(String format, String created) {
+    return '$format · $created';
+  }
+
+  @override
+  String get exportsNew => 'New export';
+
+  @override
+  String get exportAction => 'Export';
+
+  @override
+  String get exportFormat => 'Format';
+
+  @override
+  String get exportProfile => 'Profile';
+
+  @override
+  String get exportProfileAll => 'All profiles';
+
+  @override
+  String exportFormatLocked(String format) {
+    return '$format: not on your plan';
+  }
+
+  @override
+  String get exportStatusQueued => 'Queued';
+
+  @override
+  String get exportStatusRunning => 'Preparing the file…';
+
+  @override
+  String exportStatusReady(int rows) {
+    return 'Ready, rows: $rows';
+  }
+
+  @override
+  String get exportTooLarge =>
+      'Too many transactions: over 50,000. Narrow the period or the filters.';
+
+  @override
+  String get exportFailed => 'The file could not be prepared. Try again.';
+
+  @override
+  String get exportGone => 'The file is no longer kept. Start a new export.';
+
+  @override
+  String get exportStarted =>
+      'Export started: the file will appear in the list.';
+
+  @override
   String get moreSubscription => 'Subscription';
 
   @override
@@ -182,8 +235,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authVerifyPendingMessage(String email) {
-    return 'We sent an email to $email. Follow its link to finish signing up.';
+    return 'We sent an email to $email with the next step of signing up.';
   }
+
+  @override
+  String get authVerifyPendingInvite =>
+      'If sign-up here is by invitation only, the email explains what to do next.';
 
   @override
   String get authVerifyPendingHint =>
