@@ -2408,4 +2408,96 @@ class AppLocalizationsUk extends AppLocalizations {
   String analyticsFopTitle(String name, String regime) {
     return '$name · $regime';
   }
+
+  @override
+  String get dashboardWidgets => 'Віджети';
+
+  @override
+  String get dashboardEdit => 'Налаштувати віджети';
+
+  @override
+  String get dashboardDone => 'Готово';
+
+  @override
+  String get dashboardAdd => 'Додати віджет';
+
+  @override
+  String dashboardRemove(String name) {
+    return 'Прибрати: $name';
+  }
+
+  @override
+  String dashboardMoveUp(String name) {
+    return 'Вище: $name';
+  }
+
+  @override
+  String dashboardMoveDown(String name) {
+    return 'Нижче: $name';
+  }
+
+  @override
+  String get dashboardConflict =>
+      'Віджети змінено в іншому місці. Показано нову версію — повторіть зміну.';
+
+  @override
+  String get dashboardEmpty =>
+      'Віджетів немає. Додайте їх у налаштуваннях віджетів.';
+
+  @override
+  String get dashboardPortfolio => 'Структура портфеля';
+
+  @override
+  String get dashboardUnreconciled => 'Незвірене';
+
+  @override
+  String get dashboardConnections => 'Підключення';
+
+  @override
+  String get dashboardPeriodMonth => 'цей місяць';
+
+  @override
+  String get dashboardPeriodQuarter => '3 місяці';
+
+  @override
+  String get dashboardPeriodYear => '12 місяців';
+
+  @override
+  String dashboardTitlePeriod(String title, String period) {
+    return '$title · $period';
+  }
+
+  @override
+  String dashboardUnreconciledCount(String count) {
+    return 'Чекають звірки: $count';
+  }
+
+  @override
+  String get dashboardUnreconciledNone => 'Усе звірено';
+
+  @override
+  String get dashboardOpen => 'Відкрити';
+
+  @override
+  String dashboardConnectionsSummary(String active, String attention) {
+    return 'Працюють: $active · Потребують уваги: $attention';
+  }
+
+  @override
+  String get dashboardConnectionsNone => 'Підключень немає';
+
+  @override
+  String dashboardWidgetLabel(String title, String summary) {
+    return 'Віджет «$title»: $summary';
+  }
+
+  @override
+  String dashboardCategoriesSummary(String name, String amount) {
+    return 'Найбільші витрати: $name, $amount';
+  }
+
+  @override
+  String dashboardRecentSummary(String count) {
+    return 'Операцій: $count';
+  }
 }

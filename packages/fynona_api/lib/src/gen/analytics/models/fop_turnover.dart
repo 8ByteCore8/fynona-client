@@ -11,7 +11,7 @@ import 'fop_turnover_month.dart';
 import 'fop_turnover_reason.dart';
 import 'fop_turnover_status.dart';
 
-abstract final class _Scalar772 {
+abstract final class _Scalar796 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches39(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -89,7 +89,7 @@ class FopTurnover {
         ? FopLimit.fromJson(json["limit"] as Map<String, Object?>)
         : null,
     percent: json.containsKey("percent")
-        ? _Scalar772.read(json["percent"])
+        ? _Scalar796.read(json["percent"])
         : null,
     partial: json["partial"] as bool,
     missingRates: (json["missing_rates"] as List<Object?>)
@@ -173,7 +173,7 @@ class FopTurnover {
     if (this.percent != null)
       "percent": switch (this.percent) {
         null => null,
-        final item => _Scalar772.write(item),
+        final item => _Scalar796.write(item),
       },
     "partial": this.partial,
     "missing_rates": this.missingRates.map((item) => item.toJson()).toList(),

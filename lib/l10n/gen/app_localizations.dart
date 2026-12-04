@@ -4182,6 +4182,150 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'{name} · {regime}'**
   String analyticsFopTitle(String name, String regime);
+
+  /// Overview: the header of the dashboard widgets.
+  ///
+  /// In uk, this message translates to:
+  /// **'Віджети'**
+  String get dashboardWidgets;
+
+  /// Overview: the button that opens the widget edit mode.
+  ///
+  /// In uk, this message translates to:
+  /// **'Налаштувати віджети'**
+  String get dashboardEdit;
+
+  /// Overview: the button that closes the widget edit mode.
+  ///
+  /// In uk, this message translates to:
+  /// **'Готово'**
+  String get dashboardDone;
+
+  /// Overview edit mode: the button and sheet title to add a widget.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати віджет'**
+  String get dashboardAdd;
+
+  /// Overview edit mode: removes the widget.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прибрати: {name}'**
+  String dashboardRemove(String name);
+
+  /// Overview edit mode: moves the widget one place up.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вище: {name}'**
+  String dashboardMoveUp(String name);
+
+  /// Overview edit mode: moves the widget one place down.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нижче: {name}'**
+  String dashboardMoveDown(String name);
+
+  /// Overview: the layout changed elsewhere (412) and was reloaded.
+  ///
+  /// In uk, this message translates to:
+  /// **'Віджети змінено в іншому місці. Показано нову версію — повторіть зміну.'**
+  String get dashboardConflict;
+
+  /// Overview: the layout of the scope is empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Віджетів немає. Додайте їх у налаштуваннях віджетів.'**
+  String get dashboardEmpty;
+
+  /// Widget title: the structure of the portfolio.
+  ///
+  /// In uk, this message translates to:
+  /// **'Структура портфеля'**
+  String get dashboardPortfolio;
+
+  /// Widget title: postings waiting for reconciliation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Незвірене'**
+  String get dashboardUnreconciled;
+
+  /// Widget title: the status of the connections.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключення'**
+  String get dashboardConnections;
+
+  /// Widget period: the current month up to today.
+  ///
+  /// In uk, this message translates to:
+  /// **'цей місяць'**
+  String get dashboardPeriodMonth;
+
+  /// Widget period: three calendar months up to today.
+  ///
+  /// In uk, this message translates to:
+  /// **'3 місяці'**
+  String get dashboardPeriodQuarter;
+
+  /// Widget period: twelve calendar months up to today.
+  ///
+  /// In uk, this message translates to:
+  /// **'12 місяців'**
+  String get dashboardPeriodYear;
+
+  /// Widget title with its period.
+  ///
+  /// In uk, this message translates to:
+  /// **'{title} · {period}'**
+  String dashboardTitlePeriod(String title, String period);
+
+  /// Unreconciled widget: how many postings wait; may read 200+.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чекають звірки: {count}'**
+  String dashboardUnreconciledCount(String count);
+
+  /// Unreconciled widget: nothing waits.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усе звірено'**
+  String get dashboardUnreconciledNone;
+
+  /// Widget: the link to the full screen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити'**
+  String get dashboardOpen;
+
+  /// Connections widget: counts by status.
+  ///
+  /// In uk, this message translates to:
+  /// **'Працюють: {active} · Потребують уваги: {attention}'**
+  String dashboardConnectionsSummary(String active, String attention);
+
+  /// Connections widget: the user has none.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключень немає'**
+  String get dashboardConnectionsNone;
+
+  /// Screen reader summary of one widget.
+  ///
+  /// In uk, this message translates to:
+  /// **'Віджет «{title}»: {summary}'**
+  String dashboardWidgetLabel(String title, String summary);
+
+  /// Categories widget: screen reader summary.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найбільші витрати: {name}, {amount}'**
+  String dashboardCategoriesSummary(String name, String amount);
+
+  /// Latest operations widget: screen reader summary.
+  ///
+  /// In uk, this message translates to:
+  /// **'Операцій: {count}'**
+  String dashboardRecentSummary(String count);
 }
 
 class _AppLocalizationsDelegate

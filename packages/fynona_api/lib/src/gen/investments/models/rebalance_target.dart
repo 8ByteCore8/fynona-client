@@ -5,7 +5,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar884 {
+abstract final class _Scalar908 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches54(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -22,7 +22,7 @@ abstract final class _Scalar884 {
   }
 }
 
-abstract final class _Scalar887 {
+abstract final class _Scalar911 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches56(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -39,7 +39,7 @@ abstract final class _Scalar887 {
   }
 }
 
-abstract final class _Scalar889 {
+abstract final class _Scalar913 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches58(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -94,12 +94,12 @@ class RebalanceTarget {
         commodity: json.containsKey("commodity")
             ? json["commodity"] as String
             : null,
-        weight: _Scalar884.read(json["weight"]),
+        weight: _Scalar908.read(json["weight"]),
         reachable: json["reachable"] as bool,
         value: Money.fromJson(json["value"] as Map<String, Object?>),
-        currentWeight: _Scalar887.read(json["current_weight"]),
+        currentWeight: _Scalar911.read(json["current_weight"]),
         valueAfter: Money.fromJson(json["value_after"] as Map<String, Object?>),
-        weightAfter: _Scalar889.read(json["weight_after"]),
+        weightAfter: _Scalar913.read(json["weight_after"]),
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -151,12 +151,12 @@ class RebalanceTarget {
     if (this.class2 != null) "class": this.class2?.toJson(),
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
     if (this.commodity != null) "commodity": this.commodity,
-    "weight": _Scalar884.write(this.weight),
+    "weight": _Scalar908.write(this.weight),
     "reachable": this.reachable,
     "value": this.value.toJson(),
-    "current_weight": _Scalar887.write(this.currentWeight),
+    "current_weight": _Scalar911.write(this.currentWeight),
     "value_after": this.valueAfter.toJson(),
-    "weight_after": _Scalar889.write(this.weightAfter),
+    "weight_after": _Scalar913.write(this.weightAfter),
   };
 }
 

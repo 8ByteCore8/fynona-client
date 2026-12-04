@@ -101,6 +101,12 @@ Future<void> choose(WidgetTester tester, Key key, String text) async {
 
 Rect rectOf(WidgetTester tester, Finder f) => tester.getRect(f);
 
+/// [text] in the capital block of V1 (the capital widget below repeats it).
+Finder inCapital(String text) => find.descendant(
+  of: find.byKey(overviewCapitalKey),
+  matching: find.text(text),
+);
+
 void main() {
   setUp(() => server = FakeLedgerServer());
 
@@ -109,8 +115,8 @@ void main() {
       tester,
     ) async {
       await pumpAt(tester, overviewPath, size: const Size(360, 640));
-      expect(find.text('12345.67 UAH'), findsOneWidget);
-      expect(find.text('10270.67 UAH · 50.00 USD'), findsOneWidget);
+      expect(inCapital('12345.67 UAH'), findsOneWidget);
+      expect(inCapital('10270.67 UAH · 50.00 USD'), findsOneWidget);
       final capital = server.to('GET', '/v1/analytics/capital').single;
       expect(capital.queryParameters['scope'], 'all');
       expect(capital.queryParameters.containsKey('currency'), isFalse);
@@ -136,7 +142,7 @@ void main() {
         overviewPath,
         choices: MemoryProfileChoiceStore(personalId),
       );
-      expect(find.text('2345.67 UAH'), findsOneWidget);
+      expect(inCapital('2345.67 UAH'), findsOneWidget);
       expect(
         server.to('GET', '/v1/analytics/capital').last.queryParameters['scope'],
         personalId,
@@ -174,7 +180,7 @@ void main() {
 
       server.ratesUnavailable = false;
       await tapKey(tester, overviewRetryKey);
-      expect(find.text('12345.67 UAH'), findsOneWidget);
+      expect(inCapital('12345.67 UAH'), findsOneWidget);
       expect(find.byKey(overviewRatesNoteKey), findsNothing);
     });
 
@@ -195,7 +201,7 @@ void main() {
       tester,
     ) async {
       await pumpAt(tester, overviewPath, size: const Size(1280, 800));
-      expect(find.text('12345.67 UAH'), findsOneWidget);
+      expect(inCapital('12345.67 UAH'), findsOneWidget);
       expect(find.byKey(recentOperationKey(operationId(1))), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

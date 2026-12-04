@@ -62,6 +62,59 @@ void main() {
   setUp(() => server = FakeLedgerServer(count: 10));
 
   group('Аналітика', () {
+    testWidgets('the category switch and opened parents survive a reload', (
+      tester,
+    ) async {
+      await pumpAnalytics(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(analyticsCategoriesKey)),
+      );
+      // A new period reads the totals again through the loading state.
+      var day = 1;
+      Future<void> reload() async {
+        day++;
+        container
+            .read(analyticsPeriodProvider.notifier)
+            .set(
+              AnalyticsPeriod.range(
+                DateTime(2026, 11, day),
+                DateTime(2026, 11, 28),
+                DateTime(2026, 11, 28),
+              ),
+            );
+        await tester.pump();
+        // The section shows its spinner while the totals load again.
+        expect(
+          find.descendant(
+            of: find.byKey(analyticsCategoriesKey),
+            matching: find.byType(CircularProgressIndicator),
+          ),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byKey(categoryRowKey(foodId)));
+      await tester.pumpAndSettle();
+      final before = server.to('GET', '/v1/analytics/categories').length;
+      await reload();
+      expect(
+        server.to('GET', '/v1/analytics/categories'),
+        hasLength(before + 1),
+      );
+      expect(find.byKey(categoryRowKey(cafeId)), findsOneWidget);
+
+      await tester.tap(find.byKey(analyticsIncomeKey));
+      await tester.pumpAndSettle();
+      await reload();
+      expect(
+        tester.widget<ChoiceChip>(find.byKey(analyticsIncomeKey)).selected,
+        isTrue,
+      );
+      expect(find.byKey(categoryRowKey(salaryId)), findsOneWidget);
+      expect(find.byKey(categoryRowKey(foodId)), findsNothing);
+    });
+
     testWidgets('shows the server figures as sent, for the current month', (
       tester,
     ) async {

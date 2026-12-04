@@ -7,6 +7,7 @@ import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import '../api/live.dart';
 import '../finance/analytics.dart';
 import '../finance/connections.dart';
+import '../finance/dashboard.dart';
 import '../finance/finance.dart';
 import '../finance/investments.dart';
 import '../finance/links.dart';
@@ -123,6 +124,11 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       ref.invalidate(capitalHistoryProvider);
       ref.invalidate(fopTurnoverProvider);
       ref.invalidate(transactionTotalsProvider);
+      invalidateDashboardData(ref);
+    }
+    if (all) {
+      ref.invalidate(dashboardLayoutProvider);
+      ref.invalidate(dashboardCatalogProvider);
     }
     if (any(const ['connection', 'sync_run'])) {
       ref.invalidate(connectionsProvider);

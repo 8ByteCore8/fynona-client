@@ -248,8 +248,8 @@ class _PeriodRow extends ConsumerWidget {
 
 /// A titled block of Аналітика with the states every read shares: a
 /// spinner while it loads, the failure with a retry, else [content].
-class _Section<T> extends StatelessWidget {
-  const _Section({
+class AnalyticsSection<T> extends StatelessWidget {
+  const AnalyticsSection({
     super.key,
     required this.name,
     required this.title,
@@ -434,90 +434,100 @@ class _CashFlow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final c = context.fynonaColors;
-    return _Section<CashFlow?>(
+    return AnalyticsSection<CashFlow?>(
       key: analyticsCashFlowKey,
       name: 'cash-flow',
       title: l.analyticsCashFlow,
       value: ref.watch(cashFlowProvider),
       onRetry: () => ref.invalidate(cashFlowProvider),
-      content: (flow) {
-        if (flow == null) return const SizedBox.shrink();
-        final total = flow.total;
-        final empty = flow.buckets.every(
-          (b) => _isZero(b.inflow) && _isZero(b.outflow),
-        );
-        final monthly = flow.interval == CashFlowInterval.month;
-        final interIn = total.interProfileIn;
-        final interOut = total.interProfileOut;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (empty)
-              _Empty(name: 'cash-flow', text: l.analyticsEmpty)
-            else ...[
-              Text(
-                l.analyticsFlowSummary(
-                  formatMoney(total.inflow),
-                  formatMoney(total.outflow),
-                  formatMoney(total.net),
-                ),
-                key: analyticsFlowSummaryKey,
-                style: FynonaTypography.body.copyWith(color: c.contentPrimary),
-              ),
-              const SizedBox(height: FynonaTokens.space8),
-              FlowBars(
-                bucketKey: flowBucketKey,
-                buckets: [
-                  for (final b in flow.buckets)
-                    () {
-                      final (short, full) = _bucketNames(
-                        context,
-                        b.from,
-                        b.to,
-                        monthly,
-                      );
-                      return FlowBucket(
-                        label: short,
-                        inflow: _weight(b.inflow),
-                        outflow: _weight(b.outflow),
-                        net: _weight(b.net),
-                        semanticsLabel: l.analyticsBucketLabel(
-                          full,
-                          formatMoney(b.inflow),
-                          formatMoney(b.outflow),
-                          formatMoney(b.net),
-                        ),
-                      );
-                    }(),
-                ],
-              ),
+      content: (flow) =>
+          flow == null ? const SizedBox.shrink() : CashFlowView(flow: flow),
+    );
+  }
+}
+
+/// The cash flow of one answer: the summary, the bars per bucket, the
+/// inter-profile part and a partial notice.
+class CashFlowView extends StatelessWidget {
+  const CashFlowView({super.key, required this.flow});
+
+  final CashFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final total = flow.total;
+    final empty = flow.buckets.every(
+      (b) => _isZero(b.inflow) && _isZero(b.outflow),
+    );
+    final monthly = flow.interval == CashFlowInterval.month;
+    final interIn = total.interProfileIn;
+    final interOut = total.interProfileOut;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (empty)
+          _Empty(name: 'cash-flow', text: l.analyticsEmpty)
+        else ...[
+          Text(
+            l.analyticsFlowSummary(
+              formatMoney(total.inflow),
+              formatMoney(total.outflow),
+              formatMoney(total.net),
+            ),
+            key: analyticsFlowSummaryKey,
+            style: FynonaTypography.body.copyWith(color: c.contentPrimary),
+          ),
+          const SizedBox(height: FynonaTokens.space8),
+          FlowBars(
+            bucketKey: flowBucketKey,
+            buckets: [
+              for (final b in flow.buckets)
+                () {
+                  final (short, full) = _bucketNames(
+                    context,
+                    b.from,
+                    b.to,
+                    monthly,
+                  );
+                  return FlowBucket(
+                    label: short,
+                    inflow: _weight(b.inflow),
+                    outflow: _weight(b.outflow),
+                    net: _weight(b.net),
+                    semanticsLabel: l.analyticsBucketLabel(
+                      full,
+                      formatMoney(b.inflow),
+                      formatMoney(b.outflow),
+                      formatMoney(b.net),
+                    ),
+                  );
+                }(),
             ],
-            if (interIn != null &&
-                interOut != null &&
-                !(_isZero(interIn) && _isZero(interOut)))
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  top: FynonaTokens.space8,
-                ),
-                child: Text(
-                  l.analyticsInterProfile(
-                    formatMoney(interIn),
-                    formatMoney(interOut),
-                  ),
-                  style: FynonaTypography.caption.copyWith(
-                    color: c.contentSecondary,
-                  ),
-                ),
+          ),
+        ],
+        if (interIn != null &&
+            interOut != null &&
+            !(_isZero(interIn) && _isZero(interOut)))
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: FynonaTokens.space8),
+            child: Text(
+              l.analyticsInterProfile(
+                formatMoney(interIn),
+                formatMoney(interOut),
               ),
-            if (flow.partial)
-              PartialNotice(
-                key: analyticsPartialKey('cash-flow'),
-                rates: flow.missingRates,
+              style: FynonaTypography.caption.copyWith(
+                color: c.contentSecondary,
               ),
-          ],
-        );
-      },
+            ),
+          ),
+        if (flow.partial)
+          PartialNotice(
+            key: analyticsPartialKey('cash-flow'),
+            rates: flow.missingRates,
+          ),
+      ],
     );
   }
 }
@@ -528,52 +538,65 @@ class _CapitalTrend extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final c = context.fynonaColors;
-    return _Section<CapitalHistory?>(
+    return AnalyticsSection<CapitalHistory?>(
       key: analyticsCapitalKey,
       name: 'capital',
       title: l.analyticsCapitalTrend,
       value: ref.watch(capitalHistoryProvider),
       onRetry: () => ref.invalidate(capitalHistoryProvider),
-      content: (history) {
-        if (history == null) return const SizedBox.shrink();
-        final monthly = history.interval == CapitalHistoryInterval.month;
-        final points = history.points;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (points.isEmpty)
-              _Empty(name: 'capital', text: l.analyticsCapitalEmpty)
-            else ...[
-              Text(
-                l.analyticsCapitalLast(formatMoney(points.last.total)),
-                style: FynonaTypography.body.copyWith(color: c.contentPrimary),
-              ),
-              const SizedBox(height: FynonaTokens.space8),
-              TrendLine(
-                pointKey: capitalPointKey,
-                points: [
-                  for (final p in points)
-                    TrendPoint(
-                      label: _bucketNames(context, p.date, p.date, monthly).$1,
-                      weight: _weight(p.total),
-                      semanticsLabel: l.analyticsPointLabel(
-                        formatDay(context, p.date),
-                        formatMoney(p.total),
-                      ),
-                    ),
-                ],
-              ),
+      content: (history) => history == null
+          ? const SizedBox.shrink()
+          : CapitalTrendView(history: history),
+    );
+  }
+}
+
+/// The capital trend of one answer: the last total, the line and a
+/// partial notice.
+class CapitalTrendView extends StatelessWidget {
+  const CapitalTrendView({super.key, required this.history});
+
+  final CapitalHistory history;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final monthly = history.interval == CapitalHistoryInterval.month;
+    final points = history.points;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (points.isEmpty)
+          _Empty(name: 'capital', text: l.analyticsCapitalEmpty)
+        else ...[
+          Text(
+            l.analyticsCapitalLast(formatMoney(points.last.total)),
+            style: FynonaTypography.body.copyWith(color: c.contentPrimary),
+          ),
+          const SizedBox(height: FynonaTokens.space8),
+          TrendLine(
+            pointKey: capitalPointKey,
+            points: [
+              for (final p in points)
+                TrendPoint(
+                  label: _bucketNames(context, p.date, p.date, monthly).$1,
+                  weight: _weight(p.total),
+                  semanticsLabel: l.analyticsPointLabel(
+                    formatDay(context, p.date),
+                    formatMoney(p.total),
+                  ),
+                ),
             ],
-            if (history.partial)
-              PartialNotice(
-                key: analyticsPartialKey('capital'),
-                rates: history.missingRates,
-                prices: history.missingPrices,
-              ),
-          ],
-        );
-      },
+          ),
+        ],
+        if (history.partial)
+          PartialNotice(
+            key: analyticsPartialKey('capital'),
+            rates: history.missingRates,
+            prices: history.missingPrices,
+          ),
+      ],
     );
   }
 }
@@ -589,95 +612,155 @@ class _Categories extends ConsumerStatefulWidget {
 }
 
 class _CategoriesState extends ConsumerState<_Categories> {
-  bool _income = false;
-  final _open = <String>{};
+  // Above the section's spinner, so a reload keeps the user's choice.
+  final _choice = CategoriesChoice();
+
+  @override
+  void dispose() {
+    _choice.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return _Section<CategoryTotals?>(
+    return AnalyticsSection<CategoryTotals?>(
       key: analyticsCategoriesKey,
       name: 'categories',
       title: l.analyticsCategories,
       value: ref.watch(categoryTotalsProvider),
       onRetry: () => ref.invalidate(categoryTotalsProvider),
-      content: (totals) {
-        if (totals == null) return const SizedBox.shrink();
-        Money figure(CategoryTotal t) =>
-            _income ? t.total.inflow : t.total.outflow;
-        final shown = [
-          for (final t in totals.items)
-            if (!_isZero(figure(t))) t,
-        ];
-        final ids = {for (final t in shown) t.categoryId};
-        final children = <String?, List<CategoryTotal>>{};
-        for (final t in shown) {
-          final parent = ids.contains(t.parentId) ? t.parentId : null;
-          (children[parent] ??= []).add(t);
-        }
-        final visible = <(CategoryTotal, int)>[];
-        void walk(String? parent, int depth) {
-          for (final t in children[parent] ?? const <CategoryTotal>[]) {
-            visible.add((t, depth));
-            if (_open.contains(t.categoryId)) walk(t.categoryId, depth + 1);
-          }
-        }
+      content: (totals) => totals == null
+          ? const SizedBox.shrink()
+          : CategoriesView(totals: totals, choice: _choice),
+    );
+  }
+}
 
-        walk(null, 0);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+/// The user's choice in a category tree: income or expense and the opened
+/// parents. Kept by a widget above the loading branch, it survives a reload
+/// of the totals.
+class CategoriesChoice extends ChangeNotifier {
+  bool _income = false;
+  final _open = <String>{};
+
+  bool get income => _income;
+  bool isOpen(String id) => _open.contains(id);
+
+  set income(bool value) {
+    if (_income == value) return;
+    _income = value;
+    notifyListeners();
+  }
+
+  void toggle(String id) {
+    if (!_open.remove(id)) _open.add(id);
+    notifyListeners();
+  }
+}
+
+/// The category tree of one answer with the expense and income switch;
+/// the choice is [choice] when given, else its own.
+class CategoriesView extends StatefulWidget {
+  const CategoriesView({super.key, required this.totals, this.choice});
+
+  final CategoryTotals totals;
+  final CategoriesChoice? choice;
+
+  @override
+  State<CategoriesView> createState() => _CategoriesViewState();
+}
+
+class _CategoriesViewState extends State<CategoriesView> {
+  CategoriesChoice? _own;
+
+  CategoriesChoice get _choice =>
+      widget.choice ?? (_own ??= CategoriesChoice());
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _choice, builder: _tree);
+
+  Widget _tree(BuildContext context, Widget? _) {
+    final l = AppLocalizations.of(context);
+    final totals = widget.totals;
+    final choice = _choice;
+    final income = choice.income;
+    Money figure(CategoryTotal t) => income ? t.total.inflow : t.total.outflow;
+    final shown = [
+      for (final t in totals.items)
+        if (!_isZero(figure(t))) t,
+    ];
+    final ids = {for (final t in shown) t.categoryId};
+    final children = <String?, List<CategoryTotal>>{};
+    for (final t in shown) {
+      final parent = ids.contains(t.parentId) ? t.parentId : null;
+      (children[parent] ??= []).add(t);
+    }
+    final visible = <(CategoryTotal, int)>[];
+    void walk(String? parent, int depth) {
+      for (final t in children[parent] ?? const <CategoryTotal>[]) {
+        visible.add((t, depth));
+        if (choice.isOpen(t.categoryId)) walk(t.categoryId, depth + 1);
+      }
+    }
+
+    walk(null, 0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: FynonaTokens.space8,
           children: [
-            Wrap(
-              spacing: FynonaTokens.space8,
-              children: [
-                ChoiceChip(
-                  key: analyticsExpenseKey,
-                  label: Text(l.analyticsExpense),
-                  selected: !_income,
-                  onSelected: (_) => setState(() => _income = false),
-                ),
-                ChoiceChip(
-                  key: analyticsIncomeKey,
-                  label: Text(l.analyticsIncome),
-                  selected: _income,
-                  onSelected: (_) => setState(() => _income = true),
-                ),
-              ],
+            ChoiceChip(
+              key: analyticsExpenseKey,
+              label: Text(l.analyticsExpense),
+              selected: !income,
+              onSelected: (_) => choice.income = false,
             ),
-            const SizedBox(height: FynonaTokens.space8),
-            if (visible.isEmpty)
-              _Empty(name: 'categories', text: l.analyticsEmpty)
-            else
-              CategoryBars(
-                rowKey: (i) => categoryRowKey(visible[i].$1.categoryId),
-                rows: [
-                  for (final (t, depth) in visible)
-                    CategoryBar(
-                      label: t.name,
-                      value: formatMoney(figure(t)),
-                      weight: _weight(figure(t)),
-                      depth: depth,
-                      expandable: children.containsKey(t.categoryId),
-                      expanded: _open.contains(t.categoryId),
-                      semanticsLabel: l.analyticsCategoryLabel(
-                        t.name,
-                        formatMoney(figure(t)),
-                      ),
-                    ),
-                ],
-                onToggle: (i) => setState(() {
-                  final id = visible[i].$1.categoryId;
-                  if (!_open.remove(id)) _open.add(id);
-                }),
-              ),
-            if (totals.partial)
-              PartialNotice(
-                key: analyticsPartialKey('categories'),
-                rates: totals.missingRates,
-              ),
+            ChoiceChip(
+              key: analyticsIncomeKey,
+              label: Text(l.analyticsIncome),
+              selected: income,
+              onSelected: (_) => choice.income = true,
+            ),
           ],
-        );
-      },
+        ),
+        const SizedBox(height: FynonaTokens.space8),
+        if (visible.isEmpty)
+          _Empty(name: 'categories', text: l.analyticsEmpty)
+        else
+          CategoryBars(
+            rowKey: (i) => categoryRowKey(visible[i].$1.categoryId),
+            rows: [
+              for (final (t, depth) in visible)
+                CategoryBar(
+                  label: t.name,
+                  value: formatMoney(figure(t)),
+                  weight: _weight(figure(t)),
+                  depth: depth,
+                  expandable: children.containsKey(t.categoryId),
+                  expanded: choice.isOpen(t.categoryId),
+                  semanticsLabel: l.analyticsCategoryLabel(
+                    t.name,
+                    formatMoney(figure(t)),
+                  ),
+                ),
+            ],
+            onToggle: (i) => choice.toggle(visible[i].$1.categoryId),
+          ),
+        if (totals.partial)
+          PartialNotice(
+            key: analyticsPartialKey('categories'),
+            rates: totals.missingRates,
+          ),
+      ],
     );
   }
 }
@@ -697,21 +780,26 @@ class _FopTurnover extends ConsumerWidget {
       key: analyticsFopKey,
       children: [
         for (final p in profiles)
-          _Section<FopTurnover>(
+          AnalyticsSection<FopTurnover>(
             key: fopTurnoverKey(p.id),
             name: 'fop-${p.id}',
             title: l.analyticsFopTurnover,
             value: ref.watch(fopTurnoverProvider(p.id)),
             onRetry: () => ref.invalidate(fopTurnoverProvider(p.id)),
-            content: (t) => _FopBody(name: p.name, turnover: t),
+            content: (t) => FopTurnoverView(name: p.name, turnover: t),
           ),
       ],
     );
   }
 }
 
-class _FopBody extends StatelessWidget {
-  const _FopBody({required this.name, required this.turnover});
+/// The turnover of the FOP profile [name] against its group limit.
+class FopTurnoverView extends StatelessWidget {
+  const FopTurnoverView({
+    super.key,
+    required this.name,
+    required this.turnover,
+  });
 
   final String name;
   final FopTurnover turnover;

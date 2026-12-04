@@ -4,12 +4,14 @@ import 'package:fynona_ui/fynona_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../finance/dashboard.dart';
 import '../finance/operations.dart';
 import '../finance/overview.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shell/profile_switcher.dart';
 import '../shell/router.dart';
 import 'auth/auth_widgets.dart';
+import 'dashboard_view.dart';
 import 'investments/investment_labels.dart';
 import 'operations_screen.dart';
 import 'profiles/profile_labels.dart';
@@ -66,6 +68,7 @@ class OverviewScreen extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         refreshOverview(ref);
+        refreshDashboard(ref);
         await ref.read(capitalProvider.future).catchError((Object _) => null);
       },
       child: CustomScrollView(
@@ -79,7 +82,12 @@ class OverviewScreen extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: _maxContentWidth),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [_Capital(), _Structure(), _Recent()],
+                  children: [
+                    _Capital(),
+                    _Structure(),
+                    _Recent(),
+                    DashboardSection(),
+                  ],
                 ),
               ),
             ),
@@ -215,11 +223,6 @@ class _Structure extends ConsumerWidget {
             capital.unpriced == 0)) {
       return const SizedBox.shrink();
     }
-    final parts = <(String, Money)>[
-      (l.assetsMoney, capital.moneyTotal),
-      for (final part in capital.classes)
-        (instrumentClassLabel(l, part.class2), part.total),
-    ];
     return Padding(
       key: overviewStructureKey,
       padding: const EdgeInsetsDirectional.only(
@@ -240,22 +243,46 @@ class _Structure extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: FynonaTokens.space8),
-          Allocation(
-            sliceKey: structureRowKey,
-            slices: [
-              for (final (label, money) in parts)
-                AllocationSlice(
-                  label: label,
-                  value: formatMoney(money),
-                  weight: money.amount.unscaledValue.toInt(),
-                ),
-            ],
-            shareText: l.overviewShare,
-            semanticsOf: (slice, percent) =>
-                l.overviewStructureLabel(slice.label, slice.value, percent),
-          ),
+          CapitalStructure(capital: capital, sliceKey: structureRowKey),
         ],
       ),
+    );
+  }
+}
+
+/// The money part and each instrument class of [capital] with their share
+/// (CLI-51), as the server split the total.
+class CapitalStructure extends StatelessWidget {
+  const CapitalStructure({
+    super.key,
+    required this.capital,
+    required this.sliceKey,
+  });
+
+  final Capital capital;
+  final Key Function(int index) sliceKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final parts = <(String, Money)>[
+      (l.assetsMoney, capital.moneyTotal),
+      for (final part in capital.classes)
+        (instrumentClassLabel(l, part.class2), part.total),
+    ];
+    return Allocation(
+      sliceKey: sliceKey,
+      slices: [
+        for (final (label, money) in parts)
+          AllocationSlice(
+            label: label,
+            value: formatMoney(money),
+            weight: money.amount.unscaledValue.toInt(),
+          ),
+      ],
+      shareText: l.overviewShare,
+      semanticsOf: (slice, percent) =>
+          l.overviewStructureLabel(slice.label, slice.value, percent),
     );
   }
 }
