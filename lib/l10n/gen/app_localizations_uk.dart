@@ -39,9 +39,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get profileSheetTitle => 'Профіль';
 
   @override
-  String get analyticsPlaceholder => 'Тут будуть графіки та звіти.';
-
-  @override
   String get moreProfiles => 'Профілі';
 
   @override
@@ -751,11 +748,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String moneyAccountBalanceLabel(String balance) {
     return 'Залишок: $balance';
-  }
-
-  @override
-  String moneyAccountReported(String reported, String difference) {
-    return 'Банк: $reported · різниця $difference';
   }
 
   @override
@@ -2223,4 +2215,197 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get connectionAddConfirms => 'Додати для угод за сьогодні';
+
+  @override
+  String get analyticsPrevMonth => 'Попередній місяць';
+
+  @override
+  String get analyticsNextMonth => 'Наступний місяць';
+
+  @override
+  String analyticsPeriodLabel(String period) {
+    return 'Період: $period. Обрати інший';
+  }
+
+  @override
+  String get analyticsCurrency => 'Валюта показу';
+
+  @override
+  String get analyticsCurrencyDefault => 'Моя валюта';
+
+  @override
+  String get analyticsProfileReport => 'Звіт профілю';
+
+  @override
+  String get analyticsCashFlow => 'Грошовий потік';
+
+  @override
+  String get analyticsCategories => 'Категорії';
+
+  @override
+  String get analyticsCapitalTrend => 'Динаміка капіталу';
+
+  @override
+  String get analyticsFopTurnover => 'Оборот ФОП';
+
+  @override
+  String get analyticsEmpty => 'За цей період операцій немає';
+
+  @override
+  String get analyticsCapitalEmpty => 'За цей період даних про капітал немає';
+
+  @override
+  String analyticsFlowSummary(String inflow, String outflow, String net) {
+    return 'Надходження $inflow · витрати $outflow · різниця $net';
+  }
+
+  @override
+  String analyticsBucketLabel(
+    String period,
+    String inflow,
+    String outflow,
+    String net,
+  ) {
+    return '$period: надходження $inflow, витрати $outflow, різниця $net';
+  }
+
+  @override
+  String analyticsInterProfile(String inflow, String outflow) {
+    return 'Між профілями: надійшло $inflow, передано $outflow';
+  }
+
+  @override
+  String analyticsPointLabel(String date, String total) {
+    return '$date: капітал $total';
+  }
+
+  @override
+  String analyticsCapitalLast(String total) {
+    return 'На кінець періоду: $total';
+  }
+
+  @override
+  String get analyticsExpense => 'Витрати';
+
+  @override
+  String get analyticsIncome => 'Надходження';
+
+  @override
+  String analyticsCategoryLabel(String name, String value) {
+    return '$name: $value';
+  }
+
+  @override
+  String analyticsPercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String analyticsFopDetail(String revenue, String limit) {
+    return '$revenue з $limit';
+  }
+
+  @override
+  String get analyticsFopOk => 'У межах ліміту';
+
+  @override
+  String get analyticsFopWarning => 'Понад 80 % ліміту';
+
+  @override
+  String get analyticsFopExceeded => 'Ліміт перевищено';
+
+  @override
+  String analyticsFopLabel(
+    String name,
+    String regime,
+    String revenue,
+    String limit,
+    String percent,
+    String state,
+  ) {
+    return '$name, $regime: оборот $revenue з ліміту $limit, $percent %. $state';
+  }
+
+  @override
+  String analyticsFopNotFop(String name) {
+    return '$name: це не профіль ФОП';
+  }
+
+  @override
+  String analyticsFopNoRegime(String name) {
+    return '$name: на цю дату не вказано групу оподаткування';
+  }
+
+  @override
+  String analyticsFopNoLimit(String name) {
+    return '$name: для цієї групи ліміту обороту немає';
+  }
+
+  @override
+  String analyticsFopNoLimitVersion(String name) {
+    return '$name: ліміт на цей рік ще не внесено';
+  }
+
+  @override
+  String analyticsPartialRates(String list) {
+    return 'Неповні дані: немає курсів $list';
+  }
+
+  @override
+  String analyticsPartialPrices(String list) {
+    return 'Неповні дані: немає цін $list';
+  }
+
+  @override
+  String analyticsListMore(String list, String count) {
+    return '$list та ще $count';
+  }
+
+  @override
+  String operationsTotalsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count операції',
+      many: '$count операцій',
+      few: '$count операції',
+      one: '$count операція',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String operationsTotalsLine(
+    String currency,
+    String inflow,
+    String outflow,
+    String net,
+  ) {
+    return '$currency: надходження $inflow, витрати $outflow, разом $net';
+  }
+
+  @override
+  String operationsTotalsDisplay(String inflow, String outflow, String net) {
+    return 'Усього: надходження $inflow, витрати $outflow, разом $net';
+  }
+
+  @override
+  String moneyAccountReportedMore(String reported, String difference) {
+    return 'Банк: $reported · у банку на $difference більше';
+  }
+
+  @override
+  String moneyAccountReportedLess(String reported, String difference) {
+    return 'Банк: $reported · у банку на $difference менше';
+  }
+
+  @override
+  String moneyAccountReportedMatch(String reported) {
+    return 'Банк: $reported · збігається з обліком';
+  }
+
+  @override
+  String analyticsFopTitle(String name, String regime) {
+    return '$name · $regime';
+  }
 }

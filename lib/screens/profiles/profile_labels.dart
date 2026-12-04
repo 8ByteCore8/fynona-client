@@ -84,32 +84,26 @@ String formatDay(BuildContext context, String day) {
 /// rounding, no arithmetic.
 String formatMoney(Money money) => '${money.amount} ${money.currency}';
 
-/// The ledger [amount] less its [provisional] part minus the balance the
-/// provider [reported], exact at the largest scale of them, as a wire
-/// string: the reconciliation difference DOM-17 shows. Provisional trades
-/// postdate the statement that reported the balance, so they are left out.
-/// All values are the server's; nothing is rounded.
-String balanceDifference(
-  WireDecimal amount,
-  WireDecimal reported, [
-  WireDecimal? provisional,
-]) {
-  final scale = [
-    amount.scale,
-    reported.scale,
-    provisional?.scale ?? 0,
-  ].reduce((a, b) => a > b ? a : b);
-  BigInt at(WireDecimal? d) => d == null
-      ? BigInt.zero
-      : d.unscaledValue * BigInt.from(10).pow(scale - d.scale);
-  final difference = at(amount) - at(provisional) - at(reported);
-  final digits = difference.abs().toString().padLeft(scale + 1, '0');
-  final point = digits.length - scale;
-  return [
-    if (difference.isNegative) '-',
-    digits.substring(0, point),
-    if (scale > 0) '.${digits.substring(point)}',
-  ].join();
+/// What a connected account's provider [reported] in [commodity] and the
+/// server's reconciliation [difference] (DOM-17: reported − book, the sign
+/// of `Holding.difference`) say in words: the bank shows more, less, or the
+/// same. The difference is shown as the server wrote it, without its sign;
+/// nothing is computed here (CLI-1).
+String reportedText(
+  AppLocalizations l,
+  WireDecimal reported,
+  String commodity,
+  WireDecimal? difference,
+) {
+  final shown = '$reported $commodity';
+  if (difference == null || difference.unscaledValue == BigInt.zero) {
+    return l.moneyAccountReportedMatch(shown);
+  }
+  final wire = '$difference';
+  final size = '${wire.startsWith('-') ? wire.substring(1) : wire} $commodity';
+  return difference.isNegative
+      ? l.moneyAccountReportedLess(shown, size)
+      : l.moneyAccountReportedMore(shown, size);
 }
 
 /// The text of a failed profile or account call: the server's own texts of

@@ -5,9 +5,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar722 {
+abstract final class _Scalar852 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches40(value) || value == null) {
+    if (!_matches45(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -15,16 +15,16 @@ abstract final class _Scalar722 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches40(wire)) {
+    if (!_matches45(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
   }
 }
 
-abstract final class _Scalar724 {
+abstract final class _Scalar854 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches42(value) || value == null) {
+    if (!_matches47(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -32,7 +32,7 @@ abstract final class _Scalar724 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches42(wire)) {
+    if (!_matches47(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -70,9 +70,9 @@ class AllocationItem {
         ? json["commodity"] as String
         : null,
     targeted: json["targeted"] as bool,
-    targetWeight: _Scalar722.read(json["target_weight"]),
+    targetWeight: _Scalar852.read(json["target_weight"]),
     value: Money.fromJson(json["value"] as Map<String, Object?>),
-    weight: _Scalar724.read(json["weight"]),
+    weight: _Scalar854.read(json["weight"]),
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -116,17 +116,17 @@ class AllocationItem {
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
     if (this.commodity != null) "commodity": this.commodity,
     "targeted": this.targeted,
-    "target_weight": _Scalar722.write(this.targetWeight),
+    "target_weight": _Scalar852.write(this.targetWeight),
     "value": this.value.toJson(),
-    "weight": _Scalar724.write(this.weight),
+    "weight": _Scalar854.write(this.weight),
   };
 }
 
-bool _matches40(Object? value) => (_matches41(value));
-bool _matches41(Object? value) => (_matches1(value));
+bool _matches45(Object? value) => (_matches46(value));
+bool _matches46(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches42(Object? value) => (_matches43(value));
-bool _matches43(Object? value) => (_matches1(value));
+bool _matches47(Object? value) => (_matches48(value));
+bool _matches48(Object? value) => (_matches1(value));

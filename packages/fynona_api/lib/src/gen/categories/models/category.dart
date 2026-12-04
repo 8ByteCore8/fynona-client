@@ -21,6 +21,12 @@ class Category {
 
     /// Stable key of a system category, e.g. `groceries` or `uncategorized`.
     this.systemKey,
+
+    /// An income category whose inflows count as revenue in the FOP
+    /// turnover (DOM-5); always `false` for expense categories. The
+    /// template sets it (`revenue` «Виручка» `true`; loans, own funds and
+    /// refunds received `false`) and the user may change it.
+    required this.revenue,
     this.additionalProperties = const {},
   });
 
@@ -36,6 +42,7 @@ class Category {
     systemKey: json.containsKey("system_key")
         ? json["system_key"] as String
         : null,
+    revenue: json["revenue"] as bool,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -61,6 +68,12 @@ class Category {
   /// Stable key of a system category, e.g. `groceries` or `uncategorized`.
   final String? systemKey;
 
+  /// An income category whose inflows count as revenue in the FOP
+  /// turnover (DOM-5); always `false` for expense categories. The
+  /// template sets it (`revenue` «Виручка» `true`; loans, own funds and
+  /// refunds received `false`) and the user may change it.
+  final bool revenue;
+
   static const _knownKeys = <String>{
     "id",
     "profile_id",
@@ -69,6 +82,7 @@ class Category {
     "name",
     "system",
     "system_key",
+    "revenue",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -83,5 +97,6 @@ class Category {
     "name": this.name,
     "system": this.system,
     if (this.systemKey != null) "system_key": this.systemKey,
+    "revenue": this.revenue,
   };
 }

@@ -5,13 +5,10 @@
 import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fynona/finance/finance.dart';
-import 'package:fynona_api/fynona_api.dart' show WireDecimal;
 import 'package:fynona/screens/account/account_widgets.dart';
 import 'package:fynona/screens/account/subscription_screen.dart';
 import 'package:fynona/screens/more_screen.dart' show moreEntryKey;
 import 'package:fynona/screens/profiles/profile_dialogs.dart';
-import 'package:fynona/screens/profiles/profile_labels.dart'
-    show balanceDifference;
 import 'package:fynona/screens/profiles/profiles_screen.dart';
 import 'package:fynona/shell/profile_switcher.dart';
 import 'package:fynona/shell/router.dart';
@@ -319,39 +316,58 @@ void main() {
     });
 
     testWidgets('a connected account shows what the bank reported and the '
-        'difference per currency', (tester) async {
+        "server's difference per currency in words", (tester) async {
       server.accounts.add({
         'id': 'acc-conn',
         'profile_id': personalId,
         'kind': 'bank',
         'currency': 'UAH',
-        'commodities': ['UAH', 'USD'],
+        'commodities': ['UAH', 'USD', 'EUR'],
         'source': 'connection',
         'name': 'Wise',
         'archived': false,
         'created_at': '2026-11-27T12:00:00Z',
         'balances': [
+          // reported − book (DOM-17): positive, the bank shows more.
           {
             'commodity': 'UAH',
             'amount': '100.00',
             'reported': '100.50',
             'reported_at': '2026-11-30T08:00:00Z',
+            'difference': '0.50',
           },
-          {'commodity': 'USD', 'amount': '20.00', 'reported': '20.00'},
+          {
+            'commodity': 'USD',
+            'amount': '20.00',
+            'reported': '20.00',
+            'difference': '0.00',
+          },
+          // Negative: the bank shows less.
+          {
+            'commodity': 'EUR',
+            'amount': '10.00',
+            'reported': '8.75',
+            'difference': '-1.25',
+          },
         ],
       });
       server.balances['acc-conn'] = [
         {'amount': '100.00', 'currency': 'UAH'},
         {'amount': '20.00', 'currency': 'USD'},
+        {'amount': '10.00', 'currency': 'EUR'},
       ];
       await pumpAt(tester, profilePath(personalId));
       expect(
         tester.widget<Text>(find.byKey(reportedKey('acc-conn', 'UAH'))).data,
-        'Банк: 100.50 UAH · різниця -0.50 UAH',
+        'Банк: 100.50 UAH · у банку на 0.50 UAH більше',
       );
       expect(
         tester.widget<Text>(find.byKey(reportedKey('acc-conn', 'USD'))).data,
-        'Банк: 20.00 USD · різниця 0.00 USD',
+        'Банк: 20.00 USD · збігається з обліком',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(reportedKey('acc-conn', 'EUR'))).data,
+        'Банк: 8.75 EUR · у банку на 1.25 EUR менше',
       );
       // A manual account has nothing reported.
       expect(find.byKey(reportedKey(cardId, 'UAH')), findsNothing);
@@ -380,6 +396,7 @@ void main() {
             'reported': '1000.00',
             'reported_at': '2026-12-01T22:00:00Z',
             'provisional': '-173.50',
+            'difference': '0.00',
           },
         ],
       });
@@ -389,7 +406,7 @@ void main() {
       await pumpAt(tester, profilePath(personalId));
       expect(
         tester.widget<Text>(find.byKey(reportedKey('acc-ibkr', 'USD'))).data,
-        'Банк: 1000.00 USD · різниця 0.00 USD',
+        'Банк: 1000.00 USD · збігається з обліком',
       );
       final provisional = find.byKey(provisionalBalanceKey('acc-ibkr', 'USD'));
       expect(
@@ -404,34 +421,6 @@ void main() {
         contains('Попередні угоди: -173.50 USD'),
       );
       semantics.dispose();
-    });
-
-    test('the reconciliation difference is exact at the larger scale', () {
-      String diff(String a, String b) =>
-          balanceDifference(WireDecimal.parse(a), WireDecimal.parse(b));
-      expect(diff('100.00', '100.50'), '-0.50');
-      expect(diff('10', '0.005'), '9.995');
-      expect(diff('1.5', '-1.25'), '2.75');
-      expect(diff('0.00', '0.00'), '0.00');
-      expect(diff('-0.01', '0.00'), '-0.01');
-      expect(diff('1000000.07', '7'), '999993.07');
-      // The provisional part is left out, at the largest scale.
-      expect(
-        balanceDifference(
-          WireDecimal.parse('826.50'),
-          WireDecimal.parse('1000.00'),
-          WireDecimal.parse('-173.5'),
-        ),
-        '0.00',
-      );
-      expect(
-        balanceDifference(
-          WireDecimal.parse('10'),
-          WireDecimal.parse('8'),
-          WireDecimal.parse('1.005'),
-        ),
-        '0.995',
-      );
     });
 
     testWidgets('creates an account in several currencies', (tester) async {

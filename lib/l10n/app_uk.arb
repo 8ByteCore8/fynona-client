@@ -42,10 +42,6 @@
   "@profileSheetTitle": {
     "description": "Title of the profile picker sheet."
   },
-  "analyticsPlaceholder": "Тут будуть графіки та звіти.",
-  "@analyticsPlaceholder": {
-    "description": "Placeholder body of the analytics screen."
-  },
   "moreProfiles": "Профілі",
   "@moreProfiles": {
     "description": "More: profiles section."
@@ -1041,20 +1037,6 @@
       "balance": {
         "type": "String",
         "example": "1250.50 UAH"
-      }
-    }
-  },
-  "moneyAccountReported": "Банк: {reported} · різниця {difference}",
-  "@moneyAccountReported": {
-    "description": "Connected account: the balance the provider reported in one currency and the difference to the ledger balance.",
-    "placeholders": {
-      "reported": {
-        "type": "String",
-        "example": "1250.00 UAH"
-      },
-      "difference": {
-        "type": "String",
-        "example": "0.50 UAH"
       }
     }
   },
@@ -3135,5 +3117,354 @@
   "connectionAddConfirms": "Додати для угод за сьогодні",
   "@connectionAddConfirms": {
     "description": "Action on an IBKR connection: add the Trade Confirmation Query ID."
+  },
+  "analyticsPrevMonth": "Попередній місяць",
+  "@analyticsPrevMonth": {
+    "description": "Analytics: go to the previous month."
+  },
+  "analyticsNextMonth": "Наступний місяць",
+  "@analyticsNextMonth": {
+    "description": "Analytics: go to the next month."
+  },
+  "analyticsPeriodLabel": "Період: {period}. Обрати інший",
+  "@analyticsPeriodLabel": {
+    "description": "Analytics: the period button read by a screen reader; tapping it picks a custom range.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsCurrency": "Валюта показу",
+  "@analyticsCurrency": {
+    "description": "Analytics: the display currency menu."
+  },
+  "analyticsCurrencyDefault": "Моя валюта",
+  "@analyticsCurrencyDefault": {
+    "description": "Analytics: the user's own display currency in the currency menu."
+  },
+  "analyticsProfileReport": "Звіт профілю",
+  "@analyticsProfileReport": {
+    "description": "Analytics: open Операції filtered by the selected profile and the period (the profile report)."
+  },
+  "analyticsCashFlow": "Грошовий потік",
+  "@analyticsCashFlow": {
+    "description": "Analytics: cash flow section title."
+  },
+  "analyticsCategories": "Категорії",
+  "@analyticsCategories": {
+    "description": "Analytics: categories section title."
+  },
+  "analyticsCapitalTrend": "Динаміка капіталу",
+  "@analyticsCapitalTrend": {
+    "description": "Analytics: capital trend section title."
+  },
+  "analyticsFopTurnover": "Оборот ФОП",
+  "@analyticsFopTurnover": {
+    "description": "Analytics: FOP turnover section title."
+  },
+  "analyticsEmpty": "За цей період операцій немає",
+  "@analyticsEmpty": {
+    "description": "Analytics: a period without operations."
+  },
+  "analyticsCapitalEmpty": "За цей період даних про капітал немає",
+  "@analyticsCapitalEmpty": {
+    "description": "Analytics: a period without capital points."
+  },
+  "analyticsFlowSummary": "Надходження {inflow} · витрати {outflow} · різниця {net}",
+  "@analyticsFlowSummary": {
+    "description": "Analytics: the cash flow of the whole period.",
+    "placeholders": {
+      "inflow": {
+        "type": "String"
+      },
+      "outflow": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsBucketLabel": "{period}: надходження {inflow}, витрати {outflow}, різниця {net}",
+  "@analyticsBucketLabel": {
+    "description": "Analytics: what a screen reader says for one period of the cash flow chart.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "inflow": {
+        "type": "String"
+      },
+      "outflow": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsInterProfile": "Між профілями: надійшло {inflow}, передано {outflow}",
+  "@analyticsInterProfile": {
+    "description": "Analytics: money between the user's profiles, shown apart for one profile.",
+    "placeholders": {
+      "inflow": {
+        "type": "String"
+      },
+      "outflow": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPointLabel": "{date}: капітал {total}",
+  "@analyticsPointLabel": {
+    "description": "Analytics: what a screen reader says for one point of the capital trend.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsCapitalLast": "На кінець періоду: {total}",
+  "@analyticsCapitalLast": {
+    "description": "Analytics: the capital at the end of the period.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsExpense": "Витрати",
+  "@analyticsExpense": {
+    "description": "Analytics: show expense categories."
+  },
+  "analyticsIncome": "Надходження",
+  "@analyticsIncome": {
+    "description": "Analytics: show income categories."
+  },
+  "analyticsCategoryLabel": "{name}: {value}",
+  "@analyticsCategoryLabel": {
+    "description": "Analytics: what a screen reader says for one category row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPercent": "{percent} %",
+  "@analyticsPercent": {
+    "description": "Analytics: the FOP turnover in percent of the limit, as the server rounded it.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFopDetail": "{revenue} з {limit}",
+  "@analyticsFopDetail": {
+    "description": "Analytics: FOP revenue against the group limit.",
+    "placeholders": {
+      "revenue": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFopOk": "У межах ліміту",
+  "@analyticsFopOk": {
+    "description": "Analytics: FOP turnover below 80 % of the limit."
+  },
+  "analyticsFopWarning": "Понад 80 % ліміту",
+  "@analyticsFopWarning": {
+    "description": "Analytics: FOP turnover from 80 % of the limit."
+  },
+  "analyticsFopExceeded": "Ліміт перевищено",
+  "@analyticsFopExceeded": {
+    "description": "Analytics: FOP turnover from 100 % of the limit."
+  },
+  "analyticsFopLabel": "{name}, {regime}: оборот {revenue} з ліміту {limit}, {percent} %. {state}",
+  "@analyticsFopLabel": {
+    "description": "Analytics: what a screen reader says for one FOP turnover bar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "regime": {
+        "type": "String"
+      },
+      "revenue": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFopNotFop": "{name}: це не профіль ФОП",
+  "@analyticsFopNotFop": {
+    "description": "Analytics: FOP turnover of a profile of another template.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFopNoRegime": "{name}: на цю дату не вказано групу оподаткування",
+  "@analyticsFopNoRegime": {
+    "description": "Analytics: a FOP without a tax regime on the date.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFopNoLimit": "{name}: для цієї групи ліміту обороту немає",
+  "@analyticsFopNoLimit": {
+    "description": "Analytics: a FOP group without a revenue limit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFopNoLimitVersion": "{name}: ліміт на цей рік ще не внесено",
+  "@analyticsFopNoLimitVersion": {
+    "description": "Analytics: the limit of the year is not in the reference data yet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPartialRates": "Неповні дані: немає курсів {list}",
+  "@analyticsPartialRates": {
+    "description": "Analytics and totals: some amounts are left out for missing rates.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPartialPrices": "Неповні дані: немає цін {list}",
+  "@analyticsPartialPrices": {
+    "description": "Analytics: some instruments are left out for missing prices.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsListMore": "{list} та ще {count}",
+  "@analyticsListMore": {
+    "description": "A shortened list with the number of items left out.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "operationsTotalsCount": "{count, plural, one{{count} операція} few{{count} операції} many{{count} операцій} other{{count} операції}}",
+  "@operationsTotalsCount": {
+    "description": "Операції totals bar: the number of operations the filters select.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "operationsTotalsLine": "{currency}: надходження {inflow}, витрати {outflow}, разом {net}",
+  "@operationsTotalsLine": {
+    "description": "Операції totals bar: the totals in one currency.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "inflow": {
+        "type": "String"
+      },
+      "outflow": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "operationsTotalsDisplay": "Усього: надходження {inflow}, витрати {outflow}, разом {net}",
+  "@operationsTotalsDisplay": {
+    "description": "Операції totals bar: all currencies converted into the display currency.",
+    "placeholders": {
+      "inflow": {
+        "type": "String"
+      },
+      "outflow": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAccountReportedMore": "Банк: {reported} · у банку на {difference} більше",
+  "@moneyAccountReportedMore": {
+    "description": "Connected account: the provider reported more than the ledger balance by the difference.",
+    "placeholders": {
+      "reported": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAccountReportedLess": "Банк: {reported} · у банку на {difference} менше",
+  "@moneyAccountReportedLess": {
+    "description": "Connected account: the provider reported less than the ledger balance by the difference.",
+    "placeholders": {
+      "reported": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAccountReportedMatch": "Банк: {reported} · збігається з обліком",
+  "@moneyAccountReportedMatch": {
+    "description": "Connected account: the provider's balance matches the ledger.",
+    "placeholders": {
+      "reported": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFopTitle": "{name} · {regime}",
+  "@analyticsFopTitle": {
+    "description": "Analytics: a FOP turnover bar title, the profile and its tax group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "regime": {
+        "type": "String"
+      }
+    }
   }
 }

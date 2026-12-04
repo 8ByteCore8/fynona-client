@@ -361,6 +361,233 @@ base class FakeLedgerServer extends FakeOperationsServer {
     ],
   };
 
+  /// Analytics answers (contract 1.27): [analyticsEmpty] makes every period
+  /// empty, [analyticsPartial] names a missing USD rate (and a missing
+  /// price in the capital trend). The FOP turnover is [fopStatus] at
+  /// [fopPercent] % of the group 3 limit; `not_applicable` has
+  /// [fopReason]. Figures are in the asked currency, UAH by default.
+  bool analyticsEmpty = false;
+  bool analyticsPartial = false;
+  String fopStatus = 'warning';
+  String fopPercent = '85.00';
+  String fopReason = 'no_regime';
+
+  /// The totals of `/v1/transactions/totals`: [totalsCount] operations,
+  /// in UAH and, with [totalsMultiCurrency], also in USD.
+  int totalsCount = 3;
+  bool totalsMultiCurrency = false;
+
+  static Map<String, Object?> _m(String amount, String currency) => {
+    'amount': amount,
+    'currency': currency,
+  };
+
+  String _currency(Map<String, Object?> q) => q['currency'] as String? ?? 'UAH';
+
+  List<Map<String, Object?>> get _missingRates => [
+    if (analyticsPartial) {'currency': 'USD', 'date': '2026-11-03'},
+  ];
+
+  Map<String, Object?> _cashFlow(Map<String, Object?> q) {
+    final cur = _currency(q);
+    final scope = q['scope'] as String? ?? 'all';
+    Map<String, Object?> bucket(
+      String from,
+      String to,
+      String inflow,
+      String outflow,
+      String net,
+    ) => {
+      'from': from,
+      'to': to,
+      'inflow': _m(analyticsEmpty ? '0.00' : inflow, cur),
+      'outflow': _m(analyticsEmpty ? '0.00' : outflow, cur),
+      'net': _m(analyticsEmpty ? '0.00' : net, cur),
+      if (scope != 'all') ...{
+        'inter_profile_in': _m(analyticsEmpty ? '0.00' : '500.00', cur),
+        'inter_profile_out': _m('0.00', cur),
+      },
+    };
+    return {
+      'scope': scope,
+      'currency': cur,
+      'from': q['from'] ?? '2026-11-01',
+      'to': q['to'] ?? '2026-11-28',
+      'interval': q['interval'] ?? 'month',
+      'buckets': [
+        bucket('2026-11-01', '2026-11-08', '12000.00', '8000.00', '4000.00'),
+        bucket('2026-11-09', '2026-11-15', '3000.00', '9000.00', '-6000.00'),
+        bucket('2026-11-16', '2026-11-22', '0.00', '0.00', '0.00'),
+      ],
+      'total': bucket(
+        q['from'] as String? ?? '2026-11-01',
+        q['to'] as String? ?? '2026-11-28',
+        '15000.00',
+        '17000.00',
+        '-2000.00',
+      ),
+      'partial': analyticsPartial,
+      'missing_rates': _missingRates,
+    };
+  }
+
+  Map<String, Object?> _categoryTotals(Map<String, Object?> q) {
+    final cur = _currency(q);
+    Map<String, Object?> figures(String inflow, String outflow) => {
+      'inflow': _m(inflow, cur),
+      'outflow': _m(outflow, cur),
+      'net': _m(inflow == '0.00' ? '-$outflow' : inflow, cur),
+    };
+    Map<String, Object?> row(
+      String id,
+      String name,
+      String? parent,
+      String? kind,
+      (String, String) own,
+      (String, String) total,
+    ) => {
+      'category_id': id,
+      'profile_id': personalId,
+      'parent_id': ?parent,
+      'kind': ?kind,
+      'name': name,
+      'own': figures(own.$1, own.$2),
+      'total': figures(total.$1, total.$2),
+    };
+    return {
+      'scope': q['scope'] ?? 'all',
+      'currency': cur,
+      'from': q['from'] ?? '2026-11-01',
+      'to': q['to'] ?? '2026-11-28',
+      'inflow': _m(analyticsEmpty ? '0.00' : '1000.00', cur),
+      'outflow': _m(analyticsEmpty ? '0.00' : '300.00', cur),
+      'net': _m(analyticsEmpty ? '0.00' : '700.00', cur),
+      'items': analyticsEmpty
+          ? const <Object?>[]
+          : [
+              row(
+                foodId,
+                'Продукти',
+                null,
+                'expense',
+                ('0.00', '200.00'),
+                ('0.00', '300.00'),
+              ),
+              row(
+                cafeId,
+                'Кафе',
+                foodId,
+                'expense',
+                ('0.00', '100.00'),
+                ('0.00', '100.00'),
+              ),
+              row(
+                salaryId,
+                'Зарплата',
+                null,
+                'income',
+                ('1000.00', '0.00'),
+                ('1000.00', '0.00'),
+              ),
+            ],
+      'partial': analyticsPartial,
+      'missing_rates': _missingRates,
+    };
+  }
+
+  Map<String, Object?> _capitalHistory(Map<String, Object?> q) {
+    final cur = _currency(q);
+    Map<String, Object?> point(String date, String total) => {
+      'date': date,
+      'total': _m(total, cur),
+      'money_total': _m(total, cur),
+      'holdings_total': _m('0.00', cur),
+      'classes': const <Object?>[],
+      'unpriced': 0,
+    };
+    return {
+      'scope': q['scope'] ?? 'all',
+      'currency': cur,
+      'from': q['from'] ?? '2026-11-01',
+      'to': q['to'] ?? '2026-11-28',
+      'interval': q['interval'] ?? 'month',
+      'points': analyticsEmpty
+          ? const <Object?>[]
+          : [
+              point('2026-11-08', '10000.00'),
+              point('2026-11-15', '12500.00'),
+              point('2026-11-22', '12345.67'),
+            ],
+      'partial': analyticsPartial,
+      'missing_rates': _missingRates,
+      'missing_prices': [
+        if (analyticsPartial) {'commodity': 'AAPL', 'date': '2026-11-15'},
+      ],
+    };
+  }
+
+  Map<String, Object?> _fopTurnover(String profileId, Map<String, Object?> q) {
+    final asOf = q['as_of'] as String? ?? '2026-11-28';
+    final applicable = fopStatus != 'not_applicable';
+    return {
+      'profile_id': profileId,
+      'year': int.parse(asOf.substring(0, 4)),
+      'as_of': asOf,
+      'status': fopStatus,
+      if (!applicable) 'reason': fopReason,
+      'revenue': _m(applicable ? '8577391.65' : '0.00', 'UAH'),
+      'months': const <Object?>[],
+      'regimes': const <Object?>[],
+      if (applicable) ...{
+        'regime': 'fop_g3',
+        'limit': {
+          'id': 'limit-g3-2026',
+          'regime': 'fop_g3',
+          'effective_from': '2026-01-01',
+          'annual_limit': _m('10091049.00', 'UAH'),
+          'basis': 'min wage on 1 January × 1167',
+          'source': 'Tax Code 291.4',
+        },
+        'percent': fopPercent,
+      },
+      'partial': analyticsPartial,
+      'missing_rates': _missingRates,
+    };
+  }
+
+  Map<String, Object?> _totals(Map<String, Object?> q) {
+    final cur = _currency(q);
+    return {
+      'count': totalsCount,
+      'items': totalsCount == 0
+          ? const <Object?>[]
+          : [
+              {
+                'currency': 'UAH',
+                'count': totalsCount,
+                'inflow': '1000.00',
+                'outflow': '250.50',
+                'net': '749.50',
+              },
+              if (totalsMultiCurrency)
+                {
+                  'currency': 'USD',
+                  'count': 1,
+                  'inflow': '0.00',
+                  'outflow': '10.00',
+                  'net': '-10.00',
+                },
+            ],
+      'display': {
+        'inflow': _m('1000.00', cur),
+        'outflow': _m('665.50', cur),
+        'net': _m('334.50', cur),
+      },
+      'partial': analyticsPartial,
+      'missing_rates': _missingRates,
+    };
+  }
+
   Map<String, Object?> _import(String accountId, String format) => {
     'id': importId,
     'profile_id': personalId,
@@ -447,6 +674,16 @@ base class FakeLedgerServer extends FakeOperationsServer {
           return _problem(503, 'rates.unavailable', detail: 'НБУ недоступний');
         }
         return _ok(200, _capital(q['scope'] as String? ?? 'all'));
+      case ('GET', '/v1/analytics/cash-flow'):
+        return _ok(200, _cashFlow(q));
+      case ('GET', '/v1/analytics/categories'):
+        return _ok(200, _categoryTotals(q));
+      case ('GET', '/v1/analytics/capital/history'):
+        return _ok(200, _capitalHistory(q));
+      case ('GET', '/v1/analytics/fop-turnover'):
+        return _ok(200, _fopTurnover(q['profile_id']! as String, q));
+      case ('GET', '/v1/transactions/totals'):
+        return _ok(200, _totals(q));
       case ('GET', '/v1/links'):
         return _paged(o, [
           for (final l in links)

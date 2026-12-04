@@ -3,6 +3,10 @@
 library;
 
 export 'src/charts/allocation.dart';
+export 'src/charts/category_bars.dart';
+export 'src/charts/flow_bars.dart';
+export 'src/charts/limit_progress.dart';
+export 'src/charts/trend_line.dart';
 export 'src/glass/glass.dart';
 export 'src/glass/low_fps_detector.dart';
 export 'src/licenses.dart';

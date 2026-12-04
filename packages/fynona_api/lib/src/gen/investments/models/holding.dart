@@ -4,24 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar481 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches22(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches22(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar485 {
+abstract final class _Scalar483 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches23(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -38,7 +21,7 @@ abstract final class _Scalar485 {
   }
 }
 
-abstract final class _Scalar488 {
+abstract final class _Scalar487 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches24(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -55,7 +38,7 @@ abstract final class _Scalar488 {
   }
 }
 
-abstract final class _Scalar489 {
+abstract final class _Scalar490 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches25(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -66,6 +49,23 @@ abstract final class _Scalar489 {
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
     if (!_matches25(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar491 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches26(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches26(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -161,23 +161,23 @@ class Holding {
       instrumentId: json.containsKey("instrument_id")
           ? json["instrument_id"] as String
           : null,
-      quantity: _Scalar481.read(json["quantity"]),
+      quantity: _Scalar483.read(json["quantity"]),
       costBasis: (json["cost_basis"] as List<Object?>)
           .map((item) => Money.fromJson(item as Map<String, Object?>))
           .toList(),
       reportedQuantity: switch (json["reported_quantity"]) {
         null => null,
-        final item => _Scalar485.read(item),
+        final item => _Scalar487.read(item),
       },
       reportedAt: json["reported_at"] == null
           ? null
           : DateTime.parse(json["reported_at"] as String).toUtc(),
       difference: switch (json["difference"]) {
         null => null,
-        final item => _Scalar488.read(item),
+        final item => _Scalar490.read(item),
       },
       provisionalQuantity: json.containsKey("provisional_quantity")
-          ? _Scalar489.read(json["provisional_quantity"])
+          ? _Scalar491.read(json["provisional_quantity"])
           : null,
       price: json["price"] == null
           ? null
@@ -282,21 +282,21 @@ class Holding {
     "profile_id": this.profileId,
     "commodity": this.commodity,
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
-    "quantity": _Scalar481.write(this.quantity),
+    "quantity": _Scalar483.write(this.quantity),
     "cost_basis": this.costBasis.map((item) => item.toJson()).toList(),
     "reported_quantity": switch (this.reportedQuantity) {
       null => null,
-      final item => _Scalar485.write(item),
+      final item => _Scalar487.write(item),
     },
     "reported_at": this.reportedAt?.toUtc().toIso8601String(),
     "difference": switch (this.difference) {
       null => null,
-      final item => _Scalar488.write(item),
+      final item => _Scalar490.write(item),
     },
     if (this.provisionalQuantity != null)
       "provisional_quantity": switch (this.provisionalQuantity) {
         null => null,
-        final item => _Scalar489.write(item),
+        final item => _Scalar491.write(item),
       },
     "price": this.price?.toJson(),
     "price_as_of": this.priceAsOf,
@@ -308,12 +308,12 @@ class Holding {
   };
 }
 
-bool _matches22(Object? value) => (_matches1(value));
+bool _matches23(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches23(Object? value) => (_matches1(value));
 bool _matches24(Object? value) => (_matches1(value));
-bool _matches25(Object? value) => (_matches26(value));
-bool _matches26(Object? value) => (_matches1(value));
+bool _matches25(Object? value) => (_matches1(value));
+bool _matches26(Object? value) => (_matches27(value));
+bool _matches27(Object? value) => (_matches1(value));

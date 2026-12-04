@@ -279,7 +279,12 @@ class CategoriesClient {
     );
   }
 
-  /// Rename a user category; system categories are fixed (`422`).
+  /// Rename a user category or change the revenue flag of an income category.
+  ///
+  /// The names of system categories are fixed (`name` on one is `422`);
+  /// `revenue` may change on any income category, system ones included
+  /// (DOM-5), and `revenue: true` on an expense category or
+  /// «Неразобранное» is `422`.
   Future<models.Category> updateCategory({
     Map<String, Object?> extra = const {
       "openapi.servers": [

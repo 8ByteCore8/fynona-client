@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.24.0
+  version: 1.27.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -73,7 +73,7 @@ tags:
   - name: rates
     description: Exchange rates from the residency's rate provider (DOM-60...DOM-62, INT-1).
   - name: analytics
-    description: Figures computed from the ledger; in this version the current capital (DOM-61, DOM-63).
+    description: Figures computed from the ledger (DOM-61, DOM-63) - the current capital and its history, cash flow and totals per category.
   - name: investments
     description: Instruments, manual investment operations, FIFO lots and holdings on custody accounts (DOM-4, DOM-70...DOM-72), portfolio targets and the rebalancing calculator (DOM-75).
 paths:
@@ -1424,6 +1424,7 @@ paths:
           in: query
           required: false
           schema: {$ref: '#/components/schemas/OperationStatus'}
+        - $ref: '#/components/parameters/TransactionQuery'
         - name: limit
           in: query
           required: false
@@ -1475,6 +1476,76 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/transactions/totals:
+    get:
+      operationId: getTransactionTotals
+      tags: [transactions]
+      summary: The totals of the transactions a filter selects (API-32; the profile report).
+      description: |
+        Takes exactly the filters of `GET /v1/transactions` and sums the
+        items that list would show over all its pages: the amount each item
+        shows (with `account_id` that account's leg, otherwise the leg with
+        the smallest amount). `items` are per native currency: the number of
+        transactions, `inflow` (the positive amounts), `outflow` (the
+        negative ones, as a positive number) and `net` = `inflow` −
+        `outflow`. `display` is the same in `currency`, each transaction at
+        the NBU rate of its local date (DOM-61), rounded half to even once
+        per figure. A rate that is not stored never fails the request: the
+        transactions it would convert are left out of `display`, `partial` is
+        `true` and `missing_rates` names them.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: false
+          description: Only this profile's transactions; all profiles when absent.
+          schema: {type: string, format: uuid}
+        - name: account_id
+          in: query
+          required: false
+          description: Only transactions that post to this money account.
+          schema: {type: string, format: uuid}
+        - name: category_id
+          in: query
+          required: false
+          description: Only transactions in this category (not its subcategories).
+          schema: {type: string, format: uuid}
+        - name: from
+          in: query
+          required: false
+          description: First local date, inclusive (DOM-12).
+          schema: {type: string, format: date}
+        - name: to
+          in: query
+          required: false
+          description: Last local date, inclusive.
+          schema: {type: string, format: date}
+        - name: kind
+          in: query
+          required: false
+          schema: {$ref: '#/components/schemas/OperationKind'}
+        - name: status
+          in: query
+          required: false
+          schema: {$ref: '#/components/schemas/OperationStatus'}
+        - $ref: '#/components/parameters/TransactionQuery'
+        - $ref: '#/components/parameters/AnalyticsCurrency'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The totals.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionTotals'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/Problem'}
@@ -1634,7 +1705,12 @@ paths:
     patch:
       operationId: updateCategory
       tags: [categories]
-      summary: Rename a user category; system categories are fixed (`422`).
+      summary: Rename a user category or change the revenue flag of an income category.
+      description: |
+        The names of system categories are fixed (`name` on one is `422`);
+        `revenue` may change on any income category, system ones included
+        (DOM-5), and `revenue: true` on an expense category or
+        «Неразобранное» is `422`.
       security:
         - bearerAuth: []
       parameters:
@@ -2813,6 +2889,198 @@ paths:
         '429': {$ref: '#/components/responses/TooManyRequests'}
         '503': {$ref: '#/components/responses/RatesUnavailable'}
         default: {$ref: '#/components/responses/Problem'}
+  /v1/analytics/cash-flow:
+    get:
+      operationId: getCashFlow
+      tags: [analytics]
+      summary: Inflow, outflow and net per period in a display currency (DOM-42, DOM-61, DOM-63).
+      description: |
+        Flows are the postings on income and expense categories and on
+        «Неразобранное»: a posting that brings money in is inflow, one that
+        takes it out is outflow (a positive number), `net` = `inflow` −
+        `outflow`. Own transfers, exchanges inside an account, trades,
+        opening balances and balance adjustments never post to a category,
+        so they never count. Operations are bucketed by their local date
+        (DOM-12): calendar months, ISO weeks (Monday to Sunday) or days; the
+        first and last bucket are cut at `from` and `to`.
+
+        `scope=all` sums every non-archived profile and leaves out the pairs
+        between profiles (DOM-42, DOM-63). One profile shows them apart as
+        `inter_profile_in` and `inter_profile_out` (absent for `all`).
+
+        Each operation converts at the NBU rate of its local date (DOM-61):
+        amount × its UAH rate ÷ the display currency's UAH rate (18 decimals),
+        added exactly and rounded half to even once per figure; `net` is the
+        rounded inflow less the rounded outflow and `total` the sum of the
+        buckets. A rate that is not stored never fails the request: the
+        amounts it would convert are left out, `partial` is `true` and
+        `missing_rates` names each currency and date. At most 400 buckets.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnalyticsScope'
+        - $ref: '#/components/parameters/AnalyticsCurrency'
+        - $ref: '#/components/parameters/AnalyticsFrom'
+        - $ref: '#/components/parameters/AnalyticsTo'
+        - name: interval
+          in: query
+          required: false
+          schema: {type: string, enum: [month, week, day], default: month}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The cash flow.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CashFlow'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/analytics/categories:
+    get:
+      operationId: getCategoryTotals
+      tags: [analytics]
+      summary: Income and expense per category with the tree in a display currency (DOM-30, DOM-61, DOM-63).
+      description: |
+        The flows of `GET /v1/analytics/cash-flow` (same scope, currency,
+        period and rates) per category of each profile in scope.
+        «Неразобранное» is a row of its own (`system_key` `uncategorized`,
+        no `kind`). `own` is what posts to the category itself, rounded once
+        per figure; `total` is `own` plus the `total` of its subcategories,
+        added exactly, so a parent's subtotal is the sum of its children to
+        the last digit. Only categories with flows, and their ancestors, are
+        listed, in tree order. `inflow` and `outflow` at the top are the sums
+        of the `total` of the top-level rows.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnalyticsScope'
+        - $ref: '#/components/parameters/AnalyticsCurrency'
+        - $ref: '#/components/parameters/AnalyticsFrom'
+        - $ref: '#/components/parameters/AnalyticsTo'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The totals per category.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CategoryTotals'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/analytics/fop-turnover:
+    get:
+      operationId: getFopTurnover
+      tags: [analytics]
+      summary: A FOP's calendar-year revenue against its group limit on a date (DOM-5).
+      description: |
+        Revenue is what the profile's income categories flagged `revenue`
+        took in from 1 January to `as_of`: acquiring payments count in full
+        (DOM-50) and refunds to buyers reduce it. Own transfers, links
+        between profiles, exchanges and income in categories without the
+        flag (loans, own funds, refunds received by default) never count.
+        Each operation converts into UAH at the NBU rate of its local date
+        (DOM-61); a rate that is not stored leaves its amount out, `partial`
+        is `true` and `missing_rates` names it.
+
+        The group is the profile's regime on `as_of` (DOM-3) and the limit
+        the version of reference data in effect on that date; `regimes` are
+        the profile's regime intervals that touch the year. `status` is `ok`,
+        `warning` from 80 % of the limit and `exceeded` from 100 %, compared
+        exactly; `percent` is rounded down to 0.01. A profile of another
+        template, a fop profile without a regime on `as_of`, a group without
+        a limit (group 4, the general system) or a limit not yet in the
+        reference data is `200` with `status` `not_applicable` and its
+        `reason`, never an error. This is no tax calculation.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profile_id
+          in: query
+          required: true
+          schema: {type: string, format: uuid}
+        - name: year
+          in: query
+          required: false
+          description: The calendar year; by default the year of `as_of`.
+          schema: {type: integer, minimum: 2000, maximum: 2100}
+        - name: as_of
+          in: query
+          required: false
+          description: The date of the group and the end of the revenue; by default today, or 31 December of a past `year`. Never after today, always inside `year` (`422`).
+          schema: {type: string, format: date}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The turnover.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FopTurnover'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/analytics/capital/history:
+    get:
+      operationId: getCapitalHistory
+      tags: [analytics]
+      summary: The capital at the end of each period in a display currency (DOM-61, DOM-63, DOM-73).
+      description: |
+        For each calendar month or ISO week between `from` and `to`, the
+        capital at the end of its last day (cut at `to`): the balances of the
+        money accounts of the scope as booked up to that local date, and the
+        instruments held then at the latest price on or before that date,
+        converted at the NBU rates of that date. Each point is built and
+        split like `GET /v1/analytics/capital` (`money_total` +
+        `holdings_total` = `total`, `classes` sum to `holdings_total`). A
+        rate or price that is not there never fails the request: the
+        currency is left out of that point and named in `missing_rates`, an
+        instrument without a price counts in `unpriced` and is named in
+        `missing_prices`; either sets `partial`. At most 400 points.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnalyticsScope'
+        - $ref: '#/components/parameters/AnalyticsCurrency'
+        - $ref: '#/components/parameters/AnalyticsFrom'
+        - $ref: '#/components/parameters/AnalyticsTo'
+        - name: interval
+          in: query
+          required: false
+          schema: {type: string, enum: [month, week], default: month}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The capital history.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CapitalHistory'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
   /v1/instruments:
     get:
       operationId: listInstruments
@@ -3439,6 +3707,36 @@ components:
       scheme: bearer
       description: Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).
   parameters:
+    TransactionQuery:
+      name: q
+      in: query
+      required: false
+      description: Only transactions whose description, counterparty or note contains this text, case-insensitive (API-32).
+      schema: {type: string, minLength: 1, maxLength: 200}
+    AnalyticsScope:
+      name: scope
+      in: query
+      required: false
+      description: '`all` (every non-archived profile, DOM-63) or the id of one of the caller''s profiles; an archived profile counts only when asked by id.'
+      schema: {type: string, default: all, examples: [all]}
+    AnalyticsCurrency:
+      name: currency
+      in: query
+      required: false
+      description: The display currency (UAH, USD, EUR); the caller's display currency when absent.
+      schema: {type: string, pattern: '^[A-Z]{3}$'}
+    AnalyticsFrom:
+      name: from
+      in: query
+      required: false
+      description: First local date, inclusive (DOM-12); by default the first day of the month eleven months before `to`.
+      schema: {type: string, format: date}
+    AnalyticsTo:
+      name: to
+      in: query
+      required: false
+      description: Last local date, inclusive; today in Kyiv by default. A date after today is `422`.
+      schema: {type: string, format: date}
     RefreshCookie:
       name: fynona_refresh
       in: cookie
@@ -4428,7 +4726,7 @@ components:
         created_at: {type: string, format: date-time}
     AccountBalance:
       type: object
-      required: [commodity, amount]
+      required: [commodity, amount, difference]
       description: The balance of one commodity on an account, derived from its postings (DOM-12).
       properties:
         commodity:
@@ -4445,6 +4743,9 @@ components:
         provisional:
           allOf: [{$ref: '#/components/schemas/Decimal'}]
           description: The part of `amount` posted by provisional trades (trade confirmations the provider's statement does not cover yet); absent when none. `reported` reconciles with `amount` minus `provisional`.
+        difference:
+          anyOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]
+          description: 'The reconciliation difference (DOM-17): `reported` − the book balance as of the report, which is `amount` less `provisional` (provisional trades all postdate the statement); computed by the server, exact, at the largest scale of its terms. null without `reported`.'
     AccountExchangeCreate:
       type: object
       additionalProperties: false
@@ -5152,7 +5453,7 @@ components:
       enum: [income, expense]
     Category:
       type: object
-      required: [id, profile_id, name, system]
+      required: [id, profile_id, name, system, revenue]
       properties:
         id: {type: string, format: uuid}
         profile_id: {type: string, format: uuid}
@@ -5166,6 +5467,13 @@ components:
           type: string
           description: Stable key of a system category, e.g. `groceries` or `uncategorized`.
           examples: [uncategorized]
+        revenue:
+          type: boolean
+          description: |
+            An income category whose inflows count as revenue in the FOP
+            turnover (DOM-5); always `false` for expense categories. The
+            template sets it (`revenue` «Виручка» `true`; loans, own funds and
+            refunds received `false`) and the user may change it.
     CategoryCreate:
       type: object
       additionalProperties: false
@@ -5175,12 +5483,13 @@ components:
         parent_id: {type: string, format: uuid}
         kind: {$ref: '#/components/schemas/CategoryKind'}
         name: {type: string, minLength: 1, maxLength: 100}
+        revenue: {type: boolean, description: 'Absent takes the parent''s flag, `false` at the top level; `true` only for income.'}
     CategoryUpdate:
       type: object
       additionalProperties: false
-      required: [name]
       properties:
         name: {type: string, minLength: 1, maxLength: 100}
+        revenue: {type: boolean, description: Only on an income category when `true`.}
     CategoryList:
       type: object
       required: [items]
@@ -5314,6 +5623,239 @@ components:
       properties:
         class: {$ref: '#/components/schemas/InstrumentClass'}
         total: {$ref: '#/components/schemas/Money'}
+    MissingRate:
+      type: object
+      required: [currency, date]
+      description: A rate of `currency` in UAH on `date` that is not stored; what it would convert is left out.
+      properties:
+        currency: {$ref: '#/components/schemas/CommodityCode'}
+        date: {type: string, format: date}
+    MissingPrice:
+      type: object
+      required: [commodity, date]
+      description: An instrument without any price on or before `date`; it is left out of that point.
+      properties:
+        commodity: {$ref: '#/components/schemas/CommodityCode'}
+        date: {type: string, format: date}
+    FlowFigures:
+      type: object
+      required: [inflow, outflow, net]
+      description: Money in, money out (a positive number) and `net` = `inflow` − `outflow`, in the display currency.
+      properties:
+        inflow: {$ref: '#/components/schemas/Money'}
+        outflow: {$ref: '#/components/schemas/Money'}
+        net: {$ref: '#/components/schemas/Money'}
+    CashFlowBucket:
+      type: object
+      required: [from, to, inflow, outflow, net]
+      description: The flows of one period; `inter_profile_in` and `inter_profile_out` only for one profile.
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        inflow: {$ref: '#/components/schemas/Money'}
+        outflow: {$ref: '#/components/schemas/Money'}
+        net: {$ref: '#/components/schemas/Money'}
+        inter_profile_in:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Money that came from the user's other profiles (DOM-42), apart from the flows.
+        inter_profile_out:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Money that went to the user's other profiles (DOM-42), a positive number, apart from the flows.
+    CashFlow:
+      type: object
+      required: [scope, currency, from, to, interval, buckets, total, partial, missing_rates]
+      properties:
+        scope:
+          type: string
+          description: '`all` or the profile id it was asked for.'
+        currency: {$ref: '#/components/schemas/CommodityCode'}
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        interval: {type: string, enum: [month, week, day]}
+        buckets:
+          type: array
+          description: Every period from `from` to `to`, oldest first, empty ones included.
+          items: {$ref: '#/components/schemas/CashFlowBucket'}
+        total:
+          allOf: [{$ref: '#/components/schemas/CashFlowBucket'}]
+          description: The sum of the buckets over the whole period.
+        partial:
+          type: boolean
+          description: '`true` when a rate was missing and some amounts are left out.'
+        missing_rates:
+          type: array
+          items: {$ref: '#/components/schemas/MissingRate'}
+    FopLimit:
+      type: object
+      required: [id, regime, effective_from, annual_limit, basis, source]
+      description: A version of a group's annual revenue limit (DOM-5), platform reference data.
+      properties:
+        id: {type: string, format: uuid}
+        regime: {$ref: '#/components/schemas/RegimeCode'}
+        effective_from: {type: string, format: date}
+        effective_to: {type: string, format: date, description: 'Inclusive; absent while open-ended.'}
+        annual_limit: {$ref: '#/components/schemas/Money'}
+        basis: {type: string, description: 'How the value is set, e.g. the minimum wage on 1 January × 1167.'}
+        source: {type: string, description: The legal source of the value.}
+        source_url: {type: string, format: uri}
+    FopTurnoverMonth:
+      type: object
+      required: [from, to, revenue]
+      description: The revenue of one calendar month; the last one ends at `as_of`.
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        revenue: {$ref: '#/components/schemas/Money'}
+    FopTurnover:
+      type: object
+      required: [profile_id, year, as_of, status, revenue, months, regimes, partial, missing_rates]
+      properties:
+        profile_id: {type: string, format: uuid}
+        year: {type: integer}
+        as_of: {type: string, format: date}
+        status:
+          type: string
+          enum: [ok, warning, exceeded, not_applicable]
+          description: '`warning` from 80 % of the limit, `exceeded` from 100 %.'
+        reason:
+          type: string
+          enum: [not_fop, no_regime, no_limit, no_limit_version]
+          description: |
+            Only with `not_applicable`: `not_fop` a profile of another
+            template, `no_regime` no regime on `as_of`, `no_limit` a group
+            without a revenue limit, `no_limit_version` a limit not yet in the
+            reference data for `as_of`.
+        revenue:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Revenue from 1 January to `as_of` in UAH; zero for a profile of another template.
+        months:
+          type: array
+          description: January to the month of `as_of`; empty for a profile of another template.
+          items: {$ref: '#/components/schemas/FopTurnoverMonth'}
+        regimes:
+          type: array
+          description: The profile's regime intervals that touch the year, oldest first.
+          items: {$ref: '#/components/schemas/Regime'}
+        regime:
+          allOf: [{$ref: '#/components/schemas/RegimeCode'}]
+          description: The regime on `as_of`; absent without one.
+        limit:
+          allOf: [{$ref: '#/components/schemas/FopLimit'}]
+          description: The limit version used; absent with `not_applicable`.
+        percent:
+          type: string
+          format: decimal
+          pattern: '^-?[0-9]+\.[0-9]{2}$'
+          description: Revenue in percent of the limit, rounded down to 0.01; absent with `not_applicable`.
+        partial:
+          type: boolean
+          description: '`true` when a rate was missing and some amounts are left out.'
+        missing_rates:
+          type: array
+          items: {$ref: '#/components/schemas/MissingRate'}
+    CategoryTotal:
+      type: object
+      required: [category_id, profile_id, name, own, total]
+      properties:
+        category_id: {type: string, format: uuid}
+        profile_id: {type: string, format: uuid}
+        parent_id: {type: string, format: uuid}
+        kind:
+          allOf: [{$ref: '#/components/schemas/CategoryKind'}]
+          description: Absent for «Неразобранное».
+        system_key: {type: string}
+        name:
+          type: string
+          description: The category's name in the language of `Accept-Language`.
+        own: {$ref: '#/components/schemas/FlowFigures'}
+        total:
+          allOf: [{$ref: '#/components/schemas/FlowFigures'}]
+          description: '`own` plus the `total` of the subcategories, exactly.'
+    CategoryTotals:
+      type: object
+      required: [scope, currency, from, to, inflow, outflow, net, items, partial, missing_rates]
+      properties:
+        scope:
+          type: string
+          description: '`all` or the profile id it was asked for.'
+        currency: {$ref: '#/components/schemas/CommodityCode'}
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        inflow: {$ref: '#/components/schemas/Money'}
+        outflow: {$ref: '#/components/schemas/Money'}
+        net: {$ref: '#/components/schemas/Money'}
+        items:
+          type: array
+          description: Categories with flows and their ancestors, a parent before its children.
+          items: {$ref: '#/components/schemas/CategoryTotal'}
+        partial: {type: boolean}
+        missing_rates:
+          type: array
+          items: {$ref: '#/components/schemas/MissingRate'}
+    CapitalPoint:
+      type: object
+      required: [date, total, money_total, holdings_total, classes, unpriced]
+      description: The capital at the end of `date`, split as in `Capital`.
+      properties:
+        date: {type: string, format: date}
+        total: {$ref: '#/components/schemas/Money'}
+        money_total: {$ref: '#/components/schemas/Money'}
+        holdings_total: {$ref: '#/components/schemas/Money'}
+        classes:
+          type: array
+          items: {$ref: '#/components/schemas/CapitalClass'}
+        unpriced:
+          type: integer
+          minimum: 0
+    CapitalHistory:
+      type: object
+      required: [scope, currency, from, to, interval, points, partial, missing_rates, missing_prices]
+      properties:
+        scope:
+          type: string
+          description: '`all` or the profile id it was asked for.'
+        currency: {$ref: '#/components/schemas/CommodityCode'}
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        interval: {type: string, enum: [month, week]}
+        points:
+          type: array
+          description: One point per period, oldest first.
+          items: {$ref: '#/components/schemas/CapitalPoint'}
+        partial: {type: boolean}
+        missing_rates:
+          type: array
+          items: {$ref: '#/components/schemas/MissingRate'}
+        missing_prices:
+          type: array
+          items: {$ref: '#/components/schemas/MissingPrice'}
+    CurrencyTotals:
+      type: object
+      required: [currency, count, inflow, outflow, net]
+      description: The totals of the transactions in one currency.
+      properties:
+        currency: {$ref: '#/components/schemas/CommodityCode'}
+        count: {type: integer, minimum: 0}
+        inflow: {$ref: '#/components/schemas/Decimal'}
+        outflow: {$ref: '#/components/schemas/Decimal'}
+        net: {$ref: '#/components/schemas/Decimal'}
+    TransactionTotals:
+      type: object
+      required: [count, items, display, partial, missing_rates]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+          description: The number of transactions the filter selects.
+        items:
+          type: array
+          description: Per native currency, by currency code.
+          items: {$ref: '#/components/schemas/CurrencyTotals'}
+        display: {$ref: '#/components/schemas/FlowFigures'}
+        partial: {type: boolean}
+        missing_rates:
+          type: array
+          items: {$ref: '#/components/schemas/MissingRate'}
     PortfolioTargetsUpdate:
       type: object
       required: [targets]

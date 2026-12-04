@@ -25,7 +25,7 @@ const _account = <String, Object?>{
   'currency': 'UAH',
   'commodities': ['UAH'],
   'balances': [
-    {'commodity': 'UAH', 'amount': '-1250.50'},
+    {'commodity': 'UAH', 'amount': '-1250.50', 'difference': null},
   ],
   'source': 'manual',
   'name': 'Готівка',
@@ -106,8 +106,9 @@ void main() {
                 'amount': '-1250.50',
                 'reported': '-1250.5',
                 'reported_at': '2026-11-30T08:00:00Z',
+                'difference': '0.00',
               },
-              {'commodity': 'USD', 'amount': '0.00'},
+              {'commodity': 'USD', 'amount': '0.00', 'difference': null},
             ],
           },
           headers: {'ETag': '"2"'},
@@ -126,7 +127,9 @@ void main() {
       expect([for (final b in balances) b.commodity], ['UAH', 'USD']);
       expect('${balances.first.amount}', '-1250.50');
       expect('${balances.first.reported}', '-1250.5');
+      expect('${balances.first.difference}', '0.00');
       expect(balances.last.reported, isNull);
+      expect(balances.last.difference, isNull);
     });
 
     test('an exchange inside an account sends both legs as strings', () async {

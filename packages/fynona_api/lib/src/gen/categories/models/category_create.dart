@@ -8,6 +8,9 @@ class CategoryCreate {
     this.parentId,
     this.kind,
     required this.name,
+
+    /// Absent takes the parent's flag, `false` at the top level; `true` only for income.
+    this.revenue,
   });
 
   factory CategoryCreate.fromJson(Map<String, Object?> json) {
@@ -23,6 +26,7 @@ class CategoryCreate {
           ? CategoryKind.fromJson(json["kind"])
           : null,
       name: json["name"] as String,
+      revenue: json.containsKey("revenue") ? json["revenue"] as bool : null,
     );
   }
 
@@ -34,12 +38,22 @@ class CategoryCreate {
 
   final String name;
 
-  static const _knownKeys = <String>{"profile_id", "parent_id", "kind", "name"};
+  /// Absent takes the parent's flag, `false` at the top level; `true` only for income.
+  final bool? revenue;
+
+  static const _knownKeys = <String>{
+    "profile_id",
+    "parent_id",
+    "kind",
+    "name",
+    "revenue",
+  };
 
   Map<String, Object?> toJson() => {
     "profile_id": this.profileId,
     if (this.parentId != null) "parent_id": this.parentId,
     if (this.kind != null) "kind": this.kind?.toJson(),
     "name": this.name,
+    if (this.revenue != null) "revenue": this.revenue,
   };
 }

@@ -39,9 +39,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSheetTitle => 'Profile';
 
   @override
-  String get analyticsPlaceholder => 'Charts and reports will appear here.';
-
-  @override
   String get moreProfiles => 'Profiles';
 
   @override
@@ -750,11 +747,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String moneyAccountBalanceLabel(String balance) {
     return 'Balance: $balance';
-  }
-
-  @override
-  String moneyAccountReported(String reported, String difference) {
-    return 'Bank: $reported · difference $difference';
   }
 
   @override
@@ -2212,4 +2204,195 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionAddConfirms => 'Add for same-day trades';
+
+  @override
+  String get analyticsPrevMonth => 'Previous month';
+
+  @override
+  String get analyticsNextMonth => 'Next month';
+
+  @override
+  String analyticsPeriodLabel(String period) {
+    return 'Period: $period. Choose another';
+  }
+
+  @override
+  String get analyticsCurrency => 'Display currency';
+
+  @override
+  String get analyticsCurrencyDefault => 'My currency';
+
+  @override
+  String get analyticsProfileReport => 'Profile report';
+
+  @override
+  String get analyticsCashFlow => 'Cash flow';
+
+  @override
+  String get analyticsCategories => 'Categories';
+
+  @override
+  String get analyticsCapitalTrend => 'Capital trend';
+
+  @override
+  String get analyticsFopTurnover => 'FOP turnover';
+
+  @override
+  String get analyticsEmpty => 'No operations in this period';
+
+  @override
+  String get analyticsCapitalEmpty => 'No capital data for this period';
+
+  @override
+  String analyticsFlowSummary(String inflow, String outflow, String net) {
+    return 'In $inflow · out $outflow · net $net';
+  }
+
+  @override
+  String analyticsBucketLabel(
+    String period,
+    String inflow,
+    String outflow,
+    String net,
+  ) {
+    return '$period: in $inflow, out $outflow, net $net';
+  }
+
+  @override
+  String analyticsInterProfile(String inflow, String outflow) {
+    return 'Between profiles: received $inflow, sent $outflow';
+  }
+
+  @override
+  String analyticsPointLabel(String date, String total) {
+    return '$date: capital $total';
+  }
+
+  @override
+  String analyticsCapitalLast(String total) {
+    return 'At the end of the period: $total';
+  }
+
+  @override
+  String get analyticsExpense => 'Expenses';
+
+  @override
+  String get analyticsIncome => 'Income';
+
+  @override
+  String analyticsCategoryLabel(String name, String value) {
+    return '$name: $value';
+  }
+
+  @override
+  String analyticsPercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String analyticsFopDetail(String revenue, String limit) {
+    return '$revenue of $limit';
+  }
+
+  @override
+  String get analyticsFopOk => 'Within the limit';
+
+  @override
+  String get analyticsFopWarning => 'Over 80 % of the limit';
+
+  @override
+  String get analyticsFopExceeded => 'Limit exceeded';
+
+  @override
+  String analyticsFopLabel(
+    String name,
+    String regime,
+    String revenue,
+    String limit,
+    String percent,
+    String state,
+  ) {
+    return '$name, $regime: revenue $revenue of the limit $limit, $percent %. $state';
+  }
+
+  @override
+  String analyticsFopNotFop(String name) {
+    return '$name: not a FOP profile';
+  }
+
+  @override
+  String analyticsFopNoRegime(String name) {
+    return '$name: no tax group on this date';
+  }
+
+  @override
+  String analyticsFopNoLimit(String name) {
+    return '$name: this group has no revenue limit';
+  }
+
+  @override
+  String analyticsFopNoLimitVersion(String name) {
+    return '$name: the limit for this year is not known yet';
+  }
+
+  @override
+  String analyticsPartialRates(String list) {
+    return 'Incomplete: no rates for $list';
+  }
+
+  @override
+  String analyticsPartialPrices(String list) {
+    return 'Incomplete: no prices for $list';
+  }
+
+  @override
+  String analyticsListMore(String list, String count) {
+    return '$list and $count more';
+  }
+
+  @override
+  String operationsTotalsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operations',
+      one: '$count operation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String operationsTotalsLine(
+    String currency,
+    String inflow,
+    String outflow,
+    String net,
+  ) {
+    return '$currency: in $inflow, out $outflow, net $net';
+  }
+
+  @override
+  String operationsTotalsDisplay(String inflow, String outflow, String net) {
+    return 'Total: in $inflow, out $outflow, net $net';
+  }
+
+  @override
+  String moneyAccountReportedMore(String reported, String difference) {
+    return 'Bank: $reported · the bank shows $difference more';
+  }
+
+  @override
+  String moneyAccountReportedLess(String reported, String difference) {
+    return 'Bank: $reported · the bank shows $difference less';
+  }
+
+  @override
+  String moneyAccountReportedMatch(String reported) {
+    return 'Bank: $reported · matches the books';
+  }
+
+  @override
+  String analyticsFopTitle(String name, String regime) {
+    return '$name · $regime';
+  }
 }

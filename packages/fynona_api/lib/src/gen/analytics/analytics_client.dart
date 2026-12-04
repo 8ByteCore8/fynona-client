@@ -3,6 +3,14 @@
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/capital.dart' as models show Capital;
+import 'models/capital_history.dart' as models show CapitalHistory;
+import 'models/cash_flow.dart' as models show CashFlow;
+import 'models/category_totals.dart' as models show CategoryTotals;
+import 'models/fop_turnover.dart' as models show FopTurnover;
+import 'models/get_capital_history_interval.dart'
+    as models
+    show GetCapitalHistoryInterval;
+import 'models/get_cash_flow_interval.dart' as models show GetCashFlowInterval;
 
 class AnalyticsClient {
   AnalyticsClient(this._transport);
@@ -95,5 +103,357 @@ class AnalyticsClient {
       cancelToken: cancelToken,
     );
     return models.Capital.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Inflow, outflow and net per period in a display currency (DOM-42, DOM-61, DOM-63).
+  ///
+  /// Flows are the postings on income and expense categories and on
+  /// «Неразобранное»: a posting that brings money in is inflow, one that
+  /// takes it out is outflow (a positive number), `net` = `inflow` −
+  /// `outflow`. Own transfers, exchanges inside an account, trades,
+  /// opening balances and balance adjustments never post to a category,
+  /// so they never count. Operations are bucketed by their local date
+  /// (DOM-12): calendar months, ISO weeks (Monday to Sunday) or days; the
+  /// first and last bucket are cut at `from` and `to`.
+  ///
+  /// `scope=all` sums every non-archived profile and leaves out the pairs
+  /// between profiles (DOM-42, DOM-63). One profile shows them apart as
+  /// `inter_profile_in` and `inter_profile_out` (absent for `all`).
+  ///
+  /// Each operation converts at the NBU rate of its local date (DOM-61):
+  /// amount × its UAH rate ÷ the display currency's UAH rate (18 decimals),
+  /// added exactly and rounded half to even once per figure; `net` is the
+  /// rounded inflow less the rounded outflow and `total` the sum of the
+  /// buckets. A rate that is not stored never fails the request: the
+  /// amounts it would convert are left out, `partial` is `true` and
+  /// `missing_rates` names each currency and date. At most 400 buckets.
+  Future<models.CashFlow> getCashFlow({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// `all` (every non-archived profile, DOM-63) or the id of one of the caller's profiles; an archived profile counts only when asked by id.
+    String? scope,
+
+    /// The display currency (UAH, USD, EUR); the caller's display currency when absent.
+    String? currency,
+
+    /// First local date, inclusive (DOM-12); by default the first day of the month eleven months before `to`.
+    String? from,
+
+    /// Last local date, inclusive; today in Kyiv by default. A date after today is `422`.
+    String? to,
+    models.GetCashFlowInterval? interval,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/analytics/cash-flow",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (scope != null) "scope": scope,
+        if (currency != null) "currency": currency,
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+        if (interval != null) "interval": interval.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.CashFlow.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Income and expense per category with the tree in a display currency (DOM-30, DOM-61, DOM-63).
+  ///
+  /// The flows of `GET /v1/analytics/cash-flow` (same scope, currency,
+  /// period and rates) per category of each profile in scope.
+  /// «Неразобранное» is a row of its own (`system_key` `uncategorized`,
+  /// no `kind`). `own` is what posts to the category itself, rounded once
+  /// per figure; `total` is `own` plus the `total` of its subcategories,
+  /// added exactly, so a parent's subtotal is the sum of its children to
+  /// the last digit. Only categories with flows, and their ancestors, are
+  /// listed, in tree order. `inflow` and `outflow` at the top are the sums
+  /// of the `total` of the top-level rows.
+  Future<models.CategoryTotals> getCategoryTotals({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// `all` (every non-archived profile, DOM-63) or the id of one of the caller's profiles; an archived profile counts only when asked by id.
+    String? scope,
+
+    /// The display currency (UAH, USD, EUR); the caller's display currency when absent.
+    String? currency,
+
+    /// First local date, inclusive (DOM-12); by default the first day of the month eleven months before `to`.
+    String? from,
+
+    /// Last local date, inclusive; today in Kyiv by default. A date after today is `422`.
+    String? to,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/analytics/categories",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (scope != null) "scope": scope,
+        if (currency != null) "currency": currency,
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.CategoryTotals.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// A FOP's calendar-year revenue against its group limit on a date (DOM-5).
+  ///
+  /// Revenue is what the profile's income categories flagged `revenue`
+  /// took in from 1 January to `as_of`: acquiring payments count in full
+  /// (DOM-50) and refunds to buyers reduce it. Own transfers, links
+  /// between profiles, exchanges and income in categories without the
+  /// flag (loans, own funds, refunds received by default) never count.
+  /// Each operation converts into UAH at the NBU rate of its local date
+  /// (DOM-61); a rate that is not stored leaves its amount out, `partial`
+  /// is `true` and `missing_rates` names it.
+  ///
+  /// The group is the profile's regime on `as_of` (DOM-3) and the limit
+  /// the version of reference data in effect on that date; `regimes` are
+  /// the profile's regime intervals that touch the year. `status` is `ok`,
+  /// `warning` from 80 % of the limit and `exceeded` from 100 %, compared
+  /// exactly; `percent` is rounded down to 0.01. A profile of another
+  /// template, a fop profile without a regime on `as_of`, a group without
+  /// a limit (group 4, the general system) or a limit not yet in the
+  /// reference data is `200` with `status` `not_applicable` and its
+  /// `reason`, never an error. This is no tax calculation.
+  Future<models.FopTurnover> getFopTurnover({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+
+    /// The calendar year; by default the year of `as_of`.
+    int? year,
+
+    /// The date of the group and the end of the revenue; by default today, or 31 December of a past `year`. Never after today, always inside `year` (`422`).
+    String? asOf,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/analytics/fop-turnover",
+      options: _options,
+      queryParameters: <String, Object?>{
+        "profile_id": profileId,
+        if (year != null) "year": year,
+        if (asOf != null) "as_of": asOf,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.FopTurnover.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The capital at the end of each period in a display currency (DOM-61, DOM-63, DOM-73).
+  ///
+  /// For each calendar month or ISO week between `from` and `to`, the
+  /// capital at the end of its last day (cut at `to`): the balances of the
+  /// money accounts of the scope as booked up to that local date, and the
+  /// instruments held then at the latest price on or before that date,
+  /// converted at the NBU rates of that date. Each point is built and
+  /// split like `GET /v1/analytics/capital` (`money_total` +
+  /// `holdings_total` = `total`, `classes` sum to `holdings_total`). A
+  /// rate or price that is not there never fails the request: the
+  /// currency is left out of that point and named in `missing_rates`, an
+  /// instrument without a price counts in `unpriced` and is named in
+  /// `missing_prices`; either sets `partial`. At most 400 points.
+  Future<models.CapitalHistory> getCapitalHistory({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// `all` (every non-archived profile, DOM-63) or the id of one of the caller's profiles; an archived profile counts only when asked by id.
+    String? scope,
+
+    /// The display currency (UAH, USD, EUR); the caller's display currency when absent.
+    String? currency,
+
+    /// First local date, inclusive (DOM-12); by default the first day of the month eleven months before `to`.
+    String? from,
+
+    /// Last local date, inclusive; today in Kyiv by default. A date after today is `422`.
+    String? to,
+    models.GetCapitalHistoryInterval? interval,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/analytics/capital/history",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (scope != null) "scope": scope,
+        if (currency != null) "currency": currency,
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+        if (interval != null) "interval": interval.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.CapitalHistory.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 }

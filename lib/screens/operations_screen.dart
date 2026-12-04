@@ -4,11 +4,13 @@ import 'package:fynona_ui/fynona_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../finance/analytics.dart';
 import '../finance/operations.dart';
 import '../finance/overview.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shell/profile_switcher.dart';
 import '../shell/router.dart';
+import 'analytics_screen.dart' show PartialNotice;
 import 'auth/auth_widgets.dart';
 import 'operations/operation_detail.dart';
 import 'operations/operation_dialogs.dart';
@@ -27,6 +29,8 @@ const operationImportKey = ValueKey('operation-import');
 const operationsMasterKey = ValueKey('operations-master');
 const operationsEmptyKey = ValueKey('operations-empty');
 const operationsRetryKey = ValueKey('operations-retry');
+const operationsTotalsKey = ValueKey('operations-totals');
+const operationsTotalsPartialKey = ValueKey('operations-totals-partial');
 
 ValueKey<String> operationTileKey(String id) => ValueKey('operation-$id');
 ValueKey<String> operationDayKey(String day) => ValueKey('operation-day-$day');
@@ -62,6 +66,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
     if (created == null || !mounted) return;
     ref.read(operationsProvider.notifier).reload();
     refreshOverview(ref);
+    refreshAnalytics(ref);
     if (wide) setState(() => _selected = created.id);
   }
 
@@ -172,6 +177,7 @@ class _OperationsList extends ConsumerWidget {
           title: const ProfileSwitcher(),
           summary: _FilterRow(onCreate: onCreate),
         ),
+        const SliverToBoxAdapter(child: _TotalsBar()),
         SliverList.builder(
           itemCount: entries.length + 1,
           itemBuilder: (context, i) {
@@ -262,6 +268,68 @@ class _FilterRow extends ConsumerWidget {
           onPressed: onCreate,
         ),
       ],
+    );
+  }
+}
+
+/// The totals of what the filters select, over all pages, as the server
+/// summed them (API-32; with a profile and a period this is the profile
+/// report, owner Q2): the count and, per currency, money in, money out and
+/// the net; with several currencies also all of them in the display
+/// currency. It scrolls with the list, so the work zone stays the list's
+/// (CLI-20…CLI-22). Nothing while it loads, fails or selects nothing: the
+/// list itself says so.
+class _TotalsBar extends ConsumerWidget {
+  const _TotalsBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = context.fynonaColors;
+    final totals = ref.watch(transactionTotalsProvider).value;
+    if (totals == null || totals.count == 0) return const SizedBox.shrink();
+    final caption = FynonaTypography.caption.copyWith(
+      color: c.contentSecondary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final display = totals.display;
+    final lines = [
+      for (final t in totals.items)
+        l.operationsTotalsLine(
+          t.currency.value,
+          '${t.inflow}',
+          '${t.outflow}',
+          '${t.net}',
+        ),
+      if (totals.items.length > 1)
+        l.operationsTotalsDisplay(
+          formatMoney(display.inflow),
+          formatMoney(display.outflow),
+          formatMoney(display.net),
+        ),
+    ];
+    return Padding(
+      key: operationsTotalsKey,
+      padding: const EdgeInsetsDirectional.only(
+        start: FynonaTokens.spaceGutter + FynonaTokens.spaceRowInline,
+        end: FynonaTokens.spaceGutter + FynonaTokens.spaceRowInline,
+        top: FynonaTokens.space8,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.operationsTotalsCount(totals.count),
+            style: FynonaTypography.rowTitle.copyWith(color: c.contentPrimary),
+          ),
+          for (final line in lines) Text(line, style: caption),
+          if (totals.partial && totals.items.length > 1)
+            PartialNotice(
+              key: operationsTotalsPartialKey,
+              rates: totals.missingRates,
+            ),
+        ],
+      ),
     );
   }
 }

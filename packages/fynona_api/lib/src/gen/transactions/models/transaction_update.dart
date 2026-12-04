@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'transaction_update_kind.dart';
 
-abstract final class _Scalar614 {
+abstract final class _Scalar616 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches35(value) || value == null) {
+    if (!_matches36(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,7 +14,7 @@ abstract final class _Scalar614 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches35(wire)) {
+    if (!_matches36(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -43,7 +43,7 @@ class TransactionUpdate {
           ? TransactionUpdateKind.fromJson(json["kind"])
           : null,
       amount: json.containsKey("amount")
-          ? _Scalar614.read(json["amount"])
+          ? _Scalar616.read(json["amount"])
           : null,
       occurredAt: json.containsKey("occurred_at")
           ? DateTime.parse(json["occurred_at"] as String).toUtc()
@@ -91,7 +91,7 @@ class TransactionUpdate {
     if (this.amount != null)
       "amount": switch (this.amount) {
         null => null,
-        final item => _Scalar614.write(item),
+        final item => _Scalar616.write(item),
       },
     if (this.occurredAt != null)
       "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
@@ -102,7 +102,7 @@ class TransactionUpdate {
   };
 }
 
-bool _matches35(Object? value) => (_matches1(value));
+bool _matches36(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
