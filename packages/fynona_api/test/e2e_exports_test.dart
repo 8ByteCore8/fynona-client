@@ -194,9 +194,7 @@ void main() {
       final link = Uri.parse(last!.downloadUrl!);
       final signature = link.queryParameters['signature']!;
       final expires = int.parse(link.queryParameters['expires']!);
-      final flipped = signature.endsWith('A')
-          ? '${signature.substring(0, signature.length - 1)}B'
-          : '${signature.substring(0, signature.length - 1)}A';
+      final flipped = otherSignature(signature);
       for (final (tampering, tampered) in [
         (
           'another signature',
