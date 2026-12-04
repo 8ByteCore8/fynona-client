@@ -112,6 +112,91 @@ final class FakeInvestmentServer extends FakeLedgerServer {
   /// and the difference to the book (INT-5, INT-6); none by default.
   final reports = <String, (String, String, String)>{};
 
+  /// The tokens syncs found on the wallet (INT-6); none by default. A
+  /// confirmed one joins the wallet's commodities and holdings; a confirmed
+  /// one set to another state is `422`, an unknown id `404`.
+  final discoveredAssets = <Map<String, Object?>>[];
+
+  /// A code `PUT discovered-assets` is refused with (`422`), when set.
+  String? refuseAsset;
+
+  /// Adds a token found on [account] in [state] and returns its id.
+  String discover(
+    String symbol, {
+    String account = walletId,
+    String network = 'ethereum',
+    String name = '',
+    String quantity = '12.5',
+    String state = 'discovered',
+  }) {
+    final id = 'da-${symbol.toLowerCase()}';
+    discoveredAssets.add({
+      'id': id,
+      'account_id': account,
+      'network': network,
+      'contract': '0x${symbol.toLowerCase()}',
+      'symbol': symbol,
+      'name': name,
+      'quantity': quantity,
+      'state': state,
+      'seen_at': '2026-11-28T12:00:00Z',
+      'created_at': '2026-11-28T12:00:00Z',
+      'updated_at': '2026-11-28T12:00:00Z',
+    });
+    return id;
+  }
+
+  /// `GET` and `PUT /v1/accounts/{id}/discovered-assets[/{asset_id}]`;
+  /// null for another path.
+  ResponseBody? _discoveredAssets(RequestOptions o) {
+    final segments = o.path.split('/');
+    if (segments.length < 5 || segments[2] != 'accounts') return null;
+    if (segments[4] != 'discovered-assets') return null;
+    final account = segments[3];
+    if (segments.length == 5 && o.method == 'GET') {
+      final state = o.queryParameters['state'];
+      return _json(200, {
+        'items': [
+          for (final a in discoveredAssets)
+            if (a['account_id'] == account &&
+                (state == null ? a['state'] != 'ignored' : a['state'] == state))
+              a,
+        ],
+      });
+    }
+    if (segments.length != 6 || o.method != 'PUT') return null;
+    final asset = discoveredAssets
+        .where((a) => a['id'] == segments[5] && a['account_id'] == account)
+        .firstOrNull;
+    if (asset == null) {
+      return _refuse(404, 'not_found', '/asset_id', 'Не знайдено');
+    }
+    final state = FakeAuthServer.bodyOf(o)['state']! as String;
+    if (refuseAsset case final code?) {
+      return _refuse(422, code, '/state', 'Стан токена не змінено');
+    }
+    if (asset['state'] == 'confirmed' && state != 'confirmed') {
+      return _refuse(
+        422,
+        'request.unprocessable',
+        '/state',
+        'Токен уже відстежується',
+      );
+    }
+    asset
+      ..['state'] = state
+      ..['updated_at'] = '2026-11-28T12:30:00Z';
+    if (state == 'confirmed') {
+      asset['commodity'] = asset['symbol'];
+      final wallet = accounts.firstWhere((a) => a['id'] == account);
+      wallet['commodities'] = [
+        ...wallet['commodities']! as List<Object?>,
+        asset['symbol'],
+      ];
+    }
+    return _json(200, asset);
+  }
+
   static Map<String, Object?> _custody(
     String id,
     String name,
@@ -249,6 +334,13 @@ final class FakeInvestmentServer extends FakeLedgerServer {
       pnl: _money('0.00', 'USD'),
       displayPnl: _money('0.00', 'UAH'),
     ),
+    for (final a in discoveredAssets)
+      if (a['state'] == 'confirmed')
+        _holding(
+          a['account_id']! as String,
+          a['symbol']! as String,
+          quantity: a['quantity']! as String,
+        ),
   ];
 
   Map<String, Object?> get _lots => {
@@ -494,6 +586,7 @@ final class FakeInvestmentServer extends FakeLedgerServer {
 
   @override
   ResponseBody? respondMore(RequestOptions o) {
+    if (_discoveredAssets(o) case final reply?) return reply;
     final q = o.queryParameters;
     switch ((o.method, o.path)) {
       case ('GET', '/v1/instruments'):

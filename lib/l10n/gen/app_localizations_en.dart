@@ -2028,6 +2028,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'The source has not reported a quantity yet: sync the connection.';
 
   @override
+  String get discoveredTitle => 'Found';
+
+  @override
+  String get discoveredHint =>
+      'Tokens a sync found on the wallet. Track a token to count it in the capital, or ignore it.';
+
+  @override
+  String get discoveredEmpty => 'No new tokens found.';
+
+  @override
+  String discoveredBalance(String quantity) {
+    return 'Balance: $quantity';
+  }
+
+  @override
+  String get discoveredTrack => 'Track';
+
+  @override
+  String get discoveredIgnore => 'Ignore';
+
+  @override
+  String get discoveredRestore => 'Restore';
+
+  @override
+  String discoveredTrackLabel(String symbol) {
+    return 'Track $symbol';
+  }
+
+  @override
+  String discoveredIgnoreLabel(String symbol) {
+    return 'Ignore $symbol';
+  }
+
+  @override
+  String discoveredRestoreLabel(String symbol) {
+    return 'Restore $symbol';
+  }
+
+  @override
+  String discoveredIgnored(int count) {
+    return 'Ignored: $count';
+  }
+
+  @override
+  String discoveredWaiting(int count) {
+    return 'Found tokens waiting for a decision: $count';
+  }
+
+  @override
   String get investmentsEstimated => 'estimated';
 
   @override

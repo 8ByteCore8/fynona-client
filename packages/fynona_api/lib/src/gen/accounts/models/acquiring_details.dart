@@ -2,41 +2,7 @@
 
 import 'package:fynona_core/fynona_core.dart' as mapped1;
 
-abstract final class _Scalar570 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches30(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches30(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar571 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches31(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches31(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar572 {
+abstract final class _Scalar589 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches32(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -47,6 +13,40 @@ abstract final class _Scalar572 {
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
     if (!_matches32(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar590 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches33(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches33(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar591 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches34(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches34(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -82,9 +82,9 @@ class AcquiringDetails {
 
   factory AcquiringDetails.fromJson(Map<String, Object?> json) =>
       AcquiringDetails(
-        gross: _Scalar570.read(json["gross"]),
-        fee: _Scalar571.read(json["fee"]),
-        net: _Scalar572.read(json["net"]),
+        gross: _Scalar589.read(json["gross"]),
+        fee: _Scalar590.read(json["fee"]),
+        net: _Scalar591.read(json["net"]),
         rrn: json["rrn"] as String,
         approvalCode: json["approval_code"] as String,
         shortQrId: json["short_qr_id"] as String,
@@ -139,9 +139,9 @@ class AcquiringDetails {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "gross": _Scalar570.write(this.gross),
-    "fee": _Scalar571.write(this.fee),
-    "net": _Scalar572.write(this.net),
+    "gross": _Scalar589.write(this.gross),
+    "fee": _Scalar590.write(this.fee),
+    "net": _Scalar591.write(this.net),
     "rrn": this.rrn,
     "approval_code": this.approvalCode,
     "short_qr_id": this.shortQrId,
@@ -152,10 +152,10 @@ class AcquiringDetails {
   };
 }
 
-bool _matches30(Object? value) => (_matches1(value));
+bool _matches32(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches31(Object? value) => (_matches1(value));
-bool _matches32(Object? value) => (_matches1(value));
+bool _matches33(Object? value) => (_matches1(value));
+bool _matches34(Object? value) => (_matches1(value));

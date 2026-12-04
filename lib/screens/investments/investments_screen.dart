@@ -14,6 +14,7 @@ import '../account/account_widgets.dart';
 import '../auth/auth_widgets.dart';
 import '../connections/connections_screen.dart' show connectFlow;
 import '../profiles/profile_labels.dart';
+import 'discovered_assets.dart';
 import 'investment_dialogs.dart';
 import 'investment_labels.dart';
 import 'portfolio_screen.dart';
@@ -326,7 +327,8 @@ class CustodyAccountScreen extends ConsumerWidget {
 }
 
 /// A custody account: the way to add a manual operation (manual accounts
-/// only, DOM-16) and its holdings as the server valued them.
+/// only, DOM-16) and its holdings as the server valued them; a connected
+/// wallet also shows the tokens its syncs found (INT-6).
 class CustodyAccountDetails extends ConsumerWidget {
   const CustodyAccountDetails({super.key, required this.id});
 
@@ -407,6 +409,8 @@ class CustodyAccountDetails extends ConsumerWidget {
             child: Center(child: CircularProgressIndicator()),
           ),
         },
+        if (!isManual(account) && account.kind == AccountKind.wallet)
+          DiscoveredAssets(account: id),
         if (!isManual(account))
           if (holdings.value case final value?)
             _Reconciliation(

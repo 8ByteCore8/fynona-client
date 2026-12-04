@@ -2821,6 +2821,84 @@
   "@reconNoReport": {
     "description": "No reported quantity yet."
   },
+  "discoveredTitle": "Знайдено",
+  "@discoveredTitle": {
+    "description": "Wallet section: tokens a sync found that wait for a decision."
+  },
+  "discoveredHint": "Токени, які синхронізація знайшла на гаманці. Відстежуйте токен, щоб він увійшов у капітал, або ігноруйте його.",
+  "@discoveredHint": {
+    "description": "What the Found section is."
+  },
+  "discoveredEmpty": "Нових токенів не знайдено.",
+  "@discoveredEmpty": {
+    "description": "Found section without tokens."
+  },
+  "discoveredBalance": "Баланс: {quantity}",
+  "@discoveredBalance": {
+    "description": "The balance the last sync read, with the symbol.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveredTrack": "Відстежувати",
+  "@discoveredTrack": {
+    "description": "Button: track a found token."
+  },
+  "discoveredIgnore": "Ігнорувати",
+  "@discoveredIgnore": {
+    "description": "Button: ignore a found token."
+  },
+  "discoveredRestore": "Повернути",
+  "@discoveredRestore": {
+    "description": "Button: return an ignored token to the found ones."
+  },
+  "discoveredTrackLabel": "Відстежувати {symbol}",
+  "@discoveredTrackLabel": {
+    "description": "Screen reader label of the track button.",
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveredIgnoreLabel": "Ігнорувати {symbol}",
+  "@discoveredIgnoreLabel": {
+    "description": "Screen reader label of the ignore button.",
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveredRestoreLabel": "Повернути {symbol}",
+  "@discoveredRestoreLabel": {
+    "description": "Screen reader label of the restore button.",
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveredIgnored": "Проігноровані: {count}",
+  "@discoveredIgnored": {
+    "description": "Collapsed list of ignored tokens.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveredWaiting": "Знайдені токени чекають рішення: {count}",
+  "@discoveredWaiting": {
+    "description": "Badge on a wallet connection.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "investmentsEstimated": "оціночна",
   "@investmentsEstimated": {
     "description": "Marks an estimated cost of a wallet lot."

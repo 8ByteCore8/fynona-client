@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fynona public API
-  version: 1.29.0
+  version: 1.31.0
   description: |
     Public API of the Fynona server (API-1: this file is the source of truth;
     server types and handler interfaces are generated from it, ADR-001).
@@ -88,6 +88,12 @@ paths:
         Always `202`, whether or not the email is already registered: a new
         address gets a confirmation link, a registered one a notice. Sign-in
         works after the address is confirmed.
+
+        While the platform's registration mode is invite-only (set by an
+        administrator), a new address without a pending invitation gets no
+        account, the same `202`, and an email saying that registration is by
+        invitation; an invited address registers as above and its invitation
+        is accepted.
 
         Takes no `Idempotency-Key` (exempt from API-20): the idempotency store
         would keep a hash of a request body that carries the password.
@@ -1372,6 +1378,96 @@ paths:
             schema: {$ref: '#/components/schemas/AccountExchangeCreate'}
       responses:
         '201': {$ref: '#/components/responses/TransactionCreated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/accounts/{id}/discovered-assets:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: A connected `wallet` money account; any other account is `404`.
+        schema: {type: string, format: uuid}
+    get:
+      operationId: listDiscoveredAssets
+      tags: [connections]
+      summary: Tokens a connected wallet holds that it does not track yet (INT-6).
+      description: |
+        Each sync of an on-chain wallet reads the balance of every token of
+        the server's curated list for its chain. A listed token the wallet
+        does not track and holds a balance of becomes a discovered asset;
+        its `quantity` is the balance the last sync read. Without `state`
+        the discovered and confirmed assets are listed and ignored ones are
+        hidden; with `state` only those of that state. Bitcoin has no tokens.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: state
+          in: query
+          required: false
+          schema: {type: string, enum: [discovered, confirmed, ignored]}
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      responses:
+        '200':
+          description: The wallet's assets by symbol; always one page.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DiscoveredAssetList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/Problem'}
+  /v1/accounts/{id}/discovered-assets/{asset_id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: A connected `wallet` money account; any other account is `404`.
+        schema: {type: string, format: uuid}
+      - name: asset_id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    put:
+      operationId: updateDiscoveredAsset
+      tags: [connections]
+      summary: Confirm, ignore or un-ignore a discovered wallet asset (INT-6).
+      description: |
+        `confirmed` tracks the token on the wallet: its instrument (an
+        existing one with the same network and contract, else a new one of
+        the user) joins the account's commodities, and from the next sync
+        its balance is booked like the coin's, valued by the price providers;
+        a token no provider prices shows its `reported_quantity` in the
+        holdings and its change waits for a price. A confirmed asset stays
+        confirmed (`422`). `ignored` hides the asset and later syncs never
+        list it again until it is set back to `discovered`. The same state
+        again changes nothing. Every change is audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/XFynonaAPI'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DiscoveredAssetUpdate'}
+      responses:
+        '200':
+          description: The asset after the change.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/XRequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DiscoveredAsset'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -5144,6 +5240,44 @@ components:
       required: [credentials]
       properties:
         credentials: {$ref: '#/components/schemas/ConnectionCredentials'}
+    DiscoveredAsset:
+      type: object
+      required: [id, account_id, network, contract, symbol, name, quantity, state, seen_at, created_at, updated_at]
+      description: A token of the curated list that a connected wallet holds and did not track when a sync found it (INT-6).
+      properties:
+        id: {type: string, format: uuid}
+        account_id: {type: string, format: uuid, description: The wallet money account.}
+        network: {type: string, examples: [ethereum]}
+        contract: {type: string, description: 'The token''s contract: an Ethereum contract in lower case, a Tron contract in Base58Check.'}
+        symbol: {type: string, examples: [LINK]}
+        name: {type: string}
+        quantity:
+          allOf: [{$ref: '#/components/schemas/Decimal'}]
+          description: The balance the last sync read, in token units.
+        state:
+          type: string
+          enum: [discovered, confirmed, ignored]
+          description: '`discovered` until the user confirms (tracks) or ignores it.'
+        commodity: {type: string, description: 'The commodity code of the instrument a confirmed asset is booked as, as in the holdings.'}
+        seen_at: {type: string, format: date-time, description: When a sync last read it.}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    DiscoveredAssetList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/DiscoveredAsset'}
+        next_cursor: {type: string, description: Absent on the last page; the list is always one page (API-31).}
+    DiscoveredAssetUpdate:
+      type: object
+      additionalProperties: false
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [discovered, confirmed, ignored]
     ConnectionAccount:
       type: object
       required: [id, external_id, name, kind, currency, state]

@@ -4,24 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'rebalance_calculation_request_mode.dart';
 
-abstract final class _Scalar929 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches50(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches50(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar931 {
+abstract final class _Scalar948 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches52(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -32,6 +15,23 @@ abstract final class _Scalar931 {
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
     if (!_matches52(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar950 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches54(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches54(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -60,13 +60,13 @@ class RebalanceCalculationRequest {
     return RebalanceCalculationRequest(
       mode: RebalanceCalculationRequestMode.fromJson(json["mode"]),
       amount: json.containsKey("amount")
-          ? _Scalar929.read(json["amount"])
+          ? _Scalar948.read(json["amount"])
           : null,
       currency: json.containsKey("currency")
           ? json["currency"] as String
           : null,
       minTradeAmount: json.containsKey("min_trade_amount")
-          ? _Scalar931.read(json["min_trade_amount"])
+          ? _Scalar950.read(json["min_trade_amount"])
           : null,
     );
   }
@@ -95,22 +95,22 @@ class RebalanceCalculationRequest {
     if (this.amount != null)
       "amount": switch (this.amount) {
         null => null,
-        final item => _Scalar929.write(item),
+        final item => _Scalar948.write(item),
       },
     if (this.currency != null) "currency": this.currency,
     if (this.minTradeAmount != null)
       "min_trade_amount": switch (this.minTradeAmount) {
         null => null,
-        final item => _Scalar931.write(item),
+        final item => _Scalar950.write(item),
       },
   };
 }
 
-bool _matches50(Object? value) => (_matches51(value));
-bool _matches51(Object? value) => (_matches1(value));
+bool _matches52(Object? value) => (_matches53(value));
+bool _matches53(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches52(Object? value) => (_matches53(value));
-bool _matches53(Object? value) => (_matches1(value));
+bool _matches54(Object? value) => (_matches55(value));
+bool _matches55(Object? value) => (_matches1(value));

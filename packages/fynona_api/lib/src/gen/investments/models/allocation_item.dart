@@ -5,24 +5,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar904 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches45(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches45(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar906 {
+abstract final class _Scalar923 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches47(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -33,6 +16,23 @@ abstract final class _Scalar906 {
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
     if (!_matches47(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar925 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches49(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches49(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -70,9 +70,9 @@ class AllocationItem {
         ? json["commodity"] as String
         : null,
     targeted: json["targeted"] as bool,
-    targetWeight: _Scalar904.read(json["target_weight"]),
+    targetWeight: _Scalar923.read(json["target_weight"]),
     value: Money.fromJson(json["value"] as Map<String, Object?>),
-    weight: _Scalar906.read(json["weight"]),
+    weight: _Scalar925.read(json["weight"]),
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -116,17 +116,17 @@ class AllocationItem {
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
     if (this.commodity != null) "commodity": this.commodity,
     "targeted": this.targeted,
-    "target_weight": _Scalar904.write(this.targetWeight),
+    "target_weight": _Scalar923.write(this.targetWeight),
     "value": this.value.toJson(),
-    "weight": _Scalar906.write(this.weight),
+    "weight": _Scalar925.write(this.weight),
   };
 }
 
-bool _matches45(Object? value) => (_matches46(value));
-bool _matches46(Object? value) => (_matches1(value));
+bool _matches47(Object? value) => (_matches48(value));
+bool _matches48(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches47(Object? value) => (_matches48(value));
-bool _matches48(Object? value) => (_matches1(value));
+bool _matches49(Object? value) => (_matches50(value));
+bool _matches50(Object? value) => (_matches1(value));
