@@ -12,6 +12,7 @@ import '../screens/auth/sign_in_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
 import '../screens/categories/categories_screen.dart';
 import '../screens/connections/connections_screen.dart';
+import '../screens/exports_screen.dart';
 import '../screens/imports/import_screen.dart';
 import '../screens/investments/investments_screen.dart';
 import '../screens/investments/portfolio_screen.dart';
@@ -60,6 +61,11 @@ String custodyAccountPath(String id) =>
 /// windows; CLI-13, DOM-75).
 String portfolioPath(String profileId) =>
     '$investmentsPath/portfolio/${Uri.encodeComponent(profileId)}';
+
+/// Вивантаження: transaction exports (API-33) and the new-export form,
+/// pre-filled from its query (`ExportDraft.fromQuery`).
+const exportsPath = '$morePath/exports';
+const newExportPath = '$exportsPath/new';
 
 /// The statement import (DOM-16).
 const importPath = '$operationsPath/import';
@@ -204,6 +210,18 @@ GoRouter buildRouter({
                 GoRoute(
                   path: 'subscription',
                   builder: (context, state) => const SubscriptionScreen(),
+                ),
+                GoRoute(
+                  path: 'exports',
+                  builder: (context, state) => const ExportsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'new',
+                      builder: (context, state) => NewExportScreen(
+                        draft: ExportDraft.fromQuery(state.uri.queryParameters),
+                      ),
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'categories',

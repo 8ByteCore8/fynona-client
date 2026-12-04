@@ -6,7 +6,7 @@ import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 import 'rebalance_trade_side.dart';
 
-abstract final class _Scalar919 {
+abstract final class _Scalar947 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches60(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -48,7 +48,7 @@ class RebalanceTrade {
     commodity: json["commodity"] as String,
     class2: InstrumentClass.fromJson(json["class"]),
     side: RebalanceTradeSide.fromJson(json["side"]),
-    quantity: _Scalar919.read(json["quantity"]),
+    quantity: _Scalar947.read(json["quantity"]),
     price: Money.fromJson(json["price"] as Map<String, Object?>),
     amount: Money.fromJson(json["amount"] as Map<String, Object?>),
     additionalProperties: {
@@ -94,7 +94,7 @@ class RebalanceTrade {
     "commodity": this.commodity,
     "class": this.class2.toJson(),
     "side": this.side.toJson(),
-    "quantity": _Scalar919.write(this.quantity),
+    "quantity": _Scalar947.write(this.quantity),
     "price": this.price.toJson(),
     "amount": this.amount.toJson(),
   };

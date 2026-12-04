@@ -190,6 +190,96 @@ abstract class AppLocalizations {
   /// **'Вивантаження'**
   String get moreExports;
 
+  /// Exports: the user has started none.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вивантажень ще немає.'**
+  String get exportsEmpty;
+
+  /// Exports: a row's title, the format and when it was started.
+  ///
+  /// In uk, this message translates to:
+  /// **'{format} · {created}'**
+  String exportRowTitle(String format, String created);
+
+  /// Exports: title of the new-export form and its button.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове вивантаження'**
+  String get exportsNew;
+
+  /// Button that starts an export, also on Операції.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вивантажити'**
+  String get exportAction;
+
+  /// New export: the file format.
+  ///
+  /// In uk, this message translates to:
+  /// **'Формат'**
+  String get exportFormat;
+
+  /// New export: whose transactions.
+  ///
+  /// In uk, this message translates to:
+  /// **'Профіль'**
+  String get exportProfile;
+
+  /// New export: every profile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі профілі'**
+  String get exportProfileAll;
+
+  /// New export: a format the plan does not allow; tapping it shows the plan offer.
+  ///
+  /// In uk, this message translates to:
+  /// **'{format}: немає у вашому тарифі'**
+  String exportFormatLocked(String format);
+
+  /// Export status queued.
+  ///
+  /// In uk, this message translates to:
+  /// **'У черзі'**
+  String get exportStatusQueued;
+
+  /// Export status running.
+  ///
+  /// In uk, this message translates to:
+  /// **'Готуємо файл…'**
+  String get exportStatusRunning;
+
+  /// Export status succeeded with its row count.
+  ///
+  /// In uk, this message translates to:
+  /// **'Готово, рядків: {rows}'**
+  String exportStatusReady(int rows);
+
+  /// Export failed with export.too_large.
+  ///
+  /// In uk, this message translates to:
+  /// **'Забагато операцій: понад 50 000. Звузьте період або фільтри.'**
+  String get exportTooLarge;
+
+  /// Export failed with export.failed or an unknown reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося підготувати файл. Спробуйте ще раз.'**
+  String get exportFailed;
+
+  /// The export's file was purged (24 h) or its link refused.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл більше не зберігається. Почніть нове вивантаження.'**
+  String get exportGone;
+
+  /// Notice after an export was queued.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вивантаження почато: файл з\'явиться в списку.'**
+  String get exportStarted;
+
   /// More: subscription section.
   ///
   /// In uk, this message translates to:
@@ -436,11 +526,17 @@ abstract class AppLocalizations {
   /// **'Перевірте пошту'**
   String get authVerifyPendingTitle;
 
-  /// Body after sign-up; the same text whether or not the email was already registered.
+  /// Body after sign-up; the same text whether or not the email was already registered or invited.
   ///
   /// In uk, this message translates to:
-  /// **'Ми надіслали лист на {email}. Перейдіть за посиланням у ньому, щоб завершити реєстрацію.'**
+  /// **'Ми надіслали лист на {email}: у ньому наступний крок реєстрації.'**
   String authVerifyPendingMessage(String email);
+
+  /// After sign-up: in invitation-only mode the email explains it; the client never knows or shows the mode.
+  ///
+  /// In uk, this message translates to:
+  /// **'Якщо реєстрація тут лише за запрошеннями, лист пояснить, що робити далі.'**
+  String get authVerifyPendingInvite;
 
   /// Hint under «check your email»: the user checks spam or asks for the email again.
   ///

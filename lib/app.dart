@@ -77,7 +77,7 @@ class _FynonaAppState extends ConsumerState<FynonaApp> {
         context: context,
         isScrollControlled: true,
         builder: (sheet) => PlanOfferSheet(
-          exception: exception,
+          entitlement: exception.entitlement,
           onSeePlans: () {
             Navigator.pop(sheet);
             _router.go(subscriptionPath);

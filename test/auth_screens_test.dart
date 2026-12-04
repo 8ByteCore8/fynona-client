@@ -410,6 +410,32 @@ void main() {
       expect(server.to('/v1/auth/register'), hasLength(1));
     });
 
+    testWidgets('a 202 says the next step comes by email, whatever the mode', (
+      tester,
+    ) async {
+      await pumpSignedOut(tester, at: signUpPath);
+      await tester.enterText(find.byKey(signUpEmailKey), 'guest@example.com');
+      await tester.enterText(find.byKey(signUpPasswordKey), 'long-enough');
+      await tester.tap(find.byKey(signUpSubmitKey));
+      await tester.pumpAndSettle();
+      expect(server.to('/v1/auth/register'), hasLength(1));
+      expect(
+        find.text(
+          'Ми надіслали лист на guest@example.com: у ньому наступний крок '
+          'реєстрації.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Якщо реєстрація тут лише за запрошеннями, лист пояснить, що '
+          'робити далі.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Перейдіть за посиланням'), findsNothing);
+    });
+
     testWidgets('the emailed link confirms the address', (tester) async {
       await pumpSignedOut(tester, at: '$verifyEmailPath?token=good');
       expect(find.text('Пошту підтверджено. Тепер можна увійти'), findsOne);

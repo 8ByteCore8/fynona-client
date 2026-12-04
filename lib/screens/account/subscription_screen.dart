@@ -127,22 +127,24 @@ class SubscriptionScreen extends ConsumerWidget {
 
 /// The plan offer of a `402 entitlement.exceeded` (MON-4): what ran out and
 /// the plans that give more of it. Nothing is bought here (payments come in
-/// M9); [onSeePlans] opens the subscription screen.
+/// M9); [onSeePlans] opens the subscription screen. A screen that shows an
+/// option locked by the plan opens it too, with the same [entitlement].
 class PlanOfferSheet extends ConsumerWidget {
   const PlanOfferSheet({
     super.key,
-    required this.exception,
+    required this.entitlement,
     required this.onSeePlans,
   });
 
-  final EntitlementExceededException exception;
+  /// The exceeded entitlement; null when the server did not name it.
+  final String? entitlement;
   final VoidCallback onSeePlans;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final colors = context.fynonaColors;
-    final name = exception.entitlement;
+    final name = entitlement;
     final current = ref.watch(entitlementsProvider).value;
     final plans = ref.watch(plansProvider).value ?? const <Plan>[];
     final have = current?.entitlements.value[name];

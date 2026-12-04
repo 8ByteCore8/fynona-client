@@ -57,6 +57,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moreExports => 'Выгрузки';
 
   @override
+  String get exportsEmpty => 'Выгрузок пока нет.';
+
+  @override
+  String exportRowTitle(String format, String created) {
+    return '$format · $created';
+  }
+
+  @override
+  String get exportsNew => 'Новая выгрузка';
+
+  @override
+  String get exportAction => 'Выгрузить';
+
+  @override
+  String get exportFormat => 'Формат';
+
+  @override
+  String get exportProfile => 'Профиль';
+
+  @override
+  String get exportProfileAll => 'Все профили';
+
+  @override
+  String exportFormatLocked(String format) {
+    return '$format: нет в вашем тарифе';
+  }
+
+  @override
+  String get exportStatusQueued => 'В очереди';
+
+  @override
+  String get exportStatusRunning => 'Готовим файл…';
+
+  @override
+  String exportStatusReady(int rows) {
+    return 'Готово, строк: $rows';
+  }
+
+  @override
+  String get exportTooLarge =>
+      'Слишком много операций: больше 50 000. Сузьте период или фильтры.';
+
+  @override
+  String get exportFailed => 'Не удалось подготовить файл. Попробуйте ещё раз.';
+
+  @override
+  String get exportGone => 'Файл больше не хранится. Начните новую выгрузку.';
+
+  @override
+  String get exportStarted => 'Выгрузка начата: файл появится в списке.';
+
+  @override
   String get moreSubscription => 'Подписка';
 
   @override
@@ -184,8 +236,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String authVerifyPendingMessage(String email) {
-    return 'Мы отправили письмо на $email. Перейдите по ссылке в нём, чтобы завершить регистрацию.';
+    return 'Мы отправили письмо на $email: в нём следующий шаг регистрации.';
   }
+
+  @override
+  String get authVerifyPendingInvite =>
+      'Если регистрация здесь только по приглашениям, письмо объяснит, что делать дальше.';
 
   @override
   String get authVerifyPendingHint =>

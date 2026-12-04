@@ -83,8 +83,9 @@ class EventsClient {
   /// `connection.status_changed` (INT-14); a sync run sends its status as
   /// its type (`sync_run.queued`, `sync_run.running`, `sync_run.succeeded`,
   /// `sync_run.failed`) and `sync_run.progress` when only its counters
-  /// changed (INT-12). An event names the resource only: re-read it by
-  /// REST (SEC-32). Control messages carry no `id`: `heartbeat` every
+  /// changed (INT-12); a transaction export that succeeded or failed sends
+  /// `export.ready` with kind `export` and a null version (API-42). An
+  /// event names the resource only: re-read it by REST (SEC-32). Control messages carry no `id`: `heartbeat` every
   /// 30 s, and `resync` when `since` is older than the 24 h retention or
   /// too far behind: reload every visible resource then.
   ///

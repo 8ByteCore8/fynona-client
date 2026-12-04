@@ -5,7 +5,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar876 {
+abstract final class _Scalar904 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches45(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -22,7 +22,7 @@ abstract final class _Scalar876 {
   }
 }
 
-abstract final class _Scalar878 {
+abstract final class _Scalar906 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches47(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -70,9 +70,9 @@ class AllocationItem {
         ? json["commodity"] as String
         : null,
     targeted: json["targeted"] as bool,
-    targetWeight: _Scalar876.read(json["target_weight"]),
+    targetWeight: _Scalar904.read(json["target_weight"]),
     value: Money.fromJson(json["value"] as Map<String, Object?>),
-    weight: _Scalar878.read(json["weight"]),
+    weight: _Scalar906.read(json["weight"]),
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -116,9 +116,9 @@ class AllocationItem {
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
     if (this.commodity != null) "commodity": this.commodity,
     "targeted": this.targeted,
-    "target_weight": _Scalar876.write(this.targetWeight),
+    "target_weight": _Scalar904.write(this.targetWeight),
     "value": this.value.toJson(),
-    "weight": _Scalar878.write(this.weight),
+    "weight": _Scalar906.write(this.weight),
   };
 }
 

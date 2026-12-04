@@ -57,6 +57,59 @@ class AppLocalizationsUk extends AppLocalizations {
   String get moreExports => 'Вивантаження';
 
   @override
+  String get exportsEmpty => 'Вивантажень ще немає.';
+
+  @override
+  String exportRowTitle(String format, String created) {
+    return '$format · $created';
+  }
+
+  @override
+  String get exportsNew => 'Нове вивантаження';
+
+  @override
+  String get exportAction => 'Вивантажити';
+
+  @override
+  String get exportFormat => 'Формат';
+
+  @override
+  String get exportProfile => 'Профіль';
+
+  @override
+  String get exportProfileAll => 'Усі профілі';
+
+  @override
+  String exportFormatLocked(String format) {
+    return '$format: немає у вашому тарифі';
+  }
+
+  @override
+  String get exportStatusQueued => 'У черзі';
+
+  @override
+  String get exportStatusRunning => 'Готуємо файл…';
+
+  @override
+  String exportStatusReady(int rows) {
+    return 'Готово, рядків: $rows';
+  }
+
+  @override
+  String get exportTooLarge =>
+      'Забагато операцій: понад 50 000. Звузьте період або фільтри.';
+
+  @override
+  String get exportFailed => 'Не вдалося підготувати файл. Спробуйте ще раз.';
+
+  @override
+  String get exportGone =>
+      'Файл більше не зберігається. Почніть нове вивантаження.';
+
+  @override
+  String get exportStarted => 'Вивантаження почато: файл з\'явиться в списку.';
+
+  @override
   String get moreSubscription => 'Підписка';
 
   @override
@@ -183,8 +236,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String authVerifyPendingMessage(String email) {
-    return 'Ми надіслали лист на $email. Перейдіть за посиланням у ньому, щоб завершити реєстрацію.';
+    return 'Ми надіслали лист на $email: у ньому наступний крок реєстрації.';
   }
+
+  @override
+  String get authVerifyPendingInvite =>
+      'Якщо реєстрація тут лише за запрошеннями, лист пояснить, що робити далі.';
 
   @override
   String get authVerifyPendingHint =>

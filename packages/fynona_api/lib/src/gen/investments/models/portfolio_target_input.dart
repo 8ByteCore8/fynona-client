@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar865 {
+abstract final class _Scalar893 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches43(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -43,7 +43,7 @@ class PortfolioTargetInput {
       instrumentId: json.containsKey("instrument_id")
           ? json["instrument_id"] as String
           : null,
-      weight: _Scalar865.read(json["weight"]),
+      weight: _Scalar893.read(json["weight"]),
     );
   }
 
@@ -60,7 +60,7 @@ class PortfolioTargetInput {
   Map<String, Object?> toJson() => {
     if (this.class2 != null) "class": this.class2?.toJson(),
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
-    "weight": _Scalar865.write(this.weight),
+    "weight": _Scalar893.write(this.weight),
   };
 }
 

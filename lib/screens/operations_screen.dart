@@ -12,6 +12,7 @@ import '../shell/profile_switcher.dart';
 import '../shell/router.dart';
 import 'analytics_screen.dart' show PartialNotice;
 import 'auth/auth_widgets.dart';
+import 'exports_screen.dart' show openNewExport;
 import 'operations/operation_detail.dart';
 import 'operations/operation_dialogs.dart';
 import 'operations/operation_labels.dart';
@@ -26,6 +27,7 @@ const operationsListKey = ValueKey('operations-list');
 const operationsFilterKey = ValueKey('operations-filter');
 const operationCreateKey = ValueKey('operation-create');
 const operationImportKey = ValueKey('operation-import');
+const operationExportKey = ValueKey('operation-export');
 const operationsMasterKey = ValueKey('operations-master');
 const operationsEmptyKey = ValueKey('operations-empty');
 const operationsRetryKey = ValueKey('operations-retry');
@@ -250,6 +252,14 @@ class _FilterRow extends ConsumerWidget {
               ),
             ),
           ),
+        ),
+        IconButton(
+          key: operationExportKey,
+          tooltip: l.exportAction,
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsetsDirectional.zero,
+          icon: const Icon(Icons.download_rounded),
+          onPressed: () => openNewExport(context, ref),
         ),
         IconButton(
           key: operationImportKey,

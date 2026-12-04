@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'rebalance_calculation_request_mode.dart';
 
-abstract final class _Scalar901 {
+abstract final class _Scalar929 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches50(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -21,7 +21,7 @@ abstract final class _Scalar901 {
   }
 }
 
-abstract final class _Scalar903 {
+abstract final class _Scalar931 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches52(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -60,13 +60,13 @@ class RebalanceCalculationRequest {
     return RebalanceCalculationRequest(
       mode: RebalanceCalculationRequestMode.fromJson(json["mode"]),
       amount: json.containsKey("amount")
-          ? _Scalar901.read(json["amount"])
+          ? _Scalar929.read(json["amount"])
           : null,
       currency: json.containsKey("currency")
           ? json["currency"] as String
           : null,
       minTradeAmount: json.containsKey("min_trade_amount")
-          ? _Scalar903.read(json["min_trade_amount"])
+          ? _Scalar931.read(json["min_trade_amount"])
           : null,
     );
   }
@@ -95,13 +95,13 @@ class RebalanceCalculationRequest {
     if (this.amount != null)
       "amount": switch (this.amount) {
         null => null,
-        final item => _Scalar901.write(item),
+        final item => _Scalar929.write(item),
       },
     if (this.currency != null) "currency": this.currency,
     if (this.minTradeAmount != null)
       "min_trade_amount": switch (this.minTradeAmount) {
         null => null,
-        final item => _Scalar903.write(item),
+        final item => _Scalar931.write(item),
       },
   };
 }
