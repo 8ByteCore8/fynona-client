@@ -314,7 +314,13 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       await pumpAt(tester, overviewPath);
-      expect(find.text('12345.67 UAH'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(overviewCapitalKey),
+          matching: find.text('12345.67 UAH'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('З них інвестиції: 5000.00 UAH'), findsOneWidget);
       expect(
         find.text('Інструментів без ціни, не враховано: 1'),

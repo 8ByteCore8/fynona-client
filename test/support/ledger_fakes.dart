@@ -111,6 +111,80 @@ base class FakeLedgerServer extends FakeOperationsServer {
   /// Receipts with an unmatched card payment (`/v1/reconciliation/receipts`).
   final unmatchedReceipts = <Map<String, Object?>>[];
 
+  /// The default dashboard of a scope (contract 1.28): the server's
+  /// defaults, plus the FOP turnover for the FOP profile.
+  List<Map<String, Object?>> dashboardDefault(String scope) => [
+    for (final type in [
+      'capital',
+      'cash_flow',
+      'categories',
+      'latest_transactions',
+      if (scope == fopId) 'fop_turnover',
+    ])
+      {'type': type},
+  ];
+
+  /// Saved dashboard layouts by scope and their versions (`ETag` `"n"`);
+  /// a scope without one shows [dashboardDefault] at version 1.
+  final dashboards = <String, List<Map<String, Object?>>>{};
+  final dashboardVersions = <String, int>{};
+
+  /// The bodies and `If-Match` of every dashboard save.
+  final dashboardSaves = <(String scope, String? ifMatch, Object? body)>[];
+
+  /// The widget catalog of `GET /v1/dashboard/widgets`.
+  List<Map<String, Object?>> dashboardCatalog = [
+    for (final type in [
+      'capital',
+      'capital_trend',
+      'cash_flow',
+      'categories',
+      'latest_transactions',
+      'unreconciled',
+      'connections_status',
+    ])
+      {
+        'type': type,
+        'scopes': ['all', 'personal', 'fop', 'tov', 'investment'],
+        'defaults': const <String>[],
+      },
+    {
+      'type': 'fop_turnover',
+      'scopes': ['fop'],
+      'defaults': ['fop'],
+    },
+    {
+      'type': 'portfolio_structure',
+      'scopes': ['all', 'investment'],
+      'defaults': ['investment'],
+    },
+  ];
+
+  Map<String, Object?> _dashboard(String scope) => {
+    'scope': scope,
+    'widgets': dashboards[scope] ?? dashboardDefault(scope),
+    'default': !dashboards.containsKey(scope),
+  };
+
+  ResponseBody _dashboardResponse(String scope) => ResponseBody.fromString(
+    jsonEncode(_dashboard(scope)),
+    200,
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+      'etag': ['"${dashboardVersions[scope] ?? 1}"'],
+    },
+  );
+
+  /// Another device saves [widgets] for [scope], so the shown version is
+  /// stale.
+  void changeDashboardElsewhere(
+    String scope,
+    List<Map<String, Object?>> widgets,
+  ) {
+    dashboards[scope] = widgets;
+    dashboardVersions[scope] = (dashboardVersions[scope] ?? 1) + 1;
+  }
+
   static Map<String, Object?> _acquiring(
     String id,
     String gross,
@@ -684,6 +758,24 @@ base class FakeLedgerServer extends FakeOperationsServer {
         return _ok(200, _fopTurnover(q['profile_id']! as String, q));
       case ('GET', '/v1/transactions/totals'):
         return _ok(200, _totals(q));
+      case ('GET', '/v1/dashboard'):
+        return _dashboardResponse(q['scope']! as String);
+      case ('PUT', '/v1/dashboard'):
+        final scope = q['scope']! as String;
+        final ifMatch = o.headers['If-Match'] as String?;
+        dashboardSaves.add((scope, ifMatch, o.data));
+        if (ifMatch == null) return _problem(428, 'precondition.required');
+        if (ifMatch != '"${dashboardVersions[scope] ?? 1}"') {
+          return _problem(412, 'precondition.failed');
+        }
+        final body = FakeAuthServer.bodyOf(o);
+        changeDashboardElsewhere(scope, [
+          for (final w in body['widgets']! as List)
+            Map<String, Object?>.from(w as Map),
+        ]);
+        return _dashboardResponse(scope);
+      case ('GET', '/v1/dashboard/widgets'):
+        return _ok(200, {'items': dashboardCatalog});
       case ('GET', '/v1/links'):
         return _paged(o, [
           for (final l in links)

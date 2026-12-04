@@ -22,6 +22,10 @@ import 'export_archive_format.dart';
 /// From `format_version` 9 each of `investment_operations` has
 /// `execution_id` (the broker's execution of a synced trade, or `null`)
 /// and `provisional` (see InvestmentOperation `provisional`).
+/// From `format_version` 10 `dashboard_layouts` lists the dashboard
+/// layouts the user changed (`scope` `all` or a profile id, `widgets`
+/// as Dashboard shows them, `updated_at`); a scope that shows its
+/// default has no entry.
 /// Amounts are Money objects with decimal strings; an absent value is
 /// `null`.
 class ExportArchive {

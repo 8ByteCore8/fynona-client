@@ -116,6 +116,31 @@ extension FinanceCalls on ApiTransport {
     CategoryRule.fromJson,
   );
 
+  /// `GET /v1/dashboard?scope=` with its version (CLI-50): [scope] is `all`
+  /// or a profile id; a default layout answers `ETag` `"1"`.
+  Future<Versioned<Dashboard>> getVersionedDashboard(String scope) =>
+      _versioned(
+        (dio) =>
+            dio.get<Object?>(_dashboardPath, queryParameters: {'scope': scope}),
+        Dashboard.fromJson,
+      );
+
+  /// `PUT /v1/dashboard?scope=` against the version [etag]: the new widgets
+  /// in display order; `412 precondition.failed` when it changed since.
+  Future<Versioned<Dashboard>> updateVersionedDashboard(
+    String scope,
+    DashboardUpdate update, {
+    required String? etag,
+  }) => _versioned(
+    (dio) => dio.put<Object?>(
+      _dashboardPath,
+      queryParameters: {'scope': scope},
+      data: update.toJson(),
+      options: Options(headers: {'If-Match': ?etag}),
+    ),
+    Dashboard.fromJson,
+  );
+
   Future<Versioned<T>> _versioned<T>(
     Future<Response<Object?>> Function(Dio dio) request,
     T Function(Map<String, Object?> json) decode,
@@ -132,6 +157,8 @@ extension FinanceCalls on ApiTransport {
 /// under its [filename].
 MultipartFile statementPart(List<int> bytes, String filename) =>
     MultipartFile.fromBytes(bytes, filename: filename);
+
+const _dashboardPath = '/v1/dashboard';
 
 String _profilePath(String id) => '/v1/profiles/${Uri.encodeComponent(id)}';
 

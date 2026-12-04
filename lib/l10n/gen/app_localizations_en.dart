@@ -2395,4 +2395,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String analyticsFopTitle(String name, String regime) {
     return '$name · $regime';
   }
+
+  @override
+  String get dashboardWidgets => 'Widgets';
+
+  @override
+  String get dashboardEdit => 'Edit widgets';
+
+  @override
+  String get dashboardDone => 'Done';
+
+  @override
+  String get dashboardAdd => 'Add a widget';
+
+  @override
+  String dashboardRemove(String name) {
+    return 'Remove: $name';
+  }
+
+  @override
+  String dashboardMoveUp(String name) {
+    return 'Move up: $name';
+  }
+
+  @override
+  String dashboardMoveDown(String name) {
+    return 'Move down: $name';
+  }
+
+  @override
+  String get dashboardConflict =>
+      'The widgets were changed elsewhere. The new version is shown — make your change again.';
+
+  @override
+  String get dashboardEmpty => 'No widgets. Add them in the widget settings.';
+
+  @override
+  String get dashboardPortfolio => 'Portfolio structure';
+
+  @override
+  String get dashboardUnreconciled => 'Unreconciled';
+
+  @override
+  String get dashboardConnections => 'Connections';
+
+  @override
+  String get dashboardPeriodMonth => 'this month';
+
+  @override
+  String get dashboardPeriodQuarter => '3 months';
+
+  @override
+  String get dashboardPeriodYear => '12 months';
+
+  @override
+  String dashboardTitlePeriod(String title, String period) {
+    return '$title · $period';
+  }
+
+  @override
+  String dashboardUnreconciledCount(String count) {
+    return 'Waiting for reconciliation: $count';
+  }
+
+  @override
+  String get dashboardUnreconciledNone => 'Everything is reconciled';
+
+  @override
+  String get dashboardOpen => 'Open';
+
+  @override
+  String dashboardConnectionsSummary(String active, String attention) {
+    return 'Working: $active · Need attention: $attention';
+  }
+
+  @override
+  String get dashboardConnectionsNone => 'No connections';
+
+  @override
+  String dashboardWidgetLabel(String title, String summary) {
+    return 'Widget $title: $summary';
+  }
+
+  @override
+  String dashboardCategoriesSummary(String name, String amount) {
+    return 'Largest expense: $name, $amount';
+  }
+
+  @override
+  String dashboardRecentSummary(String count) {
+    return 'Operations: $count';
+  }
 }

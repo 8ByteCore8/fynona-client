@@ -4,7 +4,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import 'commodity_code.dart';
 
-abstract final class _Scalar824 {
+abstract final class _Scalar848 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches40(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -21,7 +21,7 @@ abstract final class _Scalar824 {
   }
 }
 
-abstract final class _Scalar825 {
+abstract final class _Scalar849 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches41(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -38,7 +38,7 @@ abstract final class _Scalar825 {
   }
 }
 
-abstract final class _Scalar826 {
+abstract final class _Scalar850 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches42(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -80,9 +80,9 @@ class CurrencyTotals {
     return CurrencyTotals(
       currency: CommodityCode.fromJson(json["currency"]),
       count: json["count"] as int,
-      inflow: _Scalar824.read(json["inflow"]),
-      outflow: _Scalar825.read(json["outflow"]),
-      net: _Scalar826.read(json["net"]),
+      inflow: _Scalar848.read(json["inflow"]),
+      outflow: _Scalar849.read(json["outflow"]),
+      net: _Scalar850.read(json["net"]),
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -119,9 +119,9 @@ class CurrencyTotals {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "currency": this.currency.toJson(),
     "count": this.count,
-    "inflow": _Scalar824.write(this.inflow),
-    "outflow": _Scalar825.write(this.outflow),
-    "net": _Scalar826.write(this.net),
+    "inflow": _Scalar848.write(this.inflow),
+    "outflow": _Scalar849.write(this.outflow),
+    "net": _Scalar850.write(this.net),
   };
 }
 

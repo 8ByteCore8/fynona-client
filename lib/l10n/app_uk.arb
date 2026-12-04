@@ -3466,5 +3466,158 @@
         "type": "String"
       }
     }
+  },
+  "dashboardWidgets": "Віджети",
+  "@dashboardWidgets": {
+    "description": "Overview: the header of the dashboard widgets."
+  },
+  "dashboardEdit": "Налаштувати віджети",
+  "@dashboardEdit": {
+    "description": "Overview: the button that opens the widget edit mode."
+  },
+  "dashboardDone": "Готово",
+  "@dashboardDone": {
+    "description": "Overview: the button that closes the widget edit mode."
+  },
+  "dashboardAdd": "Додати віджет",
+  "@dashboardAdd": {
+    "description": "Overview edit mode: the button and sheet title to add a widget."
+  },
+  "dashboardRemove": "Прибрати: {name}",
+  "@dashboardRemove": {
+    "description": "Overview edit mode: removes the widget.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMoveUp": "Вище: {name}",
+  "@dashboardMoveUp": {
+    "description": "Overview edit mode: moves the widget one place up.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMoveDown": "Нижче: {name}",
+  "@dashboardMoveDown": {
+    "description": "Overview edit mode: moves the widget one place down.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardConflict": "Віджети змінено в іншому місці. Показано нову версію — повторіть зміну.",
+  "@dashboardConflict": {
+    "description": "Overview: the layout changed elsewhere (412) and was reloaded."
+  },
+  "dashboardEmpty": "Віджетів немає. Додайте їх у налаштуваннях віджетів.",
+  "@dashboardEmpty": {
+    "description": "Overview: the layout of the scope is empty."
+  },
+  "dashboardPortfolio": "Структура портфеля",
+  "@dashboardPortfolio": {
+    "description": "Widget title: the structure of the portfolio."
+  },
+  "dashboardUnreconciled": "Незвірене",
+  "@dashboardUnreconciled": {
+    "description": "Widget title: postings waiting for reconciliation."
+  },
+  "dashboardConnections": "Підключення",
+  "@dashboardConnections": {
+    "description": "Widget title: the status of the connections."
+  },
+  "dashboardPeriodMonth": "цей місяць",
+  "@dashboardPeriodMonth": {
+    "description": "Widget period: the current month up to today."
+  },
+  "dashboardPeriodQuarter": "3 місяці",
+  "@dashboardPeriodQuarter": {
+    "description": "Widget period: three calendar months up to today."
+  },
+  "dashboardPeriodYear": "12 місяців",
+  "@dashboardPeriodYear": {
+    "description": "Widget period: twelve calendar months up to today."
+  },
+  "dashboardTitlePeriod": "{title} · {period}",
+  "@dashboardTitlePeriod": {
+    "description": "Widget title with its period.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardUnreconciledCount": "Чекають звірки: {count}",
+  "@dashboardUnreconciledCount": {
+    "description": "Unreconciled widget: how many postings wait; may read 200+.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardUnreconciledNone": "Усе звірено",
+  "@dashboardUnreconciledNone": {
+    "description": "Unreconciled widget: nothing waits."
+  },
+  "dashboardOpen": "Відкрити",
+  "@dashboardOpen": {
+    "description": "Widget: the link to the full screen."
+  },
+  "dashboardConnectionsSummary": "Працюють: {active} · Потребують уваги: {attention}",
+  "@dashboardConnectionsSummary": {
+    "description": "Connections widget: counts by status.",
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "attention": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardConnectionsNone": "Підключень немає",
+  "@dashboardConnectionsNone": {
+    "description": "Connections widget: the user has none."
+  },
+  "dashboardWidgetLabel": "Віджет «{title}»: {summary}",
+  "@dashboardWidgetLabel": {
+    "description": "Screen reader summary of one widget.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardCategoriesSummary": "Найбільші витрати: {name}, {amount}",
+  "@dashboardCategoriesSummary": {
+    "description": "Categories widget: screen reader summary.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardRecentSummary": "Операцій: {count}",
+  "@dashboardRecentSummary": {
+    "description": "Latest operations widget: screen reader summary.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   }
 }
