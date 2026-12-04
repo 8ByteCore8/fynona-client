@@ -128,3 +128,15 @@ String isoDate(DateTime d) =>
 
 /// An amount and its currency as the API writes them, e.g. `1000.00 UAH`.
 String money(Money m) => '${m.amount} ${m.currency}';
+
+/// Another signature for an export link: [signature] (unpadded base64url,
+/// as the server writes it) with one bit of its first character flipped.
+/// All six bits of the first character belong to the first decoded byte, so
+/// the decoded bytes always differ; the last character would not do, as it
+/// carries bits a lax decoder drops.
+String otherSignature(String signature) {
+  const alphabet =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  final first = alphabet.indexOf(signature[0]);
+  return '${alphabet[first ^ 1]}${signature.substring(1)}';
+}
