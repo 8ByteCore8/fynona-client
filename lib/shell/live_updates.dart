@@ -15,6 +15,7 @@ import '../finance/links.dart';
 import '../finance/operations.dart';
 import '../finance/overview.dart';
 import '../finance/portfolio.dart';
+import '../finance/wallet_discovery.dart';
 
 /// How long events are gathered before the screens refetch once: a sync
 /// books many operations in a burst.
@@ -136,6 +137,9 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       ref.invalidate(connectionsProvider);
       ref.invalidate(connectionProvider);
       ref.invalidate(connectionAccountsProvider);
+      ref.invalidate(discoveredAssetsProvider);
+      ref.invalidate(ignoredAssetsProvider);
+      ref.invalidate(waitingAssetsProvider);
     }
     _kinds.clear();
     _resync = false;

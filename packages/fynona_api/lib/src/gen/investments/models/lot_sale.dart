@@ -5,9 +5,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import 'lot_match.dart';
 
-abstract final class _Scalar464 {
+abstract final class _Scalar483 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches20(value) || value == null) {
+    if (!_matches22(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -15,16 +15,16 @@ abstract final class _Scalar464 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches20(wire)) {
+    if (!_matches22(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
   }
 }
 
-abstract final class _Scalar472 {
+abstract final class _Scalar491 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches21(value) || value == null) {
+    if (!_matches23(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -32,7 +32,7 @@ abstract final class _Scalar472 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches21(wire)) {
+    if (!_matches23(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -71,7 +71,7 @@ class LotSale {
     commodity: json["commodity"] as String,
     operationId: json["operation_id"] as String,
     soldAt: DateTime.parse(json["sold_at"] as String).toUtc(),
-    quantity: _Scalar464.read(json["quantity"]),
+    quantity: _Scalar483.read(json["quantity"]),
     proceeds: Money.fromJson(json["proceeds"] as Map<String, Object?>),
     matches: (json["matches"] as List<Object?>)
         .map((item) => LotMatch.fromJson(item as Map<String, Object?>))
@@ -81,7 +81,7 @@ class LotSale {
         .toList(),
     oversold: json["oversold"] as bool,
     oversoldQuantity: json.containsKey("oversold_quantity")
-        ? _Scalar472.read(json["oversold_quantity"])
+        ? _Scalar491.read(json["oversold_quantity"])
         : null,
     additionalProperties: {
       for (final entry in json.entries)
@@ -140,7 +140,7 @@ class LotSale {
     "commodity": this.commodity,
     "operation_id": this.operationId,
     "sold_at": this.soldAt.toUtc().toIso8601String(),
-    "quantity": _Scalar464.write(this.quantity),
+    "quantity": _Scalar483.write(this.quantity),
     "proceeds": this.proceeds.toJson(),
     "matches": this.matches.map((item) => item.toJson()).toList(),
     "realized_pnl": this.realizedPnl.map((item) => item.toJson()).toList(),
@@ -148,15 +148,15 @@ class LotSale {
     if (this.oversoldQuantity != null)
       "oversold_quantity": switch (this.oversoldQuantity) {
         null => null,
-        final item => _Scalar472.write(item),
+        final item => _Scalar491.write(item),
       },
   };
 }
 
-bool _matches20(Object? value) => (_matches1(value));
+bool _matches22(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches21(Object? value) => (_matches22(value));
-bool _matches22(Object? value) => (_matches1(value));
+bool _matches23(Object? value) => (_matches24(value));
+bool _matches24(Object? value) => (_matches1(value));

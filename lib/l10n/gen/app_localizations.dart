@@ -3657,6 +3657,78 @@ abstract class AppLocalizations {
   /// **'Джерело ще не повідомило кількість: синхронізуйте підключення.'**
   String get reconNoReport;
 
+  /// Wallet section: tokens a sync found that wait for a decision.
+  ///
+  /// In uk, this message translates to:
+  /// **'Знайдено'**
+  String get discoveredTitle;
+
+  /// What the Found section is.
+  ///
+  /// In uk, this message translates to:
+  /// **'Токени, які синхронізація знайшла на гаманці. Відстежуйте токен, щоб він увійшов у капітал, або ігноруйте його.'**
+  String get discoveredHint;
+
+  /// Found section without tokens.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нових токенів не знайдено.'**
+  String get discoveredEmpty;
+
+  /// The balance the last sync read, with the symbol.
+  ///
+  /// In uk, this message translates to:
+  /// **'Баланс: {quantity}'**
+  String discoveredBalance(String quantity);
+
+  /// Button: track a found token.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відстежувати'**
+  String get discoveredTrack;
+
+  /// Button: ignore a found token.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ігнорувати'**
+  String get discoveredIgnore;
+
+  /// Button: return an ignored token to the found ones.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернути'**
+  String get discoveredRestore;
+
+  /// Screen reader label of the track button.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відстежувати {symbol}'**
+  String discoveredTrackLabel(String symbol);
+
+  /// Screen reader label of the ignore button.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ігнорувати {symbol}'**
+  String discoveredIgnoreLabel(String symbol);
+
+  /// Screen reader label of the restore button.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернути {symbol}'**
+  String discoveredRestoreLabel(String symbol);
+
+  /// Collapsed list of ignored tokens.
+  ///
+  /// In uk, this message translates to:
+  /// **'Проігноровані: {count}'**
+  String discoveredIgnored(int count);
+
+  /// Badge on a wallet connection.
+  ///
+  /// In uk, this message translates to:
+  /// **'Знайдені токени чекають рішення: {count}'**
+  String discoveredWaiting(int count);
+
   /// Marks an estimated cost of a wallet lot.
   ///
   /// In uk, this message translates to:

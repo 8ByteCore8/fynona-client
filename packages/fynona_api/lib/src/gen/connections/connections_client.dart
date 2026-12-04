@@ -17,12 +17,184 @@ import 'models/connection_credentials_update.dart'
     show ConnectionCredentialsUpdate;
 import 'models/connection_list.dart' as models show ConnectionList;
 import 'models/connector_list.dart' as models show ConnectorList;
+import 'models/discovered_asset.dart' as models show DiscoveredAsset;
+import 'models/discovered_asset_list.dart' as models show DiscoveredAssetList;
+import 'models/discovered_asset_update.dart'
+    as models
+    show DiscoveredAssetUpdate;
+import 'models/list_discovered_assets_state.dart'
+    as models
+    show ListDiscoveredAssetsState;
 import 'models/sync_run.dart' as models show SyncRun;
 
 class ConnectionsClient {
   ConnectionsClient(this._transport);
 
   final Dio _transport;
+
+  /// Tokens a connected wallet holds that it does not track yet (INT-6).
+  ///
+  /// Each sync of an on-chain wallet reads the balance of every token of
+  /// the server's curated list for its chain. A listed token the wallet
+  /// does not track and holds a balance of becomes a discovered asset;
+  /// its `quantity` is the balance the last sync read. Without `state`
+  /// the discovered and confirmed assets are listed and ignored ones are
+  /// hidden; with `state` only those of that state. Bitcoin has no tokens.
+  Future<models.DiscoveredAssetList> listDiscoveredAssets({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A connected `wallet` money account; any other account is `404`.
+    required String id,
+    models.ListDiscoveredAssetsState? state,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {
+        ...?options?.headers,
+        'Accept': "application/json",
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/accounts/" + Uri.encodeComponent(id) + "/discovered-assets",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (state != null) "state": state.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.DiscoveredAssetList.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Confirm, ignore or un-ignore a discovered wallet asset (INT-6).
+  ///
+  /// `confirmed` tracks the token on the wallet: its instrument (an
+  /// existing one with the same network and contract, else a new one of
+  /// the user) joins the account's commodities, and from the next sync
+  /// its balance is booked like the coin's, valued by the price providers;
+  /// a token no provider prices shows its `reported_quantity` in the
+  /// holdings and its change waits for a price. A confirmed asset stays
+  /// confirmed (`422`). `ignored` hides the asset and later syncs never
+  /// list it again until it is set back to `discovered`. The same state
+  /// again changes nothing. Every change is audited.
+  Future<models.DiscoveredAsset> updateDiscoveredAsset({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "/",
+          "description":
+              "Same origin; the host depends on the environment (PLT-24).",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Opaque access token from `POST /v1/auth/login` or `/v1/auth/refresh`; it lives 15 minutes (SEC-4).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A connected `wallet` money account; any other account is `404`.
+    required String id,
+    required String assetId,
+
+    /// UUIDv7 generated by the client and repeated unchanged on retry. Required
+    /// on POST, PUT, PATCH and DELETE except explicitly marked pure calculations.
+    /// A replay returns the stored response with `Idempotent-Replayed: true`;
+    /// the same key with another request is `422`, a key still in progress `409` (API-20).
+    required String idempotencyKey,
+
+    /// Trace id; the server generates one when absent or invalid (API-21).
+    String? xRequestId,
+
+    /// Contract version (SemVer `info.version`) the client was built against
+    /// (API-12). Absent passes. Not SemVer is `400`; another major than the
+    /// served `contract_version` or a version below `min_contract_version` is
+    /// `426` with code `api_version_unsupported`. A newer version of the same
+    /// major passes. `GET /v1/meta` and `GET /v1/openapi.json` ignore it.
+    String? xFynonaApi,
+    required models.DiscoveredAssetUpdate body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(assetId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "Idempotency-Key": idempotencyKey,
+        if (xRequestId != null) "X-Request-ID": xRequestId,
+        if (xFynonaApi != null) "X-Fynona-API": xFynonaApi,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/accounts/" +
+          Uri.encodeComponent(id) +
+          "/discovered-assets/" +
+          Uri.encodeComponent(assetId),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.DiscoveredAsset.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
 
   /// The catalog of connectors this server runs (INT-1, INT-2).
   ///

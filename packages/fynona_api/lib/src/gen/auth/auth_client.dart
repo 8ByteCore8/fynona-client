@@ -38,6 +38,12 @@ class AuthClient {
   /// address gets a confirmation link, a registered one a notice. Sign-in
   /// works after the address is confirmed.
   ///
+  /// While the platform's registration mode is invite-only (set by an
+  /// administrator), a new address without a pending invitation gets no
+  /// account, the same `202`, and an email saying that registration is by
+  /// invitation; an invited address registers as above and its invitation
+  /// is accepted.
+  ///
   /// Takes no `Idempotency-Key` (exempt from API-20): the idempotency store
   /// would keep a hash of a request body that carries the password.
   Future<void> registerAccount({

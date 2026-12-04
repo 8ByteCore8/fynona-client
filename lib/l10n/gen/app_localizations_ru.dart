@@ -2040,6 +2040,55 @@ class AppLocalizationsRu extends AppLocalizations {
       'Источник ещё не сообщил количество: синхронизируйте подключение.';
 
   @override
+  String get discoveredTitle => 'Найдено';
+
+  @override
+  String get discoveredHint =>
+      'Токены, которые синхронизация нашла на кошельке. Отслеживайте токен, чтобы он вошёл в капитал, или игнорируйте его.';
+
+  @override
+  String get discoveredEmpty => 'Новых токенов не найдено.';
+
+  @override
+  String discoveredBalance(String quantity) {
+    return 'Баланс: $quantity';
+  }
+
+  @override
+  String get discoveredTrack => 'Отслеживать';
+
+  @override
+  String get discoveredIgnore => 'Игнорировать';
+
+  @override
+  String get discoveredRestore => 'Вернуть';
+
+  @override
+  String discoveredTrackLabel(String symbol) {
+    return 'Отслеживать $symbol';
+  }
+
+  @override
+  String discoveredIgnoreLabel(String symbol) {
+    return 'Игнорировать $symbol';
+  }
+
+  @override
+  String discoveredRestoreLabel(String symbol) {
+    return 'Вернуть $symbol';
+  }
+
+  @override
+  String discoveredIgnored(int count) {
+    return 'Игнорируемые: $count';
+  }
+
+  @override
+  String discoveredWaiting(int count) {
+    return 'Найденные токены ждут решения: $count';
+  }
+
+  @override
   String get investmentsEstimated => 'оценочная';
 
   @override

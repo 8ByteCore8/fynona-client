@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../accounts/models/money.dart';
 
-abstract final class _Scalar445 {
+abstract final class _Scalar464 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches18(value) || value == null) {
+    if (!_matches20(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,7 +14,7 @@ abstract final class _Scalar445 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches18(wire)) {
+    if (!_matches20(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -59,7 +59,7 @@ class Lot {
     operationId: json["operation_id"] as String,
     source: json["source"] as String,
     acquiredAt: DateTime.parse(json["acquired_at"] as String).toUtc(),
-    quantity: _Scalar445.read(json["quantity"]),
+    quantity: _Scalar464.read(json["quantity"]),
     unitCost: Money.fromJson(json["unit_cost"] as Map<String, Object?>),
     cost: Money.fromJson(json["cost"] as Map<String, Object?>),
     estimatedCost: json["estimated_cost"] as bool,
@@ -126,7 +126,7 @@ class Lot {
     "operation_id": this.operationId,
     "source": this.source,
     "acquired_at": this.acquiredAt.toUtc().toIso8601String(),
-    "quantity": _Scalar445.write(this.quantity),
+    "quantity": _Scalar464.write(this.quantity),
     "unit_cost": this.unitCost.toJson(),
     "cost": this.cost.toJson(),
     "estimated_cost": this.estimatedCost,
@@ -134,7 +134,7 @@ class Lot {
   };
 }
 
-bool _matches18(Object? value) => (_matches1(value));
+bool _matches20(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

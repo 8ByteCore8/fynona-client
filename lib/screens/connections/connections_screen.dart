@@ -15,6 +15,7 @@ import '../../finance/investments.dart';
 import '../../finance/links.dart';
 import '../../finance/operations.dart';
 import '../../finance/overview.dart';
+import '../../finance/wallet_discovery.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shell/router.dart';
 import '../account/account_widgets.dart';
@@ -43,6 +44,7 @@ const syncRunKey = ValueKey('sync-run');
 ValueKey<String> connectionTileKey(String id) => ValueKey('connection-$id');
 ValueKey<String> discoveredAccountKey(String id) =>
     ValueKey('discovered-account-$id');
+ValueKey<String> waitingBadgeKey(String id) => ValueKey('waiting-$id');
 
 /// How often an open sync run is read again while the live socket is down
 /// (API-33); with the socket open, its events say when.
@@ -93,6 +95,7 @@ void _refreshLedger(WidgetRef ref) {
   ref.invalidate(holdingsProvider);
   ref.invalidate(lotsProvider);
   ref.invalidate(provisionalTradesProvider);
+  refreshDiscoveredAssets(ref);
   refreshOverview(ref);
 }
 
@@ -281,6 +284,9 @@ class _ConnectionList extends ConsumerWidget {
                       leading: Icon(_statusIcon(item.status)),
                       title: Text(connectorName(catalog, item.connector)),
                       subtitle: Text(connectionStatusLabel(l, item.status)),
+                      trailing: _positionsConnector(catalog, item.connector)
+                          ? _WaitingBadge(connection: item.id)
+                          : null,
                       selected: item.id == selected,
                       onTap: () => onOpen(item.id),
                     ),
@@ -312,6 +318,34 @@ class _ConnectionList extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Whether [connector] brings instruments, so its wallets can find tokens.
+bool _positionsConnector(List<ConnectorManifest>? catalog, String connector) =>
+    catalog?.where((c) => c.id == connector).any(isInvestmentConnector) ??
+    false;
+
+/// The number of found tokens of a connection's wallets that wait for a
+/// decision (INT-6); nothing while there are none.
+class _WaitingBadge extends ConsumerWidget {
+  const _WaitingBadge({required this.connection});
+
+  final String connection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final waiting = ref.watch(waitingAssetsProvider(connection)).value ?? 0;
+    if (waiting == 0) return const SizedBox.shrink();
+    return Semantics(
+      label: AppLocalizations.of(context).discoveredWaiting(waiting),
+      excludeSemantics: true,
+      child: Badge.count(
+        key: waitingBadgeKey(connection),
+        count: waiting,
+        backgroundColor: context.fynonaColors.statusWarning,
+      ),
     );
   }
 }

@@ -5,24 +5,7 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 import '../../accounts/models/money.dart';
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar936 {
-  static mapped1.WireDecimal read(Object? value) {
-    if (!_matches54(value) || value == null) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return mapped1.wireDecimalFromJson(value as String);
-  }
-
-  static String write(mapped1.WireDecimal value) {
-    final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches54(wire)) {
-      throw ArgumentError("Invalid WireDecimal wire value.");
-    }
-    return wire;
-  }
-}
-
-abstract final class _Scalar939 {
+abstract final class _Scalar955 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches56(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -39,7 +22,7 @@ abstract final class _Scalar939 {
   }
 }
 
-abstract final class _Scalar941 {
+abstract final class _Scalar958 {
   static mapped1.WireDecimal read(Object? value) {
     if (!_matches58(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
@@ -50,6 +33,23 @@ abstract final class _Scalar941 {
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
     if (!_matches58(wire)) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return wire;
+  }
+}
+
+abstract final class _Scalar960 {
+  static mapped1.WireDecimal read(Object? value) {
+    if (!_matches60(value) || value == null) {
+      throw ArgumentError("Invalid WireDecimal wire value.");
+    }
+    return mapped1.wireDecimalFromJson(value as String);
+  }
+
+  static String write(mapped1.WireDecimal value) {
+    final String wire = mapped1.wireDecimalToJson(value);
+    if (!_matches60(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -94,12 +94,12 @@ class RebalanceTarget {
         commodity: json.containsKey("commodity")
             ? json["commodity"] as String
             : null,
-        weight: _Scalar936.read(json["weight"]),
+        weight: _Scalar955.read(json["weight"]),
         reachable: json["reachable"] as bool,
         value: Money.fromJson(json["value"] as Map<String, Object?>),
-        currentWeight: _Scalar939.read(json["current_weight"]),
+        currentWeight: _Scalar958.read(json["current_weight"]),
         valueAfter: Money.fromJson(json["value_after"] as Map<String, Object?>),
-        weightAfter: _Scalar941.read(json["weight_after"]),
+        weightAfter: _Scalar960.read(json["weight_after"]),
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -151,22 +151,22 @@ class RebalanceTarget {
     if (this.class2 != null) "class": this.class2?.toJson(),
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
     if (this.commodity != null) "commodity": this.commodity,
-    "weight": _Scalar936.write(this.weight),
+    "weight": _Scalar955.write(this.weight),
     "reachable": this.reachable,
     "value": this.value.toJson(),
-    "current_weight": _Scalar939.write(this.currentWeight),
+    "current_weight": _Scalar958.write(this.currentWeight),
     "value_after": this.valueAfter.toJson(),
-    "weight_after": _Scalar941.write(this.weightAfter),
+    "weight_after": _Scalar960.write(this.weightAfter),
   };
 }
 
-bool _matches54(Object? value) => (_matches55(value));
-bool _matches55(Object? value) => (_matches1(value));
+bool _matches56(Object? value) => (_matches57(value));
+bool _matches57(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&
     ((value is String));
-bool _matches56(Object? value) => (_matches57(value));
-bool _matches57(Object? value) => (_matches1(value));
 bool _matches58(Object? value) => (_matches59(value));
 bool _matches59(Object? value) => (_matches1(value));
+bool _matches60(Object? value) => (_matches61(value));
+bool _matches61(Object? value) => (_matches1(value));
