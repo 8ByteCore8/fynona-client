@@ -131,7 +131,12 @@ void main() {
       securityPath: ('Безпека', 'Безопасность', 'Security'),
       accountPath: ('Акаунт', 'Аккаунт', 'Account'),
       subscriptionPath: ('Підписка', 'Подписка', 'Subscription'),
-      notificationsSettingsPath: ('Сповіщення', 'Уведомления', 'Notifications'),
+      notificationsSettingsPath: (
+        'Налаштування сповіщень',
+        'Настройки уведомлений',
+        'Notification settings',
+      ),
+      notificationsInboxPath: ('Сповіщення', 'Уведомления', 'Notifications'),
     };
     for (final MapEntry(key: path, value: titles) in screens.entries) {
       for (final (lang, title) in [

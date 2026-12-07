@@ -5,11 +5,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../account/account.dart' show signOut;
 import '../l10n/gen/app_localizations.dart';
+import '../notifications/inbox.dart';
 import '../settings/appearance.dart';
 import '../shell/router.dart';
 
 /// Key of the sign-out entry.
 const signOutKey = ValueKey('more-sign-out');
+
+/// Key of the unread count on the Сповіщення entry.
+const moreInboxBadgeKey = ValueKey('more-inbox-badge');
 
 /// Key of the entry that opens [path].
 ValueKey<String> moreEntryKey(String path) => ValueKey('more-entry-$path');
@@ -24,6 +28,16 @@ class MoreScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final c = context.fynonaColors;
     final appearance = ref.watch(appearanceProvider);
+    final unread =
+        ref
+            .watch(
+              unreadNotificationsProvider(
+                Localizations.localeOf(context).languageCode,
+              ),
+            )
+            .value
+            ?.length ??
+        0;
     final wide = !WindowSizeClass.of(MediaQuery.sizeOf(context).width)
         .usesBottomBar;
     void comingSoon() =>
@@ -43,6 +57,11 @@ class MoreScreen extends ConsumerWidget {
       (
         Icons.notifications_outlined,
         l.moreNotifications,
+        notificationsInboxPath,
+      ),
+      (
+        Icons.tune_rounded,
+        l.moreNotificationSettings,
         notificationsSettingsPath,
       ),
       (Icons.info_outline_rounded, l.moreAbout, null),
@@ -69,12 +88,32 @@ class MoreScreen extends ConsumerWidget {
         SliverList.list(
           children: [
             for (final (icon, title, path) in sections)
-              ListTile(
-                key: path == null ? null : moreEntryKey(path),
-                leading: Icon(icon),
-                title: Text(title),
-                onTap: path == null ? comingSoon : () => context.go(path),
-              ),
+              if (path == notificationsInboxPath && unread > 0)
+                Semantics(
+                  label: l.inboxUnreadLabel(title, unread),
+                  excludeSemantics: true,
+                  button: true,
+                  onTap: () => context.go(notificationsInboxPath),
+                  child: ListTile(
+                    key: moreEntryKey(notificationsInboxPath),
+                    leading: Icon(icon),
+                    title: Text(title),
+                    trailing: Badge(
+                      key: moreInboxBadgeKey,
+                      backgroundColor: c.accentBase,
+                      textColor: c.accentOn,
+                      label: Text(unreadBadge(unread)!),
+                    ),
+                    onTap: () => context.go(notificationsInboxPath),
+                  ),
+                )
+              else
+                ListTile(
+                  key: path == null ? null : moreEntryKey(path),
+                  leading: Icon(icon),
+                  title: Text(title),
+                  onTap: path == null ? comingSoon : () => context.go(path),
+                ),
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 start: FynonaTokens.spaceContentInset,

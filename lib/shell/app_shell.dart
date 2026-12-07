@@ -1,10 +1,13 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fynona_ui/fynona_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../notifications/inbox.dart';
 import 'connection_banner.dart';
+import 'notification_banner.dart';
 
 /// Key of the compact bottom bar (work-zone tests measure it).
 const navBarKey = ValueKey('shell-nav-bar');
@@ -15,16 +18,16 @@ const navRailKey = ValueKey('shell-nav-rail');
 /// The app frame: background art, the current branch and the navigation —
 /// bottom bar on compact windows (hidden while a list scrolls down, CLI-21),
 /// rail on wider ones (CLI-13).
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   bool _barHidden = false;
 
   void _select(int index) {
@@ -46,7 +49,8 @@ class _AppShellState extends State<AppShell> {
     return false;
   }
 
-  List<FynonaDestination> _destinations(AppLocalizations l) => [
+  /// The tabs; Ще carries the count of unread notifications (M7).
+  List<FynonaDestination> _destinations(AppLocalizations l, int unread) => [
     FynonaDestination(
       icon: Icons.dashboard_outlined,
       selectedIcon: Icons.dashboard_rounded,
@@ -66,13 +70,25 @@ class _AppShellState extends State<AppShell> {
       icon: Icons.more_horiz_rounded,
       selectedIcon: Icons.more_horiz_rounded,
       label: l.navMore,
+      badge: unreadBadge(unread),
+      semanticLabel: unread > 0 ? l.inboxUnreadLabel(l.navMore, unread) : null,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final destinations = _destinations(l);
+    final unread =
+        ref
+            .watch(
+              unreadNotificationsProvider(
+                Localizations.localeOf(context).languageCode,
+              ),
+            )
+            .value
+            ?.length ??
+        0;
+    final destinations = _destinations(l, unread);
     final index = widget.navigationShell.currentIndex;
     final sizeClass = WindowSizeClass.of(MediaQuery.sizeOf(context).width);
     final body = Material(
@@ -150,7 +166,13 @@ class _AppShellState extends State<AppShell> {
             top: 0,
             start: 0,
             end: 0,
-            child: ConnectionBanner(),
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [ConnectionBanner(), NotificationBanner()],
+              ),
+            ),
           ),
         ],
       ),

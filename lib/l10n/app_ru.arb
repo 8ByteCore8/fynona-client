@@ -1005,5 +1005,11 @@
   "notificationsConflict": "Настройки изменены в другом месте. Данные обновлены — внесите изменения ещё раз.",
   "notificationsPushOff": "Push-уведомления на этом устройстве не разрешены. События всё равно появятся в приложении.",
   "notificationsPushAllow": "Разрешить уведомления",
-  "notificationsPushUnavailable": "На этом устройстве push-уведомлений нет. События появятся в приложении."
+  "notificationsPushUnavailable": "На этом устройстве push-уведомлений нет. События появятся в приложении.",
+  "moreNotificationSettings": "Настройки уведомлений",
+  "inboxEmpty": "Уведомлений пока нет",
+  "inboxReadAll": "Прочитать все",
+  "inboxUnreadItem": "Непрочитанное: {title}",
+  "inboxUnreadLabel": "{name}, {count, plural, one{{count} непрочитанное} few{{count} непрочитанных} many{{count} непрочитанных} other{{count} непрочитанного}}",
+  "inboxBannerLabel": "Новое уведомление: {title}\n{body}"
 }

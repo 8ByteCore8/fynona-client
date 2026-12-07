@@ -119,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreNotifications => 'Notifications';
 
   @override
+  String get moreNotificationSettings => 'Notification settings';
+
+  @override
   String get moreAbout => 'About';
 
   @override
@@ -2646,4 +2649,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsPushUnavailable =>
       'This device has no push notifications. Events show up in the app.';
+
+  @override
+  String get inboxEmpty => 'No notifications yet';
+
+  @override
+  String get inboxReadAll => 'Mark all read';
+
+  @override
+  String inboxUnreadItem(String title) {
+    return 'Unread: $title';
+  }
+
+  @override
+  String inboxUnreadLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread',
+      one: '$count unread',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String inboxBannerLabel(String title, String body) {
+    return 'New notification: $title\n$body';
+  }
 }

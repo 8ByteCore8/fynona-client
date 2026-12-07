@@ -15,6 +15,7 @@ import '../screens/categories/categories_screen.dart';
 import '../screens/connections/connections_screen.dart';
 import '../screens/exports_screen.dart';
 import '../screens/imports/import_screen.dart';
+import '../screens/inbox_screen.dart';
 import '../screens/investments/investments_screen.dart';
 import '../screens/investments/portfolio_screen.dart';
 import '../screens/links/reconciliation_screen.dart';
@@ -26,17 +27,28 @@ import '../screens/overview_screen.dart';
 import '../screens/profiles/profiles_screen.dart';
 import 'app_shell.dart';
 import 'live_updates.dart';
+import 'profile_switcher.dart';
 
 const overviewPath = '/overview';
 const operationsPath = '/operations';
 const analyticsPath = '/analytics';
 const morePath = '/more';
 
+/// The query parameter of [analyticsPath] that selects a profile.
+const analyticsProfileParam = 'profile';
+
+/// Аналітика with the profile [id] selected (a `fop_limit` notification).
+String analyticsProfilePath(String id) =>
+    '$analyticsPath?$analyticsProfileParam=${Uri.encodeQueryComponent(id)}';
+
 /// Screens under «Ще» (CLI-12).
 const securityPath = '$morePath/security';
 const totpSetupPath = '$securityPath/totp';
 const accountPath = '$morePath/account';
 const notificationsSettingsPath = '$morePath/notifications';
+
+/// Сповіщення: the notification inbox (M7, D4).
+const notificationsInboxPath = '$morePath/inbox';
 const subscriptionPath = '$morePath/subscription';
 const profilesPath = '$morePath/profiles';
 
@@ -185,7 +197,10 @@ GoRouter buildRouter({
           routes: [
             GoRoute(
               path: analyticsPath,
-              builder: (context, state) => const AnalyticsScreen(),
+              builder: (context, state) => ProfileFromLink(
+                profileId: state.uri.queryParameters[analyticsProfileParam],
+                child: const AnalyticsScreen(),
+              ),
             ),
           ],
         ),
@@ -212,6 +227,10 @@ GoRouter buildRouter({
                 GoRoute(
                   path: 'notifications',
                   builder: (context, state) => const NotificationsScreen(),
+                ),
+                GoRoute(
+                  path: 'inbox',
+                  builder: (context, state) => const InboxScreen(),
                 ),
                 GoRoute(
                   path: 'subscription',

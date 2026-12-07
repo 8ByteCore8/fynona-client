@@ -13,10 +13,14 @@ final class SeenRequest {
     this.headers,
     this.body, {
     this.extra = const {},
+    this.query = const {},
   });
 
   final String method;
   final String path;
+
+  /// The query parameters of the URL.
+  final Map<String, String> query;
   final Map<String, Object?> headers;
   final String? body;
 
@@ -49,6 +53,7 @@ final class FakeAdapter implements HttpClientAdapter {
       Map.of(options.headers),
       body,
       extra: Map.of(options.extra),
+      query: options.uri.queryParameters,
     );
     requests.add(request);
     final index = min(requests.length - 1, responders.length - 1);

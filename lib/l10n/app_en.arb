@@ -1005,5 +1005,11 @@
   "notificationsConflict": "The settings changed elsewhere. They are reloaded — make your changes again.",
   "notificationsPushOff": "Push notifications are not allowed on this device. Events still show up in the app.",
   "notificationsPushAllow": "Allow notifications",
-  "notificationsPushUnavailable": "This device has no push notifications. Events show up in the app."
+  "notificationsPushUnavailable": "This device has no push notifications. Events show up in the app.",
+  "moreNotificationSettings": "Notification settings",
+  "inboxEmpty": "No notifications yet",
+  "inboxReadAll": "Mark all read",
+  "inboxUnreadItem": "Unread: {title}",
+  "inboxUnreadLabel": "{name}, {count, plural, one{{count} unread} other{{count} unread}}",
+  "inboxBannerLabel": "New notification: {title}\n{body}"
 }

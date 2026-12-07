@@ -13,6 +13,7 @@ class FynonaDestination {
     required this.selectedIcon,
     required this.label,
     this.semanticLabel,
+    this.badge,
   });
 
   final IconData icon;
@@ -23,6 +24,10 @@ class FynonaDestination {
 
   /// Screen-reader name; [label] when null.
   final String? semanticLabel;
+
+  /// A short count on the icon, e.g. unread items; none when null. Visual
+  /// only: [semanticLabel] carries it for screen readers.
+  final String? badge;
 }
 
 /// Key of the large label shown while a navigation item is long-pressed.
@@ -202,6 +207,21 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.fynonaColors;
     final scaler = MediaQuery.textScalerOf(context);
+    Widget icon = Icon(
+      selected ? destination.selectedIcon : destination.icon,
+      size: FynonaTokens.sizeIconMd,
+      color: selected ? c.accentOnContainer : c.contentSecondary,
+    );
+    if (destination.badge case final badge?) {
+      icon = Center(
+        child: Badge(
+          backgroundColor: c.accentBase,
+          textColor: c.accentOn,
+          label: Text(badge),
+          child: icon,
+        ),
+      );
+    }
     final visual = Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -216,11 +236,7 @@ class _NavItem extends StatelessWidget {
             color: selected ? c.accentContainer : const Color(0x00000000),
             borderRadius: BorderRadius.circular(FynonaTokens.radiusNavPill),
           ),
-          child: Icon(
-            selected ? destination.selectedIcon : destination.icon,
-            size: FynonaTokens.sizeIconMd,
-            color: selected ? c.accentOnContainer : c.contentSecondary,
-          ),
+          child: icon,
         ),
         const SizedBox(height: _gap),
         SizedBox(

@@ -19,6 +19,7 @@ const destinations = [
     selectedIcon: Icons.more_horiz,
     label: 'C',
     semanticLabel: 'C, 3',
+    badge: '3',
   ),
 ];
 
@@ -104,6 +105,21 @@ void main() {
       ),
     );
     expect(find.bySemanticsLabel('C, 3'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('a badge shows on the icon only; its item keeps one name', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpBar(tester);
+    expect(find.byType(Badge), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Badge), matching: find.text('3')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('C, 3'), findsOneWidget);
+    expect(find.bySemanticsLabel('3'), findsNothing);
     handle.dispose();
   });
 }

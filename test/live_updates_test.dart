@@ -113,14 +113,39 @@ void main() {
     expect(node.label, contains('Потрібен повторний вхід'));
   });
 
+  testWidgets('a burst of notification events re-reads the inbox count once', (
+    tester,
+  ) async {
+    await pumpAt(tester, overviewPath);
+    final before = reads('/v1/notifications');
+    expect(before, greaterThan(0));
+    for (var i = 0; i < 5; i++) {
+      events.send('notification', 'note-$i', type: 'notification.created');
+    }
+    await deliver(tester);
+    expect(reads('/v1/notifications'), before + 1);
+  });
+
+  testWidgets('an unknown kind is ignored', (tester) async {
+    await pumpAt(tester, overviewPath);
+    final notifications = reads('/v1/notifications');
+    final capital = reads('/v1/analytics/capital');
+    events.send('something_new', 'x-1', type: 'something_new.created');
+    await deliver(tester);
+    expect(reads('/v1/notifications'), notifications);
+    expect(reads('/v1/analytics/capital'), capital);
+  });
+
   testWidgets('resync reloads every visible resource', (tester) async {
     await pumpAt(tester, overviewPath);
     final capital = reads('/v1/analytics/capital');
     final profiles = reads('/v1/profiles');
+    final notifications = reads('/v1/notifications');
     events.resync();
     await deliver(tester);
     expect(reads('/v1/analytics/capital'), greaterThan(capital));
     expect(reads('/v1/profiles'), greaterThan(profiles));
+    expect(reads('/v1/notifications'), greaterThan(notifications));
   });
 
   testWidgets('background pauses the stream; foreground resumes after the '
