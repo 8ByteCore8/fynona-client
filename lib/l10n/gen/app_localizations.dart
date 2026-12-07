@@ -292,11 +292,17 @@ abstract class AppLocalizations {
   /// **'Безпека'**
   String get moreSecurity;
 
-  /// More: notification preferences section.
+  /// More: the notification inbox entry and its screen title (M7).
   ///
   /// In uk, this message translates to:
   /// **'Сповіщення'**
   String get moreNotifications;
+
+  /// More: notification preferences section and its screen title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Налаштування сповіщень'**
+  String get moreNotificationSettings;
 
   /// More: about section.
   ///
@@ -4590,6 +4596,36 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'На цьому пристрої push-сповіщень немає. Події з’являться у застосунку.'**
   String get notificationsPushUnavailable;
+
+  /// Inbox: nothing to show.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сповіщень поки немає'**
+  String get inboxEmpty;
+
+  /// Inbox: marks every notification read.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прочитати все'**
+  String get inboxReadAll;
+
+  /// Inbox row and banner: screen-reader name of an unread notification; the title comes from the server.
+  ///
+  /// In uk, this message translates to:
+  /// **'Непрочитане: {title}'**
+  String inboxUnreadItem(String title);
+
+  /// Ще tab and inbox entry: screen-reader name with how many notifications are unread.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}, {count, plural, one{{count} непрочитане} few{{count} непрочитані} many{{count} непрочитаних} other{{count} непрочитаного}}'**
+  String inboxUnreadLabel(String name, int count);
+
+  /// In-app banner: screen-reader name of a new notification; title and body come from the server.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове сповіщення: {title}\n{body}'**
+  String inboxBannerLabel(String title, String body);
 }
 
 class _AppLocalizationsDelegate

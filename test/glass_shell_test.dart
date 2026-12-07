@@ -49,6 +49,12 @@ void main() {
 
   testWidgets('manual «Без скла» switch: opaque chrome', (tester) async {
     await pumpApp(tester, initialLocation: morePath);
+    await tester.scrollUntilVisible(
+      find.text('Без скла'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Без скла'));
     await tester.pumpAndSettle();
     expect(modeOf(tester), GlassMode.opaque);
@@ -59,7 +65,11 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, initialLocation: morePath);
-    await tester.ensureVisible(find.text('Високий контраст'));
+    await tester.scrollUntilVisible(
+      find.text('Високий контраст'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Високий контраст'));
     await tester.pumpAndSettle();

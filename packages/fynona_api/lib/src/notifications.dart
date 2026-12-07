@@ -14,15 +14,47 @@ const notificationPreferencesPath = '/v1/notification-preferences';
 /// `/v1/notifications`: the caller's notification inbox (M7).
 const notificationsPath = '/v1/notifications';
 
+/// `/v1/notifications/read-all`: marks every unread notification read.
+const notificationsReadAllPath = '$notificationsPath/read-all';
+
 /// The route of the installation [installId].
 String devicePath(String installId) =>
     '$devicesPath/${Uri.encodeComponent(installId)}';
 
-/// Device and notification-preference calls without an explicit
+/// The route that marks the notification [id] read.
+String notificationReadPath(String id) =>
+    '$notificationsPath/${Uri.encodeComponent(id)}/read';
+
+/// Device, notification-preference and inbox calls without an explicit
 /// `Idempotency-Key` (the transport adds one, API-20) and with the `ETag`
-/// of the preferences, which the generated client does not expose. The
-/// inbox goes through `api.notifications`.
+/// of the preferences, which the generated client does not expose.
 extension NotificationCalls on ApiTransport {
+  /// `GET /v1/notifications`: one page of the inbox, newest first, from
+  /// [cursor] (null is the first page); only unread ones when [unread]. The
+  /// server renders `title` and `body` in [language] (`uk`, `ru`, `en`).
+  Future<NotificationList> listNotifications({
+    String? cursor,
+    int? limit,
+    bool? unread,
+    String? language,
+  }) => call((_) async {
+    final response = await dio.get<Object?>(
+      notificationsPath,
+      queryParameters: {'limit': ?limit, 'cursor': ?cursor, 'unread': ?unread},
+      options: Options(headers: {'Accept-Language': ?language}),
+    );
+    return NotificationList.fromJson(response.data! as Map<String, Object?>);
+  });
+
+  /// `POST /v1/notifications/{id}/read`: a notification read before keeps
+  /// its first read time; another user's or an unknown one is `404`.
+  Future<void> markNotificationRead(String id) =>
+      call((_) => dio.post<Object?>(notificationReadPath(id)));
+
+  /// `POST /v1/notifications/read-all`: every unread notification is read.
+  Future<void> markAllNotificationsRead() =>
+      call((_) => dio.post<Object?>(notificationsReadAllPath));
+
   /// `GET /v1/devices`: the caller's devices, most recently registered first.
   Future<List<Device>> listDevices() => call((_) async {
     final response = await dio.get<Object?>(devicesPath);

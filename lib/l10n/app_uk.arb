@@ -157,7 +157,11 @@
   },
   "moreNotifications": "Сповіщення",
   "@moreNotifications": {
-    "description": "More: notification preferences section."
+    "description": "More: the notification inbox entry and its screen title (M7)."
+  },
+  "moreNotificationSettings": "Налаштування сповіщень",
+  "@moreNotificationSettings": {
+    "description": "More: notification preferences section and its screen title."
   },
   "moreAbout": "Про застосунок",
   "@moreAbout": {
@@ -3851,5 +3855,36 @@
   "notificationsPushUnavailable": "На цьому пристрої push-сповіщень немає. Події з’являться у застосунку.",
   "@notificationsPushUnavailable": {
     "description": "Notifications screen: the build has no push channel."
+  },
+  "inboxEmpty": "Сповіщень поки немає",
+  "@inboxEmpty": {
+    "description": "Inbox: nothing to show."
+  },
+  "inboxReadAll": "Прочитати все",
+  "@inboxReadAll": {
+    "description": "Inbox: marks every notification read."
+  },
+  "inboxUnreadItem": "Непрочитане: {title}",
+  "@inboxUnreadItem": {
+    "description": "Inbox row and banner: screen-reader name of an unread notification; the title comes from the server.",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "inboxUnreadLabel": "{name}, {count, plural, one{{count} непрочитане} few{{count} непрочитані} many{{count} непрочитаних} other{{count} непрочитаного}}",
+  "@inboxUnreadLabel": {
+    "description": "Ще tab and inbox entry: screen-reader name with how many notifications are unread.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "inboxBannerLabel": "Нове сповіщення: {title}\n{body}",
+  "@inboxBannerLabel": {
+    "description": "In-app banner: screen-reader name of a new notification; title and body come from the server.",
+    "placeholders": {
+      "title": {"type": "String"},
+      "body": {"type": "String"}
+    }
   }
 }

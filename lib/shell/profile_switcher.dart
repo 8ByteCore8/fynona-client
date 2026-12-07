@@ -133,3 +133,46 @@ class ProfileSwitcher extends ConsumerWidget {
         ),
       );
 }
+
+/// Selects the profile [profileId] a link names (e.g. the FOP card of a
+/// `fop_limit` notification) once it opens, then shows [child]; the user's
+/// later choice in the switcher stands.
+class ProfileFromLink extends ConsumerStatefulWidget {
+  const ProfileFromLink({
+    super.key,
+    required this.profileId,
+    required this.child,
+  });
+
+  final String? profileId;
+  final Widget child;
+
+  @override
+  ConsumerState<ProfileFromLink> createState() => _ProfileFromLinkState();
+}
+
+class _ProfileFromLinkState extends ConsumerState<ProfileFromLink> {
+  @override
+  void initState() {
+    super.initState();
+    _select();
+  }
+
+  @override
+  void didUpdateWidget(ProfileFromLink old) {
+    super.didUpdateWidget(old);
+    if (old.profileId != widget.profileId) _select();
+  }
+
+  /// After the frame: a provider must not change while the tree builds.
+  void _select() {
+    final id = widget.profileId;
+    if (id == null || id.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(selectedProfileProvider.notifier).select(id);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

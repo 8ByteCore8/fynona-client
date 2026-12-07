@@ -34,7 +34,7 @@ final _thresholdAmount = RegExp(r'^[0-9]+(\.[0-9]{1,2})?$');
 bool validThresholdAmount(String wire) =>
     _thresholdAmount.hasMatch(wire) && RegExp('[1-9]').hasMatch(wire);
 
-/// Ще → Сповіщення (M7): whether pushes are allowed here, one switch per
+/// Ще → Налаштування сповіщень (M7): whether pushes are allowed here, one switch per
 /// notification kind and the large-inflow threshold, saved with `If-Match`.
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -43,7 +43,7 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return SettingsPage(
-      title: l.moreNotifications,
+      title: l.moreNotificationSettings,
       children: [
         const _PushStatus(),
         AsyncSection(

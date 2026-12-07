@@ -89,6 +89,78 @@ void main() {
     });
   });
 
+  group('inbox (M7)', () {
+    const notification = <String, Object?>{
+      'id': '0193a1b2-0000-7000-8000-0000000000e1',
+      'kind': 'connection_attention',
+      'data': {'connection_id': '0193a1b2-0000-7000-8000-0000000000c1'},
+      'title': 'Підключення потребує уваги',
+      'body': 'Відкрийте застосунок',
+      'created_at': '2026-12-07T12:00:00Z',
+      'read_at': null,
+    };
+
+    test(
+      'listNotifications sends the page, the filter and the language',
+      () async {
+        final adapter = FakeAdapter([
+          status(
+            200,
+            json: {
+              'items': [notification],
+              'next_cursor': 'c2',
+            },
+          ),
+        ]);
+        final t = fakeTransport(adapter);
+        final page = await t.transport.listNotifications(
+          cursor: 'c1',
+          limit: 20,
+          unread: true,
+          language: 'ru',
+        );
+        final request = adapter.requests.single;
+        expect(request.method, 'GET');
+        expect(request.path, '/v1/notifications');
+        expect(request.query, {
+          'cursor': 'c1',
+          'limit': '20',
+          'unread': 'true',
+        });
+        expect(request.headers['Accept-Language'], 'ru');
+        expect(page.nextCursor, 'c2');
+        expect(page.items.single.kind, NotificationKind.connectionAttention);
+        expect(page.items.single.readAt, isNull);
+      },
+    );
+
+    test('without arguments the list asks the server defaults', () async {
+      final adapter = FakeAdapter([
+        status(200, json: {'items': <Object?>[]}),
+      ]);
+      final t = fakeTransport(adapter);
+      final page = await t.transport.listNotifications();
+      expect(adapter.requests.single.query, isEmpty);
+      expect(adapter.requests.single.headers['Accept-Language'], isNull);
+      expect(page.items, isEmpty);
+      expect(page.nextCursor, isNull);
+    });
+
+    test('markNotificationRead and markAllNotificationsRead', () async {
+      final adapter = FakeAdapter([status(204)]);
+      final t = fakeTransport(adapter);
+      await t.transport.markNotificationRead(notification['id']! as String);
+      await t.transport.markAllNotificationsRead();
+      final [read, readAll] = adapter.requests;
+      expect(read.method, 'POST');
+      expect(read.path, '/v1/notifications/${notification['id']}/read');
+      expect(read.headers['Idempotency-Key'], isNotNull);
+      expect(readAll.method, 'POST');
+      expect(readAll.path, '/v1/notifications/read-all');
+      expect(readAll.headers['Idempotency-Key'], isNotNull);
+    });
+  });
+
   group('notification preferences (M7, API-23)', () {
     test('getNotificationPreferences returns them and their ETag', () async {
       final adapter = FakeAdapter([

@@ -119,6 +119,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get moreNotifications => 'Сповіщення';
 
   @override
+  String get moreNotificationSettings => 'Налаштування сповіщень';
+
+  @override
   String get moreAbout => 'Про застосунок';
 
   @override
@@ -2660,4 +2663,33 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get notificationsPushUnavailable =>
       'На цьому пристрої push-сповіщень немає. Події з’являться у застосунку.';
+
+  @override
+  String get inboxEmpty => 'Сповіщень поки немає';
+
+  @override
+  String get inboxReadAll => 'Прочитати все';
+
+  @override
+  String inboxUnreadItem(String title) {
+    return 'Непрочитане: $title';
+  }
+
+  @override
+  String inboxUnreadLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count непрочитаного',
+      many: '$count непрочитаних',
+      few: '$count непрочитані',
+      one: '$count непрочитане',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String inboxBannerLabel(String title, String body) {
+    return 'Нове сповіщення: $title\n$body';
+  }
 }
