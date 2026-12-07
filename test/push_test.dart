@@ -42,6 +42,15 @@ final class FakePushRegistrar implements PushRegistrar {
 
   @override
   Stream<String?> get tokenRefreshes => refreshes.stream;
+
+  final foreground = StreamController<PushMessage>.broadcast();
+  final opened = StreamController<PushMessage>.broadcast();
+
+  @override
+  Stream<PushMessage> get foregroundMessages => foreground.stream;
+
+  @override
+  Stream<PushMessage> get openedMessages => opened.stream;
 }
 
 const installId = '0193a1b2-0000-7000-8000-0000000000d1';

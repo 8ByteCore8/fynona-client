@@ -10,6 +10,8 @@ import 'api/contract.dart';
 import 'auth/auth.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'push/devices.dart';
+import 'push/messages.dart';
+import 'push/push.dart';
 import 'screens/account/subscription_screen.dart';
 import 'settings/appearance.dart';
 import 'shell/contract_gate.dart';
@@ -49,16 +51,27 @@ class _FynonaAppState extends ConsumerState<FynonaApp> {
   /// (API-12); the first check runs when [contractStatusProvider] starts.
   late final AppLifecycleListener _lifecycle;
 
+  /// Refreshes the inbox on a push and opens a tapped one (M7).
+  late final PushMessageHandler _pushes;
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () => ref.read(contractStatusProvider.notifier).check(),
     );
+    final container = ProviderScope.containerOf(context, listen: false);
+    _pushes = PushMessageHandler(
+      registrar: ref.read(pushRegistrarProvider) ?? const NoopPushRegistrar(),
+      refresh: () => refreshInbox(container),
+      go: (location) => _router.go(location),
+      markRead: (id) => markPushRead(container, id),
+    )..start();
   }
 
   @override
   void dispose() {
+    _pushes.dispose();
     _lifecycle.dispose();
     _router.dispose();
     _auth.dispose();

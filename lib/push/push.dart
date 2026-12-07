@@ -6,55 +6,14 @@ import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 
 import '../auth/auth.dart';
 
-/// Whether this installation may show pushes.
-enum PushPermission {
-  /// The user allowed notifications.
-  granted,
-
-  /// Not allowed (yet); asking again may help.
-  denied,
-
-  /// This build has no push channel (desktop, web without keys, tests).
-  unavailable,
-}
-
-/// The platform's push channel (M7): permission, the current token and its
-/// refreshes. Pushes carry only ids; the app reads the rest by REST.
-abstract interface class PushRegistrar {
-  /// The permission as it is now, without asking.
-  Future<PushPermission> permission();
-
-  /// Asks the user for permission where the platform allows asking.
-  Future<PushPermission> requestPermission();
-
-  /// The current push token, or null without permission or channel.
-  Future<String?> token();
-
-  /// Every new token of this installation (null when it was revoked).
-  Stream<String?> get tokenRefreshes;
-}
-
-/// The registrar of builds without a push channel: desktop, web without
-/// keys, tests and CI. It never has a token.
-final class NoopPushRegistrar implements PushRegistrar {
-  const NoopPushRegistrar();
-
-  @override
-  Future<PushPermission> permission() async => PushPermission.unavailable;
-
-  @override
-  Future<PushPermission> requestPermission() async =>
-      PushPermission.unavailable;
-
-  @override
-  Future<String?> token() async => null;
-
-  @override
-  Stream<String?> get tokenRefreshes => const Stream.empty();
-}
+// The push channel interface lives in fynona_core, shared with the Firebase
+// package (packages/fynona_push_fcm).
+export 'package:fynona_api/fynona_api.dart'
+    show NoopPushRegistrar, PushMessage, PushPermission, PushRegistrar;
 
 /// The push channel of this build; null means none, as
-/// [NoopPushRegistrar].
+/// [NoopPushRegistrar]. `main` overrides it with the Firebase channel when
+/// the build turns push on (push/channel.dart).
 final pushRegistrarProvider = Provider<PushRegistrar?>(
   (ref) => const NoopPushRegistrar(),
 );

@@ -73,6 +73,14 @@ connection keeps the session, a failing secret store ends signed out, logout wit
 stale token renews it once first, and a `403` whose code is in
 `revokingForbiddenCodes` signs out at once.
 
+## Push channel (M7)
+
+`PushRegistrar` is the interface of a push channel (permission, token and its
+refreshes, foreground and tapped pushes), `NoopPushRegistrar` the channel of builds
+without push, and `PushMessage.fromData` reads a push from its data map only (`kind`,
+`notification_id`, opaque ids; anything else is not a push). They live here so the
+app and `packages/fynona_push_fcm` share them without Firebase in this package.
+
 ## Money
 
 `WireDecimal` keeps the wire string and its scale; `wireDecimalFromJson` and

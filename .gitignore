@@ -124,4 +124,11 @@ app.*.symbols
 
 # Fynona: the app commits its lock file (reproducible CI builds).
 !/pubspec.lock
+
+# Fynona push (M7b): the owner's Firebase files stay out of the repository.
+/firebase.json
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+/macos/Runner/GoogleService-Info.plist
+/web/firebase-config.js
 test/failures/

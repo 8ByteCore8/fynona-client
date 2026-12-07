@@ -17,6 +17,9 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   fynona_api:
     path: packages/fynona_api
+  # The Firebase push channel, used only with --dart-define=FYNONA_PUSH=fcm.
+  fynona_push_fcm:
+    path: packages/fynona_push_fcm
   fynona_ui:
     path: packages/fynona_ui
   go_router: ^18.1.4
