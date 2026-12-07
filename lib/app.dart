@@ -9,6 +9,7 @@ import 'account/account.dart';
 import 'api/contract.dart';
 import 'auth/auth.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'push/devices.dart';
 import 'screens/account/subscription_screen.dart';
 import 'settings/appearance.dart';
 import 'shell/contract_gate.dart';
@@ -92,6 +93,8 @@ class _FynonaAppState extends ConsumerState<FynonaApp> {
   @override
   Widget build(BuildContext context) {
     ref.listen(authStateProvider, (_, next) => _auth.value = next);
+    // Keeps this installation registered while signed in (M7).
+    ref.listen(deviceRegistryProvider, (_, _) {});
     ref.listen(entitlementRejectionsProvider, (_, next) {
       if (next case AsyncData(:final value)) _offerPlan(value);
     });

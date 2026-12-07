@@ -4,9 +4,9 @@ import 'package:fynona_core/fynona_core.dart' as mapped1;
 
 import '../../analytics/models/instrument_class.dart';
 
-abstract final class _Scalar912 {
+abstract final class _Scalar965 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches45(value) || value == null) {
+    if (!_matches46(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -14,7 +14,7 @@ abstract final class _Scalar912 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches45(wire)) {
+    if (!_matches46(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -43,7 +43,7 @@ class PortfolioTargetInput {
       instrumentId: json.containsKey("instrument_id")
           ? json["instrument_id"] as String
           : null,
-      weight: _Scalar912.read(json["weight"]),
+      weight: _Scalar965.read(json["weight"]),
     );
   }
 
@@ -60,11 +60,11 @@ class PortfolioTargetInput {
   Map<String, Object?> toJson() => {
     if (this.class2 != null) "class": this.class2?.toJson(),
     if (this.instrumentId != null) "instrument_id": this.instrumentId,
-    "weight": _Scalar912.write(this.weight),
+    "weight": _Scalar965.write(this.weight),
   };
 }
 
-bool _matches45(Object? value) => (_matches1(value));
+bool _matches46(Object? value) => (_matches1(value));
 bool _matches1(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+(\\.[0-9]+)?\$", unicode: true).hasMatch(value))) &&

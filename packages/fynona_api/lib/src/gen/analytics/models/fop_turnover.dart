@@ -11,9 +11,9 @@ import 'fop_turnover_month.dart';
 import 'fop_turnover_reason.dart';
 import 'fop_turnover_status.dart';
 
-abstract final class _Scalar843 {
+abstract final class _Scalar896 {
   static mapped1.WireDecimal read(Object? value) {
-    if (!_matches41(value) || value == null) {
+    if (!_matches42(value) || value == null) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return mapped1.wireDecimalFromJson(value as String);
@@ -21,7 +21,7 @@ abstract final class _Scalar843 {
 
   static String write(mapped1.WireDecimal value) {
     final String wire = mapped1.wireDecimalToJson(value);
-    if (!_matches41(wire)) {
+    if (!_matches42(wire)) {
       throw ArgumentError("Invalid WireDecimal wire value.");
     }
     return wire;
@@ -89,7 +89,7 @@ class FopTurnover {
         ? FopLimit.fromJson(json["limit"] as Map<String, Object?>)
         : null,
     percent: json.containsKey("percent")
-        ? _Scalar843.read(json["percent"])
+        ? _Scalar896.read(json["percent"])
         : null,
     partial: json["partial"] as bool,
     missingRates: (json["missing_rates"] as List<Object?>)
@@ -173,14 +173,14 @@ class FopTurnover {
     if (this.percent != null)
       "percent": switch (this.percent) {
         null => null,
-        final item => _Scalar843.write(item),
+        final item => _Scalar896.write(item),
       },
     "partial": this.partial,
     "missing_rates": this.missingRates.map((item) => item.toJson()).toList(),
   };
 }
 
-bool _matches41(Object? value) =>
+bool _matches42(Object? value) =>
     (value is! String ||
         (RegExp("^-?[0-9]+\\.[0-9]{2}\$", unicode: true).hasMatch(value))) &&
     ((value is String));

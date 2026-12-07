@@ -15,4 +15,5 @@ export 'src/errors.dart';
 export 'src/events.dart';
 export 'src/finance.dart';
 export 'src/gen/fynona_api.dart';
+export 'src/notifications.dart';
 export 'src/transport.dart';

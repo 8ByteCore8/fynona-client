@@ -74,6 +74,8 @@ class AuthController extends Notifier<AuthState> {
   /// this device: the stored refresh token, the in-memory access token and
   /// the local cache ([profileProvider] follows the state). Signed out even
   /// when the secret store cannot be cleared; that failure is not reported.
+  /// The app signs out through `signOut` of `account.dart`, which ends the
+  /// device registration first.
   Future<void> signOut() =>
       ref.read(authSessionProvider).logout().catchError((Object _) {});
 

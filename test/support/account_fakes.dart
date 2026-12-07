@@ -83,6 +83,19 @@ final class FakeAccountServer {
     {'id': 'p1', 'name': 'MacBook', 'created_at': '2026-11-27T12:00:00Z'},
   ];
 
+  /// Notification preferences (M7) and their version.
+  int preferencesVersion = 1;
+  final preferences = <String, Object?>{
+    'connection_attention': true,
+    'fop_limit': true,
+    'large_inflow': false,
+    'export_ready': true,
+    'large_inflow_threshold': null,
+  };
+
+  /// Registered devices by install id, as `GET /v1/devices` answers them.
+  final devices = <String, Map<String, Object?>>{};
+
   final requests = <RequestOptions>[];
   late final adapter = ScriptedAdapter(_respond);
 
@@ -229,6 +242,46 @@ final class FakeAccountServer {
           'format': 'fynona-export-v1',
           'generated_at': '2026-11-27T12:00:00Z',
         });
+      case ('GET', '/v1/notification-preferences'):
+        return _preferences();
+      case ('PATCH', '/v1/notification-preferences'):
+        if (o.headers['If-Match'] != '"$preferencesVersion"') {
+          return problem(412, 'precondition.failed')(o);
+        }
+        final threshold = body['large_inflow_threshold'];
+        preferences.addAll({
+          for (final MapEntry(:key, :value) in body.entries)
+            if (key != 'large_inflow_threshold') key: value,
+        });
+        if (threshold case {'amount': final String amount}) {
+          preferences['large_inflow_threshold'] = amount.isEmpty
+              ? null
+              : threshold;
+        }
+        preferencesVersion++;
+        return _preferences();
+      case ('GET', '/v1/devices'):
+        return _json(200, {'items': devices.values.toList()});
+      case ('PUT', final p) when p.startsWith('/v1/devices/'):
+        final installId = p.substring('/v1/devices/'.length);
+        final device = {
+          'id': 'd-$installId',
+          'install_id': installId,
+          'platform': body['platform'],
+          'push_enabled': body['push_token'] != null,
+          'app_version': body['app_version'] ?? '',
+          'name': body['name'] ?? '',
+          'current': true,
+          'created_at': '2026-12-07T12:00:00Z',
+          'updated_at': '2026-12-07T12:00:00Z',
+        };
+        devices[installId] = device;
+        return _json(200, device);
+      case ('DELETE', final p) when p.startsWith('/v1/devices/'):
+        final removed = devices.remove(p.substring('/v1/devices/'.length));
+        return removed == null
+            ? problem(404, 'not_found')(o)
+            : FakeAuthServer.empty(204);
       case ('GET', '/v1/entitlements'):
         return _json(200, {'plan': 'free', 'entitlements': _free});
       case ('GET', '/v1/plans'):
@@ -250,6 +303,9 @@ final class FakeAccountServer {
     }
     return problem(404, 'not_found')(o);
   }
+
+  ResponseBody _preferences() =>
+      _json(200, preferences, etag: '"$preferencesVersion"');
 
   ResponseBody _export(int status, {required bool pending}) => _json(status, {
     'id': exportId,

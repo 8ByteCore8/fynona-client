@@ -5,6 +5,7 @@ import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import '../api/api.dart';
 import '../auth/auth.dart';
 import '../auth/passkey.dart';
+import '../push/devices.dart';
 import '../shell/save_file.dart';
 
 /// The signed-in user's sessions, most recently used first (SEC-4).
@@ -30,6 +31,12 @@ final passkeysProvider = FutureProvider.autoDispose<List<Passkey>>((ref) async {
 final accountProvider = FutureProvider.autoDispose<Versioned<Profile>>(
   (ref) => ref.watch(apiTransportProvider).getProfile(),
 );
+
+/// The notification preferences with their version for `If-Match` (M7).
+final notificationPreferencesProvider =
+    FutureProvider.autoDispose<Versioned<NotificationPreferences>>(
+      (ref) => ref.watch(apiTransportProvider).getNotificationPreferences(),
+    );
 
 /// The user's plan and entitlement values, for display only (MON-3).
 final entitlementsProvider = FutureProvider.autoDispose<Entitlements>(
@@ -81,6 +88,13 @@ final exportPollIntervalProvider = Provider<Duration>(
 /// A fresh `Idempotency-Key` for one user action (API-20); a retry of the
 /// same request reuses it inside the transport.
 String newIdempotencyKey() => UuidV7().next();
+
+/// Signs out: this installation's device registration ends first, best
+/// effort (M7), then the session.
+Future<void> signOut(WidgetRef ref) async {
+  await ref.read(deviceRegistryProvider)?.unregister();
+  await ref.read(authStateProvider.notifier).signOut();
+}
 
 /// Deletes the account (SEC-60) and forgets the session here: the server has
 /// already ended every session.

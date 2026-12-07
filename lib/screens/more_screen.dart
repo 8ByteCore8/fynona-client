@@ -3,7 +3,7 @@ import 'package:fynona_ui/fynona_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../auth/auth.dart';
+import '../account/account.dart' show signOut;
 import '../l10n/gen/app_localizations.dart';
 import '../settings/appearance.dart';
 import '../shell/router.dart';
@@ -40,6 +40,11 @@ class MoreScreen extends ConsumerWidget {
       (Icons.workspace_premium_outlined, l.moreSubscription, subscriptionPath),
       (Icons.person_outline_rounded, l.moreAccount, accountPath),
       (Icons.shield_outlined, l.moreSecurity, securityPath),
+      (
+        Icons.notifications_outlined,
+        l.moreNotifications,
+        notificationsSettingsPath,
+      ),
       (Icons.info_outline_rounded, l.moreAbout, null),
     ];
     return CustomScrollView(
@@ -102,7 +107,7 @@ class MoreScreen extends ConsumerWidget {
               key: signOutKey,
               leading: const Icon(Icons.logout_rounded),
               title: Text(l.authSignOut),
-              onTap: ref.read(authStateProvider.notifier).signOut,
+              onTap: () => signOut(ref),
             ),
           ],
         ),

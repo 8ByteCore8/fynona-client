@@ -292,6 +292,12 @@ abstract class AppLocalizations {
   /// **'Безпека'**
   String get moreSecurity;
 
+  /// More: notification preferences section.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сповіщення'**
+  String get moreNotifications;
+
   /// More: about section.
   ///
   /// In uk, this message translates to:
@@ -4494,6 +4500,96 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Операцій: {count}'**
   String dashboardRecentSummary(String count);
+
+  /// Notifications screen: section of per-kind switches.
+  ///
+  /// In uk, this message translates to:
+  /// **'Що надсилати'**
+  String get notificationsKinds;
+
+  /// Notifications screen: switch for connection problems.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключення потребує уваги'**
+  String get notificationsConnectionAttention;
+
+  /// Notifications screen: switch for the FOP limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ліміт доходу ФОП'**
+  String get notificationsFopLimit;
+
+  /// Notifications screen: switch for large inflows.
+  ///
+  /// In uk, this message translates to:
+  /// **'Велике надходження'**
+  String get notificationsLargeInflow;
+
+  /// Notifications screen: switch for finished exports.
+  ///
+  /// In uk, this message translates to:
+  /// **'Експорт готовий'**
+  String get notificationsExportReady;
+
+  /// Notifications screen: threshold section.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поріг великого надходження'**
+  String get notificationsThreshold;
+
+  /// Notifications screen: threshold amount field.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума'**
+  String get notificationsThresholdAmount;
+
+  /// Notifications screen: threshold currency picker.
+  ///
+  /// In uk, this message translates to:
+  /// **'Валюта'**
+  String get notificationsThresholdCurrency;
+
+  /// Notifications screen: helper under the threshold amount.
+  ///
+  /// In uk, this message translates to:
+  /// **'Порожньо — без порогу'**
+  String get notificationsThresholdHint;
+
+  /// Notifications screen: threshold amount is not valid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додатне число, не більше двох знаків після крапки, наприклад 5000.50'**
+  String get notificationsThresholdInvalid;
+
+  /// Notifications screen: the saved threshold.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поточний поріг: {amount}'**
+  String notificationsThresholdCurrent(String amount);
+
+  /// Notifications screen: 412 on save.
+  ///
+  /// In uk, this message translates to:
+  /// **'Налаштування змінено в іншому місці. Дані оновлено — внесіть зміни ще раз.'**
+  String get notificationsConflict;
+
+  /// Notifications screen: no push permission.
+  ///
+  /// In uk, this message translates to:
+  /// **'Push-сповіщення на цьому пристрої не дозволені. Події все одно з’являться у застосунку.'**
+  String get notificationsPushOff;
+
+  /// Notifications screen: asks for push permission.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дозволити сповіщення'**
+  String get notificationsPushAllow;
+
+  /// Notifications screen: the build has no push channel.
+  ///
+  /// In uk, this message translates to:
+  /// **'На цьому пристрої push-сповіщень немає. Події з’являться у застосунку.'**
+  String get notificationsPushUnavailable;
 }
 
 class _AppLocalizationsDelegate

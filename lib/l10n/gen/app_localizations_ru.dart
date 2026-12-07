@@ -115,6 +115,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moreSecurity => 'Безопасность';
 
   @override
+  String get moreNotifications => 'Уведомления';
+
+  @override
   String get moreAbout => 'О приложении';
 
   @override
@@ -2606,4 +2609,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String dashboardRecentSummary(String count) {
     return 'Операций: $count';
   }
+
+  @override
+  String get notificationsKinds => 'Что присылать';
+
+  @override
+  String get notificationsConnectionAttention => 'Подключение требует внимания';
+
+  @override
+  String get notificationsFopLimit => 'Лимит дохода ФОП';
+
+  @override
+  String get notificationsLargeInflow => 'Крупное поступление';
+
+  @override
+  String get notificationsExportReady => 'Экспорт готов';
+
+  @override
+  String get notificationsThreshold => 'Порог крупного поступления';
+
+  @override
+  String get notificationsThresholdAmount => 'Сумма';
+
+  @override
+  String get notificationsThresholdCurrency => 'Валюта';
+
+  @override
+  String get notificationsThresholdHint => 'Пусто — без порога';
+
+  @override
+  String get notificationsThresholdInvalid =>
+      'Положительное число, не больше двух знаков после точки, например 5000.50';
+
+  @override
+  String notificationsThresholdCurrent(String amount) {
+    return 'Текущий порог: $amount';
+  }
+
+  @override
+  String get notificationsConflict =>
+      'Настройки изменены в другом месте. Данные обновлены — внесите изменения ещё раз.';
+
+  @override
+  String get notificationsPushOff =>
+      'Push-уведомления на этом устройстве не разрешены. События всё равно появятся в приложении.';
+
+  @override
+  String get notificationsPushAllow => 'Разрешить уведомления';
+
+  @override
+  String get notificationsPushUnavailable =>
+      'На этом устройстве push-уведомлений нет. События появятся в приложении.';
 }

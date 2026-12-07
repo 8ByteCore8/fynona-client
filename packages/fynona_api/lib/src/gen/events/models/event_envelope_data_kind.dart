@@ -8,7 +8,8 @@ enum EventEnvelopeDataKindValue {
   link("link"),
   connection("connection"),
   syncRun("sync_run"),
-  export2("export");
+  export2("export"),
+  notification("notification");
 
   const EventEnvelopeDataKindValue(this.value);
   final String value;
@@ -39,6 +40,9 @@ sealed class EventEnvelopeDataKind {
   );
   static const export2 = EventEnvelopeDataKindKnown(
     EventEnvelopeDataKindValue.export2,
+  );
+  static const notification = EventEnvelopeDataKindKnown(
+    EventEnvelopeDataKindValue.notification,
   );
   factory EventEnvelopeDataKind.fromJson(Object? json) {
     if (!(json is String)) {

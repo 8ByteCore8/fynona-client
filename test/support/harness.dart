@@ -7,6 +7,7 @@ import 'package:fynona/api/live.dart';
 import 'package:fynona/app.dart';
 import 'package:fynona/auth/auth.dart';
 import 'package:fynona/finance/finance.dart';
+import 'package:fynona/push/push.dart';
 import 'package:fynona/shell/app_shell.dart';
 import 'package:fynona/shell/router.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
@@ -26,8 +27,9 @@ import 'ledger_fakes.dart';
 ///
 /// [signedIn] starts with an open session without asking the server; false
 /// runs the real session restore against [transport] with [store] (empty by
-/// default, so the app starts signed out). The refresh token never reaches
-/// the platform's secret store in tests.
+/// default, so the app starts signed out). The refresh token and the
+/// install id ([installIds]) never reach the platform's secret store in
+/// tests.
 Future<void> pumpApp(
   WidgetTester tester, {
   Size size = const Size(390, 844),
@@ -41,6 +43,7 @@ Future<void> pumpApp(
   RefreshTokenStore? store,
   ProfileChoiceStore? choices,
   FakeLiveEvents? events,
+  InstallIdStore? installIds,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -62,6 +65,9 @@ Future<void> pumpApp(
           choices ?? MemoryProfileChoiceStore(),
         ),
         tokenModeProvider.overrideWithValue(TokenMode.body),
+        installIdStoreProvider.overrideWithValue(
+          installIds ?? MemoryInstallIdStore(),
+        ),
         eventStreamFactoryProvider.overrideWithValue(
           (events ?? FakeLiveEvents()).stream,
         ),
