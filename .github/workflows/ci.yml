@@ -31,6 +31,7 @@ jobs:
         run: |
           flutter pub get
           flutter pub get --directory packages/fynona_ui
+          flutter pub get --directory packages/fynona_push_fcm
           dart pub get --directory packages/fynona_core
           dart pub get --directory packages/fynona_api
       - name: Generated API models are up to date (swagger_parser, ADR-001)
@@ -55,6 +56,9 @@ jobs:
       - name: Analyze fynona_ui
         working-directory: packages/fynona_ui
         run: flutter analyze
+      - name: Analyze fynona_push_fcm
+        working-directory: packages/fynona_push_fcm
+        run: flutter analyze
       - name: Analyze fynona_core
         working-directory: packages/fynona_core
         run: dart analyze
@@ -69,6 +73,9 @@ jobs:
         run: dart test
       - name: Test fynona_ui
         working-directory: packages/fynona_ui
+        run: flutter test
+      - name: Test fynona_push_fcm (fake messaging backend, no Firebase project)
+        working-directory: packages/fynona_push_fcm
         run: flutter test
       - name: Test app (work zone, semantics, l10n, glass, goldens)
         run: flutter test

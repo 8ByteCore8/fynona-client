@@ -15,6 +15,7 @@ Targets: Android, iOS, web, Linux, macOS, Windows.
 | `api/openapi.yaml` | Copy of the server's public spec (never edited here; the root repository keeps it in sync) |
 | `packages/fynona_core/` | Pure Dart network core shared with the admin client: transport, errors, contract check, session, wire decimal; no API path (see its README) |
 | `packages/fynona_api/` | Pure Dart public API package: models generated from `api/openapi.yaml` and the public routes and rules over `fynona_core`, which it re-exports (see its README) |
+| `packages/fynona_push_fcm/` | The Firebase Cloud Messaging push channel (`FirebasePushRegistrar`), the only Firebase code; used only with `FYNONA_PUSH=fcm` (see Push notifications) |
 | `test/` | Widget tests: work zone, semantics, localization, glass modes, source rules, goldens |
 
 ## Stack
@@ -30,6 +31,7 @@ dart format --set-exit-if-changed .
 flutter analyze
 flutter test                                  # app tests incl. goldens
 (cd packages/fynona_ui && flutter analyze && flutter test)
+(cd packages/fynona_push_fcm && flutter analyze && flutter test)
 (cd packages/fynona_core && dart analyze && dart test)
 (cd packages/fynona_api && dart run swagger_parser && dart analyze && dart test)
 flutter build web --dart-define=FYNONA_API_URL=https://…   # or linux, apk, ios, macos, windows
@@ -92,6 +94,42 @@ plans that give more of it (`lib/app.dart`, `ApiTransport.entitlementRejections`
 
 Goldens are rendered on Linux; refresh them after a deliberate visual change with
 `flutter test --update-goldens test/golden_test.dart`.
+
+## Push notifications (M7)
+
+The public build has no push channel: `NoopPushRegistrar`, the inbox and the in-app
+banner only, on every platform, with no Firebase file in the repository. Push comes
+from Firebase Cloud Messaging on Android, iOS and the web when the app is built with
+`--dart-define=FYNONA_PUSH=fcm` and Firebase options exist; desktop stays in-app only.
+If Firebase does not start (no options, no VAPID key on the web), the app runs without
+push. A push carries only `kind`, `notification_id` and opaque ids
+(`lib/push/messages.dart`): in the foreground it refreshes the inbox and the banner,
+a tap opens `routeForNotification` and marks the row read. Permission is asked only
+from Ще → Сповіщення.
+
+Real push (M7b), in the owner's checkout only:
+
+1. Create a Firebase project; add the Android app `app.fynona.fynona`, the iOS app
+   `app.fynona.fynona` and a web app.
+2. `dart pub global activate flutterfire_cli`, then
+   `flutterfire configure --platforms=android,ios,web --out=packages/fynona_push_fcm/lib/firebase_options.dart`.
+   It replaces the committed stub and writes `android/app/google-services.json`,
+   `ios/Runner/GoogleService-Info.plist` and `firebase.json` (all git-ignored).
+   Keep the options out of commits:
+   `git update-index --skip-worktree packages/fynona_push_fcm/lib/firebase_options.dart`;
+   revert any edit the CLI makes to tracked Gradle or Xcode files (the Gradle build
+   applies `com.google.gms.google-services` by itself when the JSON exists).
+3. iOS: upload the APNs authentication key (.p8) in Firebase console → Project settings
+   → Cloud Messaging; set the signing team; the Push Notifications entitlement and the
+   `remote-notification` background mode are already in `ios/Runner`.
+4. Web: generate the Web Push certificate (VAPID key pair) on the same Cloud Messaging
+   tab; write `web/firebase-config.js` (git-ignored) as
+   `self.fynonaFirebaseConfig = { apiKey: "…", projectId: "…", messagingSenderId: "…", appId: "…" };`
+   from the web app's config, for `web/firebase-messaging-sw.js`.
+5. Build with both defines, for example
+   `flutter build apk --dart-define=FYNONA_PUSH=fcm` or
+   `flutter build web --dart-define=FYNONA_PUSH=fcm --dart-define=FYNONA_FCM_VAPID_KEY=<public key>`.
+   The server needs `FYNONA_FCM_CREDENTIALS` (service account) of the same project.
 
 ## Rules checked by tests
 

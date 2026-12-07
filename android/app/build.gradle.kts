@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push (M7): the public build has no Firebase file; the owner's checkout
+// adds google-services.json (README, "Real push (M7b)"), never committed.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "app.fynona.fynona"
     compileSdk = flutter.compileSdkVersion
