@@ -116,6 +116,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSecurity => 'Security';
 
   @override
+  String get moreNotifications => 'Notifications';
+
+  @override
   String get moreAbout => 'About';
 
   @override
@@ -2592,4 +2595,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String dashboardRecentSummary(String count) {
     return 'Operations: $count';
   }
+
+  @override
+  String get notificationsKinds => 'What to send';
+
+  @override
+  String get notificationsConnectionAttention => 'A connection needs attention';
+
+  @override
+  String get notificationsFopLimit => 'FOP income limit';
+
+  @override
+  String get notificationsLargeInflow => 'Large inflow';
+
+  @override
+  String get notificationsExportReady => 'Export ready';
+
+  @override
+  String get notificationsThreshold => 'Large inflow threshold';
+
+  @override
+  String get notificationsThresholdAmount => 'Amount';
+
+  @override
+  String get notificationsThresholdCurrency => 'Currency';
+
+  @override
+  String get notificationsThresholdHint => 'Empty means no threshold';
+
+  @override
+  String get notificationsThresholdInvalid =>
+      'A positive number with at most two decimals, e.g. 5000.50';
+
+  @override
+  String notificationsThresholdCurrent(String amount) {
+    return 'Current threshold: $amount';
+  }
+
+  @override
+  String get notificationsConflict =>
+      'The settings changed elsewhere. They are reloaded — make your changes again.';
+
+  @override
+  String get notificationsPushOff =>
+      'Push notifications are not allowed on this device. Events still show up in the app.';
+
+  @override
+  String get notificationsPushAllow => 'Allow notifications';
+
+  @override
+  String get notificationsPushUnavailable =>
+      'This device has no push notifications. Events show up in the app.';
 }

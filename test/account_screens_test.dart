@@ -13,16 +13,19 @@ import 'package:fynona/api/api.dart';
 import 'package:fynona/app.dart';
 import 'package:fynona/auth/auth.dart';
 import 'package:fynona/screens/account/account_screen.dart';
+import 'package:fynona/push/push.dart';
 import 'package:fynona/screens/account/account_widgets.dart';
+import 'package:fynona/screens/account/notifications_screen.dart';
 import 'package:fynona/screens/account/security_screen.dart';
 import 'package:fynona/screens/account/subscription_screen.dart';
 import 'package:fynona/screens/account/totp_setup_screen.dart';
 import 'package:fynona/screens/auth/sign_in_screen.dart';
-import 'package:fynona/screens/more_screen.dart' show moreEntryKey;
+import 'package:fynona/screens/more_screen.dart' show moreEntryKey, signOutKey;
 import 'package:fynona/shell/router.dart';
 import 'package:fynona_api/fynona_api.dart' hide Locale, Theme;
 import 'package:material_ui/material_ui.dart';
 
+import 'push_test.dart' show FakePushRegistrar, installId;
 import 'semantics_test.dart' show unlabelledInteractiveNodes;
 import 'support/account_fakes.dart';
 import 'support/api_fakes.dart';
@@ -38,17 +41,22 @@ Future<void> pumpAt(
   String at, {
   List<Locale> locales = const [Locale('uk')],
   PasskeyRegistrar? passkeys,
+  PushRegistrar? push = const NoopPushRegistrar(),
+  double textScale = 1,
 }) => pumpApp(
   tester,
   initialLocation: at,
   locales: locales,
   size: const Size(800, 1200),
+  textScale: textScale,
   transport: fakeApiTransport(server.adapter),
   // A real session, resumed from a stored refresh token.
   signedIn: false,
   store: MemoryRefreshTokenStore()..write('r0'),
+  installIds: MemoryInstallIdStore(installId),
   overrides: [
     passkeyRegistrarProvider.overrideWithValue(passkeys),
+    pushRegistrarProvider.overrideWithValue(push),
     exportPollIntervalProvider.overrideWithValue(
       const Duration(milliseconds: 100),
     ),
@@ -123,6 +131,7 @@ void main() {
       securityPath: ('Безпека', 'Безопасность', 'Security'),
       accountPath: ('Акаунт', 'Аккаунт', 'Account'),
       subscriptionPath: ('Підписка', 'Подписка', 'Subscription'),
+      notificationsSettingsPath: ('Сповіщення', 'Уведомления', 'Notifications'),
     };
     for (final MapEntry(key: path, value: titles) in screens.entries) {
       for (final (lang, title) in [
@@ -139,6 +148,232 @@ void main() {
           semantics.dispose();
         });
       }
+    }
+  });
+
+  group('device registration (M7)', () {
+    testWidgets('registers once after sign-in, again only on a new token', (
+      tester,
+    ) async {
+      final push = FakePushRegistrar(current: 'fake-1');
+      await pumpAt(tester, morePath, push: push);
+      final puts = server.to('PUT', '/v1/devices/$installId');
+      expect(puts, hasLength(1));
+      expect(bodyOf(puts.single), {
+        'platform': 'android',
+        'push_token': 'fake-1',
+        'app_version': clientVersion,
+        'name': 'Fynona android',
+      });
+
+      push.refreshes.add('fake-1');
+      await tester.pumpAndSettle();
+      expect(server.to('PUT', '/v1/devices/$installId'), hasLength(1));
+      push.refreshes.add('fake-2');
+      await tester.pumpAndSettle();
+      final again = server.to('PUT', '/v1/devices/$installId');
+      expect(again, hasLength(2));
+      expect(bodyOf(again.last)['push_token'], 'fake-2');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('sign-out deletes the device first, then ends the session', (
+      tester,
+    ) async {
+      await pumpAt(tester, morePath);
+      await tapKey(tester, signOutKey);
+      final paths = [
+        for (final r in server.requests)
+          if (r.method != 'GET') '${r.method} ${r.path}',
+      ];
+      final delete = paths.indexOf('DELETE /v1/devices/$installId');
+      expect(delete, isNonNegative);
+      expect(paths.indexOf('POST /v1/auth/logout'), greaterThan(delete));
+      expect(server.devices, isEmpty);
+      // Signed out: nothing registers again.
+      expect(server.to('PUT', '/v1/devices/$installId'), hasLength(1));
+    });
+  });
+
+  group('notification preferences (M7, CLI-12)', () {
+    Future<void> save(WidgetTester tester) =>
+        tapKey(tester, notificationsSaveKey);
+
+    List<RequestOptions> patches() =>
+        server.to('PATCH', '/v1/notification-preferences');
+
+    testWidgets('switches and the threshold save with If-Match', (
+      tester,
+    ) async {
+      await pumpAt(tester, notificationsSettingsPath);
+      final largeInflow = find.byKey(notificationKindKey('large_inflow'));
+      expect(tester.widget<SwitchListTile>(largeInflow).value, isFalse);
+      await tapKey(tester, notificationKindKey('large_inflow'));
+      await tapKey(tester, notificationKindKey('export_ready'));
+      await enter(tester, thresholdAmountKey, '5 000,5');
+      await tapKey(tester, thresholdCurrencyKey);
+      await tester.tap(find.text('USD').last);
+      await tester.pumpAndSettle();
+      await save(tester);
+      final patch = patches().single;
+      expect(patch.headers['If-Match'], '"1"');
+      expect(patch.headers['Idempotency-Key'], isNotNull);
+      expect(bodyOf(patch), {
+        'large_inflow': true,
+        'export_ready': false,
+        'large_inflow_threshold': {'amount': '5000.5', 'currency': 'USD'},
+      });
+      expect(find.text('Збережено'), findsOneWidget);
+      // Reloaded at the new version: the saved threshold is shown and read.
+      expect(find.byKey(thresholdCurrentKey), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Поточний поріг: 5000.5 USD'),
+        findsOneWidget,
+      );
+      expect(tester.widget<SwitchListTile>(largeInflow).value, isTrue);
+    });
+
+    testWidgets('an invalid amount is refused before sending', (tester) async {
+      await pumpAt(tester, notificationsSettingsPath);
+      for (final bad in ['0', '0.00', '12.345', '-5', '1e3', 'abc']) {
+        await enter(tester, thresholdAmountKey, bad);
+        await save(tester);
+        expect(
+          find.text(
+            'Додатне число, не більше двох знаків після крапки, '
+            'наприклад 5000.50',
+          ),
+          findsOneWidget,
+          reason: bad,
+        );
+      }
+      expect(patches(), isEmpty);
+    });
+
+    testWidgets('an emptied amount removes the threshold', (tester) async {
+      server.preferences['large_inflow_threshold'] = {
+        'amount': '1000.00',
+        'currency': 'EUR',
+      };
+      await pumpAt(tester, notificationsSettingsPath);
+      expect(find.text('1000.00'), findsOneWidget);
+      await enter(tester, thresholdAmountKey, '');
+      await save(tester);
+      expect(bodyOf(patches().single), {
+        'large_inflow_threshold': {'amount': ''},
+      });
+      expect(find.byKey(thresholdCurrentKey), findsNothing);
+    });
+
+    testWidgets('nothing changed: nothing is sent', (tester) async {
+      await pumpAt(tester, notificationsSettingsPath);
+      await save(tester);
+      expect(patches(), isEmpty);
+    });
+
+    testWidgets('412: a notice and the preferences read again', (tester) async {
+      await pumpAt(tester, notificationsSettingsPath);
+      // Changed elsewhere meanwhile.
+      server.preferencesVersion = 2;
+      server.preferences['fop_limit'] = false;
+      await tapKey(tester, notificationKindKey('connection_attention'));
+      await save(tester);
+      expect(patches().single.headers['If-Match'], '"1"');
+      expect(
+        find.text(
+          'Налаштування змінено в іншому місці. Дані оновлено — внесіть '
+          'зміни ще раз.',
+        ),
+        findsOneWidget,
+      );
+      expect(server.to('GET', '/v1/notification-preferences'), hasLength(2));
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(notificationKindKey('fop_limit')),
+            )
+            .value,
+        isFalse,
+      );
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(notificationKindKey('connection_attention')),
+            )
+            .value,
+        isTrue,
+      );
+    });
+
+    testWidgets('no push permission: a line and a button that asks', (
+      tester,
+    ) async {
+      final push = FakePushRegistrar();
+      await pumpAt(tester, notificationsSettingsPath, push: push);
+      expect(find.byKey(pushOffKey), findsOneWidget);
+      expect(find.byKey(pushUnavailableKey), findsNothing);
+      // Registered without a token so far.
+      expect(
+        bodyOf(server.to('PUT', '/v1/devices/$installId').single),
+        isNot(contains('push_token')),
+      );
+      await tapKey(tester, pushAllowKey);
+      expect(push.permissionRequests, 1);
+      expect(find.byKey(pushOffKey), findsNothing);
+      expect(find.byKey(pushAllowKey), findsNothing);
+      final puts = server.to('PUT', '/v1/devices/$installId');
+      expect(puts, hasLength(2));
+      expect(bodyOf(puts.last)['push_token'], 'fake-granted');
+    });
+
+    testWidgets('a refused request keeps the line', (tester) async {
+      final push = FakePushRegistrar()..onRequest = PushPermission.denied;
+      await pumpAt(tester, notificationsSettingsPath, push: push);
+      await tapKey(tester, pushAllowKey);
+      expect(push.permissionRequests, 1);
+      expect(find.byKey(pushOffKey), findsOneWidget);
+      expect(server.to('PUT', '/v1/devices/$installId'), hasLength(1));
+    });
+
+    testWidgets('without a push channel: a line, no button', (tester) async {
+      await pumpAt(tester, notificationsSettingsPath);
+      expect(find.byKey(pushUnavailableKey), findsOneWidget);
+      expect(find.byKey(pushAllowKey), findsNothing);
+    });
+
+    testWidgets('allowed: no line', (tester) async {
+      await pumpAt(
+        tester,
+        notificationsSettingsPath,
+        push: FakePushRegistrar(
+          current: 'fake-1',
+          allowed: PushPermission.granted,
+        ),
+      );
+      expect(find.byKey(pushOffKey), findsNothing);
+      expect(find.byKey(pushUnavailableKey), findsNothing);
+    });
+
+    for (final lang in ['uk', 'ru', 'en']) {
+      testWidgets('labelled and usable at 200 % text in $lang', (tester) async {
+        final semantics = tester.ensureSemantics();
+        server.preferences['large_inflow_threshold'] = {
+          'amount': '1000.00',
+          'currency': 'UAH',
+        };
+        await pumpAt(
+          tester,
+          notificationsSettingsPath,
+          locales: [Locale(lang)],
+          textScale: 2,
+          push: FakePushRegistrar(),
+        );
+        expect(tester.takeException(), isNull);
+        expect(unlabelledInteractiveNodes(tester), isEmpty);
+        await tapKey(tester, notificationKindKey('fop_limit'));
+        await save(tester);
+        expect(bodyOf(patches().single), {'fop_limit': false});
+        semantics.dispose();
+      });
     }
   });
 

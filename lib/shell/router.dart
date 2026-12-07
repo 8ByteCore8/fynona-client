@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/auth.dart';
 import '../screens/account/account_screen.dart';
+import '../screens/account/notifications_screen.dart';
 import '../screens/account/security_screen.dart';
 import '../screens/account/subscription_screen.dart';
 import '../screens/account/totp_setup_screen.dart';
@@ -35,6 +36,7 @@ const morePath = '/more';
 const securityPath = '$morePath/security';
 const totpSetupPath = '$securityPath/totp';
 const accountPath = '$morePath/account';
+const notificationsSettingsPath = '$morePath/notifications';
 const subscriptionPath = '$morePath/subscription';
 const profilesPath = '$morePath/profiles';
 
@@ -206,6 +208,10 @@ GoRouter buildRouter({
                 GoRoute(
                   path: 'account',
                   builder: (context, state) => const AccountScreen(),
+                ),
+                GoRoute(
+                  path: 'notifications',
+                  builder: (context, state) => const NotificationsScreen(),
                 ),
                 GoRoute(
                   path: 'subscription',

@@ -155,6 +155,10 @@
   "@moreSecurity": {
     "description": "More: security section."
   },
+  "moreNotifications": "Сповіщення",
+  "@moreNotifications": {
+    "description": "More: notification preferences section."
+  },
   "moreAbout": "Про застосунок",
   "@moreAbout": {
     "description": "More: about section."
@@ -3782,5 +3786,70 @@
         "type": "String"
       }
     }
+  },
+  "notificationsKinds": "Що надсилати",
+  "@notificationsKinds": {
+    "description": "Notifications screen: section of per-kind switches."
+  },
+  "notificationsConnectionAttention": "Підключення потребує уваги",
+  "@notificationsConnectionAttention": {
+    "description": "Notifications screen: switch for connection problems."
+  },
+  "notificationsFopLimit": "Ліміт доходу ФОП",
+  "@notificationsFopLimit": {
+    "description": "Notifications screen: switch for the FOP limit."
+  },
+  "notificationsLargeInflow": "Велике надходження",
+  "@notificationsLargeInflow": {
+    "description": "Notifications screen: switch for large inflows."
+  },
+  "notificationsExportReady": "Експорт готовий",
+  "@notificationsExportReady": {
+    "description": "Notifications screen: switch for finished exports."
+  },
+  "notificationsThreshold": "Поріг великого надходження",
+  "@notificationsThreshold": {
+    "description": "Notifications screen: threshold section."
+  },
+  "notificationsThresholdAmount": "Сума",
+  "@notificationsThresholdAmount": {
+    "description": "Notifications screen: threshold amount field."
+  },
+  "notificationsThresholdCurrency": "Валюта",
+  "@notificationsThresholdCurrency": {
+    "description": "Notifications screen: threshold currency picker."
+  },
+  "notificationsThresholdHint": "Порожньо — без порогу",
+  "@notificationsThresholdHint": {
+    "description": "Notifications screen: helper under the threshold amount."
+  },
+  "notificationsThresholdInvalid": "Додатне число, не більше двох знаків після крапки, наприклад 5000.50",
+  "@notificationsThresholdInvalid": {
+    "description": "Notifications screen: threshold amount is not valid."
+  },
+  "notificationsThresholdCurrent": "Поточний поріг: {amount}",
+  "@notificationsThresholdCurrent": {
+    "description": "Notifications screen: the saved threshold.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsConflict": "Налаштування змінено в іншому місці. Дані оновлено — внесіть зміни ще раз.",
+  "@notificationsConflict": {
+    "description": "Notifications screen: 412 on save."
+  },
+  "notificationsPushOff": "Push-сповіщення на цьому пристрої не дозволені. Події все одно з’являться у застосунку.",
+  "@notificationsPushOff": {
+    "description": "Notifications screen: no push permission."
+  },
+  "notificationsPushAllow": "Дозволити сповіщення",
+  "@notificationsPushAllow": {
+    "description": "Notifications screen: asks for push permission."
+  },
+  "notificationsPushUnavailable": "На цьому пристрої push-сповіщень немає. Події з’являться у застосунку.",
+  "@notificationsPushUnavailable": {
+    "description": "Notifications screen: the build has no push channel."
   }
 }

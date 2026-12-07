@@ -10,7 +10,7 @@ class EventEnvelope {
     /// The cursor to pass as `since` on reconnect.
     this.id,
 
-    /// For example `transaction.created`, `connection.status_changed`, `sync_run.succeeded`, `export.ready`, `heartbeat`, `resync`.
+    /// For example `transaction.created`, `connection.status_changed`, `sync_run.succeeded`, `export.ready`, `notification.created`, `heartbeat`, `resync`.
     required this.type,
     required this.occurredAt,
 
@@ -39,7 +39,7 @@ class EventEnvelope {
   /// The cursor to pass as `since` on reconnect.
   final String? id;
 
-  /// For example `transaction.created`, `connection.status_changed`, `sync_run.succeeded`, `export.ready`, `heartbeat`, `resync`.
+  /// For example `transaction.created`, `connection.status_changed`, `sync_run.succeeded`, `export.ready`, `notification.created`, `heartbeat`, `resync`.
   final String type;
 
   final DateTime occurredAt;
