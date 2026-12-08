@@ -1,0 +1,5 @@
+# Allow-list: the web image needs only the prebuilt web app and its nginx config.
+*
+!build/web
+!deploy/nginx.conf
+build/web/.last_build_id
